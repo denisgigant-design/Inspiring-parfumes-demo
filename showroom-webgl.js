@@ -1,6 +1,6 @@
-import {entries, finishMaterials} from './inspired-products.js';
+import {entries, finishMaterials} from './inspired-products.js?v=profile-5';
 import {makeWater} from './water.js?v=white-studio-1';
-import {addLiquidRefraction, bindLiquidCamera} from './glass-volume.js?v=white-studio-1';
+import {addLiquidRefraction, bindLiquidCamera, updateSurface} from './glass-volume.js?v=profile-5';
 import {
   ACESFilmicToneMapping, AmbientLight, Box3, BoxGeometry, CanvasTexture, Color, DoubleSide, GLTFLoader,
   Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera,
@@ -327,7 +327,7 @@ function addSpot(parent, {color, intensity, position, look, spread = .56}) {
 // The blue cap's 32 identical-material flutes share one draw call.
 async function loadBottle(product, loader) {
   const url = new URL(product.file, import.meta.url);
-  url.searchParams.set('v', product.key === 'terre' ? 'bronze-4' : 'spirits-1');
+  url.searchParams.set('v', 'profile-5');
   const {scene: model} = await loader.loadAsync(url.href);
 
   const bottle = new Group();
@@ -338,6 +338,7 @@ async function loadBottle(product, loader) {
   const center = bounds.getCenter(new Vector3());
   product.footprint = {width: (bounds.max.x - bounds.min.x) * scale, depth: (bounds.max.z - bounds.min.z) * scale};
   product.fluidMotion = new Vector3();
+  product.surface={x:0,y:0,vx:0,vy:0};
   product.lastTurn=0;
   product.lastPitch=0;
   product.fluidLight = {value: .56};
@@ -384,16 +385,15 @@ function galleryFrame(aspect) {
 }
 
 function productFrame(product,aspect,yaw=0,focus=1){
-  // On phones the camera frames the glass, with the overhead fixture above the crop.
-  if(stacked){
-    const coverage=product.height>3.5?.54:.44;
-    const framingScale = ['galet','nacre'].includes(product.key) ? 1 / .9 : 1;
-    const radius=framingScale*Math.max(product.height/((2*angle)*coverage),product.footprint.width/(2*angle*aspect)*1.42);
-    return viewAround({x:product.x,y:product.y+radius*2*angle*.15,z:product.z},radius,yaw*.13,.16,focus);
-  }
-  const radius=aspect<.80 ? Math.max(8.2, product.footprint.width/(2*angle*aspect)*1.18) : 12.2;
-  const aimY=product.y+(aspect<.80?product.height*.44:BAY.height*.40);
-  return viewAround({x:product.x,y:aimY,z:product.z},radius, yaw*.13,.21,focus);
+  // Keep the entire rotating silhouette above the detail sheet on portrait phones.
+  const orbitWidth = Math.hypot(product.footprint.width, product.footprint.depth);
+  const heightCoverage = stacked ? .43 : .49;
+  const widthCoverage = stacked ? .78 : .58;
+  const radius = Math.max(product.height / (2 * angle * heightCoverage),
+    orbitWidth / (2 * angle * aspect * widthCoverage));
+  const halfHeight = radius * angle;
+  const aimY = product.y + product.height * .5 - (stacked ? .25 : .04) * halfHeight;
+  return viewAround({x:product.x,y:aimY,z:product.z},radius,yaw*.13,.16,focus);
 }
 
 function flyThrough(aspect, progress) {
@@ -544,11 +544,7 @@ function render(time) {
     const deltaYaw=turn-product.lastTurn;
     const yawSpeed=Math.atan2(Math.sin(deltaYaw),Math.cos(deltaYaw))/Math.max(.008,dt);
     const pitchSpeed=(pitch-product.lastPitch)/Math.max(.008,dt);
-    const lateral=MathUtils.clamp(-yawSpeed*.026,-.15,.15);
-    const foreAft=MathUtils.clamp(-pitch*.60-pitchSpeed*.035,-.32,.32);
-    product.fluidMotion.x=MathUtils.damp(product.fluidMotion.x,reach*lateral,5,dt);
-    product.fluidMotion.y=MathUtils.damp(product.fluidMotion.y,reach*foreAft,5,dt);
-    product.fluidMotion.z=seconds;
+    updateSurface(product.surface,product.fluidMotion,yawSpeed,pitchSpeed,pitch,dt,seconds);
     product.lastTurn=turn;product.lastPitch=pitch;
     const glint = Math.sin(turn * 2 + pitch + lightingPointer.x * .38);
     product.fluidLight.value = .48 + emphasis * (1.02 + .28 * glint);

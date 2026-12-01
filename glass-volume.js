@@ -1,0 +1,116 @@
+import {Color,Vector3} from './three-showroom.js?v=2';
+
+// Integrate the tinted liquid along the viewing ray inside the glass shell.
+// The clear headspace and glass heel stay outside the integration bounds.
+const volume = `
+varying vec3 bottlePoint;
+uniform vec3 bottleEye, fluidMin, fluidMax, fluidTint, fluidMotion;
+uniform vec2 taper, heel;
+uniform float fillHeight, cylindrical, fluidLight, cornerCut, heelBevel;
+void sampleFragrance(out float depth, out float rim) {
+  vec3 ray = normalize(bottlePoint - bottleEye);
+  vec3 safeRay = mix(vec3(1.),sign(ray),step(.00001,abs(ray))) * max(vec3(.00001),abs(ray));
+  vec3 a=(fluidMin-bottlePoint)/safeRay, b=(fluidMax-bottlePoint)/safeRay;
+  vec3 nearHit=min(a,b), farHit=max(a,b);
+  float nearT=max(0.,max(nearHit.x,max(nearHit.y,nearHit.z)));
+  float farT=min(farHit.x,min(farHit.y,farHit.z));
+  depth=0.; rim=0.;
+  if(farT<=nearT)return;
+  vec3 halfSize=(fluidMax-fluidMin)*.5, center=(fluidMax+fluidMin)*.5;
+  float stepLength=(farT-nearT)/16.;
+  float slopeWidth=max(.001,stepLength*abs(ray.y-dot(ray.xz,fluidMotion.xy)));
+  for(int i=0;i<16;i++){
+    vec3 p=bottlePoint+ray*(nearT+(float(i)+.5)*stepLength);
+    vec2 pos=(p.xz-center.xz)/halfSize.xz;
+    float h=clamp((p.y-fluidMin.y)/max(heel.x,.0001),0.,1.);
+    float curve=1.-sqrt(max(0.,1.-(1.-h)*(1.-h)));
+    float normalizedY=clamp((p.y-fluidMin.y)/(fluidMax.y-fluidMin.y),0.,1.);
+    vec2 sideGap=halfSize.xz-abs(p.xz-center.xz)-taper*(1.-normalizedY)-heel*curve;
+    float diagonalGap=(sideGap.x+sideGap.y-cornerCut)*.70710678;
+    float wallGap=min(min(sideGap.x,sideGap.y),diagonalGap);
+    // The short bevel above the heavy heel meets straight inner walls.
+    float heelInset=max(0.,heelBevel-(p.y-fluidMin.y));
+    float flatEdge=smoothstep(0.,.0018,wallGap-heelInset);
+    float radial=length(pos);
+    float edge=mix(flatEdge,1.-smoothstep(.97,1.,radial),cylindrical);
+    float level=mix(fluidMin.y,fluidMax.y,fillHeight)+dot(p.xz-center.xz,fluidMotion.xy);
+    float meniscus=mix(.005*exp(-max(0.,wallGap)/.008),halfSize.x*.033*pow(min(1.,radial),5.),cylindrical);
+    level+=meniscus+halfSize.x*.055*length(fluidMotion.xy)*sin(5.*pos.x+3.*pos.y-fluidMotion.z*5.);
+    float dh=level-p.y;
+    depth+=edge*smoothstep(-slopeWidth,slopeWidth,dh)*stepLength;
+    rim=max(rim,edge*(1.-smoothstep(.002*halfSize.y,.008*halfSize.y+slopeWidth,abs(dh))));
+  }
+  depth/=2.*halfSize.z;
+}
+`;
+
+export function addLiquidRefraction(mesh, definition, product) {
+  const b=definition.bounds;
+  const eye=new Vector3();
+  const uniforms={
+    bottleEye:{value:eye},fluidMin:{value:new Vector3(...b.slice(0,3))},
+    fluidMax:{value:new Vector3(...b.slice(3))},fluidTint:{value:new Color(definition.color)},
+    fluidMotion:{value:product.fluidMotion},fluidLight:product.fluidLight,
+    taper:{value:definition.taper??[0,0]},heel:{value:definition.heel??[0,0]},cornerCut:{value:definition.chamfer??0},heelBevel:{value:definition.heel ? 0 : (definition.chamfer ? .016 : 0)},
+    fillHeight:{value:definition.level},cylindrical:{value:definition.cylinder?1:0}
+  };
+  mesh.userData.liquidEye=eye;
+  mesh.material.customProgramCacheKey=()=>'fragrance-profile-v5';
+  mesh.material.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,uniforms);
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 bottlePoint;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nbottlePoint=position;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+volume)
+      .replace('#include <transmission_fragment>',`#include <transmission_fragment>
+      float pathDepth, waterline;
+      sampleFragrance(pathDepth,waterline);
+      vec3 pass=exp(log(max(fluidTint,vec3(.008)))*pathDepth*.72);
+      float wet=1.-exp(-pathDepth*2.);
+      // Preserve transmitted rock/label detail. The broad studio highlights
+      // belong to the air/glass surface; the narrow highlight follows the fill.
+      float reverseView=(1.-cylindrical)*smoothstep(.15,.85,-normalize(bottleEye-bottlePoint).z);
+      if(pathDepth>.001){
+        // Re-sample the scene behind the wet part at the liquid's IOR. Thicker
+        // paths and grazing angles bend the background more than the headspace.
+        float liquidThickness=min(pathDepth,2.)*(fluidMax.z-fluidMin.z);
+        vec3 surfaceNormal=normalize(n+waterline*.14*vec3(fluidMotion.x,1.,fluidMotion.y));
+        vec4 throughFluid=getIBLVolumeRefraction(surfaceNormal,v,mix(material.roughness,min(.025,material.roughness),reverseView),
+          material.diffuseColor,material.specularColor,material.specularF90,pos,
+          modelMatrix,viewMatrix,projectionMatrix,material.dispersion,1.36,
+          material.thickness+liquidThickness,vec3(1.),10000.);
+        totalDiffuse=mix(totalDiffuse,throughFluid.rgb,wet*.87);
+      }
+      totalDiffuse=totalDiffuse*pass+fluidTint*wet*(.13+.035*min(fluidLight,2.))*mix(1.,.24,reverseView);
+      totalSpecular+=vec3(.68,.75,.80)*waterline*.34;
+      material.transmissionAlpha=max(material.transmissionAlpha,wet*.78+waterline*.12);`);
+  };
+}
+export function bindLiquidCamera(bottle){
+  const eye=new Vector3();
+  bottle.traverse(mesh=>{
+    if(!mesh.userData.liquidEye)return;
+    mesh.onBeforeRender=(_r,_s,camera)=>{
+      camera.getWorldPosition(eye);
+      mesh.userData.liquidEye.copy(mesh.worldToLocal(eye));
+    };
+  });
+}
+
+
+// A damped surface response shared by the showroom and the smaller card views.
+export function updateSurface(state, motion, yawSpeed, pitchSpeed, pitch, dt, time) {
+  const x = Math.max(-.145, Math.min(.145,-yawSpeed*.042));
+  const y = Math.max(-.18, Math.min(.18,-Math.tan(pitch)-pitchSpeed*.030));
+  const duration=Math.min(.09,Math.max(0,dt));
+  const steps=Math.max(1,Math.ceil(duration*120));
+  const step=duration/steps;
+  for(let i=0;i<steps;i++){
+    state.vx+=((x-state.x)*118-state.vx*9.5)*step;
+    state.vy+=((y-state.y)*118-state.vy*9.5)*step;
+    state.x+=state.vx*step;state.y+=state.vy*step;
+  }
+  // With only 4.5% headspace, limit the slope before it reaches the shoulder.
+  const scale=Math.min(1,.073/(Math.abs(state.x)*.42+Math.abs(state.y)*.222+.000001));
+  motion.set(state.x*scale,state.y*scale,time);
+  return Math.abs(y-state.y)+Math.abs(x-state.x)+Math.abs(state.vx)+Math.abs(state.vy)>.0005;
+}

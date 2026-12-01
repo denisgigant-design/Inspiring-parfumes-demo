@@ -73,21 +73,22 @@ export function finishMaterials(bottle, product, THREE, maxAnisotropy) {
     if (material.map) {
       material.map.anisotropy = Math.min(16, maxAnisotropy);
       mesh.material = new THREE.MeshBasicMaterial({
-        name: material.name, map: material.map, toneMapped: false,
+        name: material.name, map: material.map, side:material.side, toneMapped: false,
         alphaTest: material.alphaTest, polygonOffset: true, polygonOffsetFactor: -1
       });
     }
-    if (mesh.name === 'Flacon') {
-      const fill = bottle.getObjectByName('Fill');
-      const bounds = new THREE.Box3().setFromObject(fill);
-      bounds.max.y = new THREE.Box3().setFromObject(mesh).max.y;
-      THREE.addLiquidRefraction(mesh, bounds, product, .932);
+    if (mesh.userData.volumeProxy) mesh.visible = false;
+    if (mesh.userData.liquid) {
+      // Each vial needs its own absorption color and camera uniform.
+      mesh.material = material.clone();
+      mesh.material.thickness = mesh.userData.liquid.cylinder ? .022 : .065;
+      mesh.material.envMapIntensity = 1.15;
+      THREE.addLiquidRefraction(mesh, mesh.userData.liquid, product);
     }
-    if (mesh.name === 'Fill' || material.name.endsWith(' fragrance')) {
-      // A colored core stays visible in the dark niches and through a second glass surface.
-      material.transmission = 0;
-      material.emissive.copy(material.color);
-      material.emissiveIntensity = .48;
+    if (material.name === 'Polished black closure') {
+      material.roughness = .095;
+      material.metalness = 0;
+      material.envMapIntensity = 1.3;
     }
   });
 }

@@ -1,9 +1,9 @@
-import {entries, finishMaterials} from './inspired-products.js';
+import {entries, finishMaterials} from './inspired-products.js?v=profile-5';
 // Small live 3D bottle views for cards, the scent finder, the layering lab and the bag.
 // One shared WebGL renderer draws every visible view and copies the frame into that view's
 // own 2D canvas, so the page can show many bottles without opening many WebGL contexts.
 // Shares the three.js bundle and glass/liquid shader with the main showroom engine.
-import {addLiquidRefraction, bindLiquidCamera} from './glass-volume.js?v=white-studio-1';
+import {addLiquidRefraction, bindLiquidCamera, updateSurface} from './glass-volume.js?v=profile-5';
 import {
   ACESFilmicToneMapping, AmbientLight, Box3, Color, DoubleSide, GLTFLoader, Group, Mesh, MeshBasicMaterial,
   PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, SpotLight, SRGBColorSpace, Vector3, WebGLRenderer
@@ -54,7 +54,7 @@ function loadBottle(key) {
   if (bottles.has(key)) return bottles.get(key);
   const product = {...PRODUCTS[key], fluidMotion: new Vector3(), fluidLight: {value: 5.2}};
   const url = new URL(product.file, base);
-  url.searchParams.set('v', key === 'terre' ? 'bronze-4' : 'spirits-1');
+  url.searchParams.set('v', 'profile-5');
   const promise = loader.loadAsync(url.href).then(({scene: model}) => {
     const bottle = new Group();
     bottle.add(model);
@@ -81,7 +81,7 @@ function loadBottle(key) {
     rim.position.set(2.2, .4, -2.6);
     scene.add(rim, rim.target);
     scene.add(pivot);
-    return {scene, pivot, radius: Math.max(size.x, size.z) * scale, rest: product.rest};
+    return {scene, pivot, product, radius: Math.max(size.x, size.z) * scale, rest: product.rest};
   });
   bottles.set(key, promise);
   return promise;
@@ -105,6 +105,11 @@ function draw(view, time) {
   camera.updateProjectionMatrix();
   view.bottle.pivot.rotation.set(view.tilt, view.angle, 0);
   view.bottle.pivot.position.y = view.spin ? Math.sin(time / 1400 + view.phase) * .012 : 0;
+  const elapsed = Math.min(.12, Math.max(.001,(time-(view.lastDraw || time-16))/1000));
+  const speed = (view.angle-(view.lastAngle ?? view.angle))/elapsed;
+  const pitchSpeed=(view.tilt-(view.lastTilt??view.tilt))/elapsed;
+  view.settling=updateSurface(view.surface,view.bottle.product.fluidMotion,speed,pitchSpeed,view.tilt,elapsed,time/1000);
+  view.lastAngle=view.angle;view.lastTilt=view.tilt;view.lastDraw=time;
   renderer.render(view.bottle.scene, camera);
   const ctx = view.ctx;
   ctx.clearRect(0, 0, w, h);
@@ -120,9 +125,10 @@ function frame(time) {
   for (const view of views) {
     if (!view.bottle || !view.visible) continue;
     const moving = view.spin && !reduced.matches;
+    if(view.settling)view.dirty=true;
     if (moving && !view.dragging) view.angle += dt * .42;
-    if (Math.abs(view.velocity) > .0005) { view.angle += view.velocity; view.velocity *= .93; view.dirty = true; }
-    if (moving || view.dirty || view.dragging) { draw(view, time); active = active || moving || Math.abs(view.velocity) > .0005 || view.dragging; }
+    if (!view.dragging && Math.abs(view.velocity) > .0005) { view.angle += view.velocity; view.velocity *= .93; view.dirty = true; }
+    if (moving || view.dirty || view.dragging) { draw(view, time); active = active || moving || Math.abs(view.velocity) > .0005 || view.dragging || view.settling; }
   }
   if (active) requestAnimationFrame(frame); else running = false;
 }
@@ -146,7 +152,7 @@ export function mountBottle(canvas, key, options = {}) {
   if (!PRODUCTS[key] || !boot()) { options.onFail?.(); return () => {}; }
   const view = {
     canvas, ctx: canvas.getContext('2d'), camera: new PerspectiveCamera(FOV, 1, .05, 30), bottle: null,
-    spin: options.spin !== false, angle: 0, tilt: .05, velocity: 0, phase: Math.random() * 6, dragging: false,
+    spin: options.spin !== false, angle: 0, tilt: .05, velocity: 0, surface:{x:0,y:0,vx:0,vy:0},settling:false, phase: Math.random() * 6, dragging: false,
     visible: !observer, dirty: true, shown: false, onReady: options.onReady, onFail: options.onFail
   };
   canvas.__bottleView = view;
@@ -160,19 +166,31 @@ export function mountBottle(canvas, key, options = {}) {
     wake();
   }).catch(() => options.onFail?.());
 
-  let lastX = 0;
-  const down = event => { view.dragging = true; lastX = event.clientX; view.velocity = 0; canvas.setPointerCapture?.(event.pointerId); wake(); };
-  const move = event => {
-    if (!view.dragging) return;
-    const dx = event.clientX - lastX; lastX = event.clientX;
-    view.angle += dx * .012; view.velocity = dx * .012; view.dirty = true;
+  let lastX=0, lastY=0, startX=0, activePointer=null, dragged=false;
+  const down=event=>{
+    if(!event.isPrimary || event.button!==0)return;
+    activePointer=event.pointerId;view.dragging=true;dragged=false;
+    startX=lastX=event.clientX;lastY=event.clientY;view.velocity=0;
+    canvas.setPointerCapture(event.pointerId);wake();
   };
-  const up = () => { view.dragging = false; wake(); };
-  if (options.drag) {
-    canvas.addEventListener('pointerdown', down);
-    canvas.addEventListener('pointermove', move);
-    canvas.addEventListener('pointerup', up);
-    canvas.addEventListener('pointercancel', up);
+  const move=event=>{
+    if(activePointer!==event.pointerId)return;
+    const dx=event.clientX-lastX, dy=event.clientY-lastY;
+    dragged ||= Math.abs(event.clientX-startX)>4;
+    view.angle+=dx*.016;
+    view.tilt=Math.max(-.28, Math.min(.28,view.tilt+dy*.004));
+    view.velocity=dx*.004;lastX=event.clientX;lastY=event.clientY;view.dirty=true;wake();
+  };
+  const up=()=>{activePointer=null;view.dragging=false;wake();};
+  const click=event=>{if(dragged){event.stopPropagation();event.preventDefault();dragged=false;}};
+  const keydown=event=>{
+    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    view.angle+=event.key==='ArrowRight'?.2:-.2;view.dirty=true;event.preventDefault();wake();
+  };
+  if(options.drag){
+    canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);
+    canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+    canvas.addEventListener('click',click);canvas.addEventListener('keydown',keydown);
   }
   return () => {
     views.delete(view);
@@ -180,6 +198,7 @@ export function mountBottle(canvas, key, options = {}) {
     resizer?.unobserve(canvas);
     delete canvas.__bottleView;
     if (options.drag) {
+      canvas.removeEventListener('click',click);canvas.removeEventListener('keydown',keydown);
       canvas.removeEventListener('pointerdown', down);
       canvas.removeEventListener('pointermove', move);
       canvas.removeEventListener('pointerup', up);
