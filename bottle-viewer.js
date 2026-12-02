@@ -1,9 +1,9 @@
-import {entries, finishMaterials} from './inspired-products.js?v=profile-5';
+import {entries, finishMaterials} from './inspired-products.js?v=studio-6';
 // Small live 3D bottle views for cards, the scent finder, the layering lab and the bag.
 // One shared WebGL renderer draws every visible view and copies the frame into that view's
 // own 2D canvas, so the page can show many bottles without opening many WebGL contexts.
 // Shares the three.js bundle and glass/liquid shader with the main showroom engine.
-import {addLiquidRefraction, bindLiquidCamera, updateSurface} from './glass-volume.js?v=profile-5';
+import {addLiquidRefraction, bindLiquidCamera, updateSurface} from './glass-volume.js?v=studio-6';
 import {
   ACESFilmicToneMapping, AmbientLight, Box3, Color, DoubleSide, GLTFLoader, Group, Mesh, MeshBasicMaterial,
   PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, SpotLight, SRGBColorSpace, Vector3, WebGLRenderer
@@ -54,7 +54,7 @@ function loadBottle(key) {
   if (bottles.has(key)) return bottles.get(key);
   const product = {...PRODUCTS[key], fluidMotion: new Vector3(), fluidLight: {value: 5.2}};
   const url = new URL(product.file, base);
-  url.searchParams.set('v', 'profile-5');
+  url.searchParams.set('v', 'studio-6');
   const promise = loader.loadAsync(url.href).then(({scene: model}) => {
     const bottle = new Group();
     bottle.add(model);

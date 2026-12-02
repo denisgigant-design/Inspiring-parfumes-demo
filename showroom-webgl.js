@@ -1,6 +1,6 @@
-import {entries, finishMaterials} from './inspired-products.js?v=profile-5';
+import {entries, finishMaterials} from './inspired-products.js?v=studio-6';
 import {makeWater} from './water.js?v=white-studio-1';
-import {addLiquidRefraction, bindLiquidCamera, updateSurface} from './glass-volume.js?v=profile-5';
+import {addLiquidRefraction, bindLiquidCamera, updateSurface} from './glass-volume.js?v=studio-6';
 import {
   ACESFilmicToneMapping, AmbientLight, Box3, BoxGeometry, CanvasTexture, Color, DoubleSide, GLTFLoader,
   Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera,
@@ -327,7 +327,7 @@ function addSpot(parent, {color, intensity, position, look, spread = .56}) {
 // The blue cap's 32 identical-material flutes share one draw call.
 async function loadBottle(product, loader) {
   const url = new URL(product.file, import.meta.url);
-  url.searchParams.set('v', 'profile-5');
+  url.searchParams.set('v', 'studio-6');
   const {scene: model} = await loader.loadAsync(url.href);
 
   const bottle = new Group();
@@ -686,6 +686,8 @@ function fallback(error) {
 function reflectionPanels(environment) {
   const panels = [
     {size: [2.2, 5.1], position: [-3.3, 2.4, 2.9], color: '#fff4e9', energy: 5.4},
+    {size:[.43,5.8],position:[-3.1,1.4,-2.8],color:'#edf3ff',energy:5.0},
+    {size:[.34,4.7],position:[3.0,1.1,-3.1],color:'#fff1d9',energy:4.7},
     {size: [.71, 4.1], position: [4.2, .65, 2.35], color: '#f2f4ff', energy: 1.65},
     {size: [3.2, 1.0], position: [.25, 4.25, .6], color: '#fff5ec', energy: 2.75}
   ];

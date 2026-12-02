@@ -26,3 +26,9 @@
 .product-detail-toggle,.product-description button{color:color-mix(in srgb,var(--fragrance) 65%,#fff)}
 .product-description p{font-size:14px;line-height:1.55}.product-showroom{border-top:1px solid #ffffff25;padding-top:8px}
 @media(max-width:639px){.product-orbit{height:260px}.product-caption{padding:18px 22px}}
+
+html,body{background-color:#08090b}
+#loader .loader-mark{width:100%;text-align:center;white-space:nowrap;box-sizing:border-box;font:500 clamp(20px,5.4vw,36px)/1.2 Georgia,serif;letter-spacing:.15em;padding-left:.15em}
+#loader.intro-loader{transition:opacity .42s ease,visibility .42s;isolation:isolate}
+@media(max-width:679px){.nav #homeBtn{position:absolute;left:50%;transform:translateX(-50%)!important;white-space:nowrap;font-size:clamp(11px,3.3vw,16px)!important}.nav .nav-right{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){#loader .load-rule:before{animation:none}#loader.intro-loader{transition:none}}

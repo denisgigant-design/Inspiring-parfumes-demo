@@ -3,10 +3,10 @@ import {Color,Vector3} from './three-showroom.js?v=2';
 // Integrate the tinted liquid along the viewing ray inside the glass shell.
 // The clear headspace and glass heel stay outside the integration bounds.
 const volume = `
-varying vec3 bottlePoint;
+varying vec3 bottlePoint, glassNormal;
 uniform vec3 bottleEye, fluidMin, fluidMax, fluidTint, fluidMotion;
 uniform vec2 taper, heel;
-uniform float fillHeight, cylindrical, fluidLight, cornerCut, heelBevel;
+uniform float fillHeight, cylindrical, fluidLight, cornerCut, heelBevel, idleMotion;
 void sampleFragrance(out float depth, out float rim) {
   vec3 ray = normalize(bottlePoint - bottleEye);
   vec3 safeRay = mix(vec3(1.),sign(ray),step(.00001,abs(ray))) * max(vec3(.00001),abs(ray));
@@ -35,7 +35,9 @@ void sampleFragrance(out float depth, out float rim) {
     float edge=mix(flatEdge,1.-smoothstep(.97,1.,radial),cylindrical);
     float level=mix(fluidMin.y,fluidMax.y,fillHeight)+dot(p.xz-center.xz,fluidMotion.xy);
     float meniscus=mix(.005*exp(-max(0.,wallGap)/.008),halfSize.x*.033*pow(min(1.,radial),5.),cylindrical);
-    level+=meniscus+halfSize.x*.055*length(fluidMotion.xy)*sin(5.*pos.x+3.*pos.y-fluidMotion.z*5.);
+    float phase=fluidMotion.z*.95*idleMotion;
+    float swell=.019*sin(3.8*pos.x+1.6*pos.y-phase)+.008*cos(6.2*pos.x-2.7*pos.y+.65*phase);
+    level+=halfSize.x*swell+meniscus+halfSize.x*.055*length(fluidMotion.xy)*sin(5.*pos.x+3.*pos.y-fluidMotion.z*5.);
     float dh=level-p.y;
     depth+=edge*smoothstep(-slopeWidth,slopeWidth,dh)*stepLength;
     rim=max(rim,edge*(1.-smoothstep(.002*halfSize.y,.008*halfSize.y+slopeWidth,abs(dh))));
@@ -48,18 +50,18 @@ export function addLiquidRefraction(mesh, definition, product) {
   const b=definition.bounds;
   const eye=new Vector3();
   const uniforms={
-    bottleEye:{value:eye},fluidMin:{value:new Vector3(...b.slice(0,3))},
+    idleMotion:{value:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1},bottleEye:{value:eye},fluidMin:{value:new Vector3(...b.slice(0,3))},
     fluidMax:{value:new Vector3(...b.slice(3))},fluidTint:{value:new Color(definition.color)},
     fluidMotion:{value:product.fluidMotion},fluidLight:product.fluidLight,
     taper:{value:definition.taper??[0,0]},heel:{value:definition.heel??[0,0]},cornerCut:{value:definition.chamfer??0},heelBevel:{value:definition.heel ? 0 : (definition.chamfer ? .016 : 0)},
     fillHeight:{value:definition.level},cylindrical:{value:definition.cylinder?1:0}
   };
   mesh.userData.liquidEye=eye;
-  mesh.material.customProgramCacheKey=()=>'fragrance-profile-v5';
+  mesh.material.customProgramCacheKey=()=>'fragrance-finish-v6';
   mesh.material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms);
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 bottlePoint;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nbottlePoint=position;');
+    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 bottlePoint, glassNormal;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nbottlePoint=position; glassNormal=normal;');
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+volume)
       .replace('#include <transmission_fragment>',`#include <transmission_fragment>
       float pathDepth, waterline;
@@ -81,7 +83,17 @@ export function addLiquidRefraction(mesh, definition, product) {
         totalDiffuse=mix(totalDiffuse,throughFluid.rgb,wet*.87);
       }
       totalDiffuse=totalDiffuse*pass+fluidTint*wet*(.13+.035*min(fluidLight,2.))*mix(1.,.24,reverseView);
-      totalSpecular+=vec3(.68,.75,.80)*waterline*.34;
+      vec3 facet=normalize(glassNormal);
+      vec3 eyeRay=normalize(bottleEye-bottlePoint);
+      float fresnel=pow(1.-clamp(abs(dot(facet,eyeRay)),0.,1.),2.);
+      float bevel=smoothstep(.04,.40,min(abs(facet.x),abs(facet.z)))+
+        smoothstep(.05,.4,min(abs(facet.y),max(abs(facet.x),abs(facet.z))));
+      float strip=.25+.75*pow(abs(dot(facet,normalize(vec3(.82,.18,.55)))),4.);
+      totalSpecular+=vec3(.78,.87,.96)*min(1.,bevel)*strip*(.16+.42*fresnel);
+      vec2 uv=(bottlePoint.xz-(fluidMax.xz+fluidMin.xz)*.5)/(fluidMax.xz-fluidMin.xz);
+      float crest=.5+.5*cos(8.*uv.x+3.*uv.y-fluidMotion.z*.95*idleMotion);
+      totalSpecular+=mix(vec3(.42,.51,.60),vec3(.98,.94,.82),crest)*waterline*(.09+.43*pow(crest,3.));
+      material.transmissionAlpha=max(material.transmissionAlpha,min(1.,bevel)*(.18+.33*fresnel));
       material.transmissionAlpha=max(material.transmissionAlpha,wet*.78+waterline*.12);`);
   };
 }
