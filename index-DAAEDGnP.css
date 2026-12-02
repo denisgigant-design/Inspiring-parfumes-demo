@@ -7,3 +7,22 @@
 .stage[data-state=terre]{--scent-ink:#e2e4cb}.gallery-bay.terre{--spill:color-mix(in srgb,#e2e4cb 28%,#0b0908)}
 .stage[data-state=nacre]{--scent-ink:#e6e5cf}.gallery-bay.nacre{--spill:color-mix(in srgb,#e6e5cf 28%,#0b0908)}
 @media(max-width:679px) and (orientation:portrait){.gallery-bay.galet{--phone-x:34%;--phone-y:30%}.gallery-bay.terre{--phone-x:18%;--phone-y:59%}}
+:root{--champagne:#e7c89d;--ink:#f4efe6}
+.gallery-intro h1 em,.text-gradient-ink{color:#e6c6a2;background-image:none;-webkit-text-fill-color:currentColor}
+.stage[data-detail-open] #productName,.stage[data-detail-open] .catalogue{color:var(--scent-ink)}
+.stage[data-detail-open] #addBtn{border-color:color-mix(in srgb,var(--scent-ink) 65%,transparent)}
+#homeBtn,#homeBtn i{font-family:"DM Sans",sans-serif!important;font-style:normal!important;letter-spacing:.14em!important;transform:none!important}
+#homeBtn{font-size:clamp(14px,1.8vw,28px)!important}#homeBtn i{font-size:.54em!important}
+#collection{background:linear-gradient(180deg,#0d0e0e,#171512 67%,#0d0e0f)}
+#collection .fragrance-card{height:100%;overflow:hidden;border:1px solid color-mix(in srgb,var(--fragrance) 32%,#24221f);border-radius:18px;background:#141414;color:#faf7f0}
+.product-orbit{height:clamp(205px,19vw,300px);background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--fragrance) 20%,#242422),#141414 82%);border-bottom:1px solid color-mix(in srgb,var(--fragrance) 19%,transparent)}
+.product-orbit-model{display:block;width:100%;height:100%}
+.product-orbit canvas{touch-action:pan-y;cursor:grab}.product-orbit canvas:active{cursor:grabbing}
+.product-orbit canvas:focus-visible{outline:2px solid var(--fragrance);outline-offset:-3px}
+.product-caption{padding:18px;display:grid;gap:10px}
+.product-format{font:500 10px/1.5 "DM Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--fragrance) 60%,#fff)}
+.product-caption h3{margin:0;font:400 clamp(23px,2.1vw,36px)/1.08 Georgia,serif;color:#faf7f0}
+.product-caption button{text-align:left;min-height:40px;font:500 13px/1.4 "DM Sans",sans-serif;cursor:pointer}
+.product-detail-toggle,.product-description button{color:color-mix(in srgb,var(--fragrance) 65%,#fff)}
+.product-description p{font-size:14px;line-height:1.55}.product-showroom{border-top:1px solid #ffffff25;padding-top:8px}
+@media(max-width:639px){.product-orbit{height:260px}.product-caption{padding:18px 22px}}
