@@ -32,3 +32,5 @@ html,body{background-color:#08090b}
 #loader.intro-loader{transition:opacity .42s ease,visibility .42s;isolation:isolate}
 @media(max-width:679px){.nav #homeBtn{position:absolute;left:50%;transform:translateX(-50%)!important;white-space:nowrap;font-size:clamp(11px,3.3vw,16px)!important}.nav .nav-right{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){#loader .load-rule:before{animation:none}#loader.intro-loader{transition:none}}
+
+#lightDesk{max-height:80vh;max-height:80svh;overflow-y:auto;overscroll-behavior:contain}

@@ -82,8 +82,8 @@ export function finishMaterials(bottle, product, THREE, maxAnisotropy) {
       // Each vial needs its own absorption color and camera uniform.
       mesh.material = material.clone();
       mesh.material.thickness = mesh.userData.liquid.cylinder ? .022 : .065;
-      mesh.material.envMapIntensity = 1.52;
-      mesh.material.ior = 1.54;
+      mesh.material.envMapIntensity = .91;
+      mesh.material.ior = 1.49;
       mesh.material.specularIntensity = 1;
       THREE.addLiquidRefraction(mesh, mesh.userData.liquid, product);
     }

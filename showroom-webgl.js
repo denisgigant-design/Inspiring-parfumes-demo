@@ -1,6 +1,6 @@
-import {entries, finishMaterials} from './inspired-products.js?v=studio-6';
+import {entries, finishMaterials} from './inspired-products.js?v=frost-7';
 import {makeWater} from './water.js?v=white-studio-1';
-import {addLiquidRefraction, bindLiquidCamera, updateSurface} from './glass-volume.js?v=studio-6';
+import {addLiquidRefraction, bindLiquidCamera, updateSurface} from './glass-volume.js?v=frost-7';
 import {
   ACESFilmicToneMapping, AmbientLight, Box3, BoxGeometry, CanvasTexture, Color, DoubleSide, GLTFLoader,
   Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera,
@@ -327,7 +327,7 @@ function addSpot(parent, {color, intensity, position, look, spread = .56}) {
 // The blue cap's 32 identical-material flutes share one draw call.
 async function loadBottle(product, loader) {
   const url = new URL(product.file, import.meta.url);
-  url.searchParams.set('v', 'studio-6');
+  url.searchParams.set('v', 'frost-7');
   const {scene: model} = await loader.loadAsync(url.href);
 
   const bottle = new Group();
