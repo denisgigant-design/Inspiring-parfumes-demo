@@ -1,7 +1,7 @@
 import * as T from './three-showroom.js?v=9.1';
 const PI=Math.PI,TAU=2*PI,smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const lerp=(a,b,t)=>a+(b-a)*t;
-function patch(n,m,fn,mat,shadow=true){const p=[],uv=[],idx=[];for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const u=i/n,v=j/m;p.push(...fn(u,v));uv.push(u,v);}for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();const o=new T.Mesh(g,mat);o.castShadow=shadow;o.receiveShadow=true;return o;}
+function patch(n,m,fn,mat,shadow=true){const p=[],uv=[],idx=[];for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const u=i/n,v=j/m;p.push(...fn(u,v));uv.push(u,v);}for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++)if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.001)normals.setXYZ(i,0,1,0);g.computeBoundingBox();g.computeBoundingSphere();const o=new T.Mesh(g,mat);o.castShadow=shadow;o.receiveShadow=true;return o;}
 const mobile=()=>typeof innerWidth!=='undefined'&&innerWidth<850;
 function add(g,o,name){o.name=name;g.add(o);return o;}
 function panelSky(){const m=new T.MeshBasicMaterial({color:'#fff',toneMapped:true,side:T.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nskyUv=uv;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <color_fragment>','#include <color_fragment>\nfloat t=smoothstep(0.,1.,skyUv.y);vec3 sky=mix(vec3(1.7,1.8,1.95),vec3(.60,.82,1.18),t);float veil=.035*sin(skyUv.x*11.+skyUv.y*7.);diffuseColor.rgb*=sky+veil;');};m.customProgramCacheKey=()=> 'v4-exterior-sky';return m;}
@@ -25,7 +25,7 @@ function ceiling(g,M){
  const edge=x=>-4.9+1.85*Math.sin((x+4.5)*.17);
  add(g,patch(120,72,(u,v)=>{const x=-13+26*u,z=-10+23*v;return[x,y(x,z),z];},M.wall),'Continuous curved ceiling',false);
  // A broad lower canopy face integrated into the ceiling; the edge runs out of frame.
- const edgeY=x=>y(x,edge(x))-.42-.52*Math.exp(-Math.pow((x+5.5)/3,2));
+ const edgeY=x=>y(x,edge(x))-.42-2.25*Math.exp(-Math.pow((x+5.0)/3.2,2));
  add(g,patch(160,28,(u,v)=>{const x=-13+26*u,z=edge(x)-3.2*v;return[x,lerp(edgeY(x),y(x,z),smooth(v)),z];},M.pale),'Sweeping recessed ceiling canopy',false);
  add(g,patch(160,12,(u,v)=>{const x=-13+26*u,z=edge(x)+.16*Math.sin(v*PI/2);return[x,lerp(edgeY(x),y(x,z),v),z];},M.wall),'Continuous rounded canopy transition',false);
  add(g,patch(160,2,(u,v)=>{const x=-13+26*u;return[x,edgeY(x)+.025+v*.025,edge(x)+.012];},M.lightBright,false),'Concealed ceiling LED');
@@ -43,19 +43,20 @@ export function heroArchitecture(scene,M){
  for(const [x,w,zz] of [[-5.7,1.5,-5.95],[-4.55,.8,-6.12],[-.65,1.05,-6.15],[3.85,1.5,-5.75],[7.3,1.6,-5.8]])flutes(g,M,x,w,zz,H);
  for(const side of [-1,1])add(g,patch(72,48,(u,v)=>{const a=lerp(0,PI/2,u);return[side*(10.3-2.0*Math.sin(a)),v*H,-6.9+13*(1-Math.cos(a))];},M.wall),'Curved side-wall return');
  ceiling(g,M);
- for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,7.85,M,side);c.position.set(side*(mobile()?3.05:5.0)+(side>0?.6:0),0,1.7);c.rotation.y=side*.19;add(g,c,side<0?'Left draped silk':'Right draped silk');}
+ for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,7.85,M,side);c.position.set(side*(mobile()?3.05:side>0?4.65:5.0),0,1.7);c.rotation.y=side*.19;add(g,c,side<0?'Left draped silk':'Right draped silk');}
  return g;
 }
 function bayDepth(x,centres){let d=0;for(const c of centres){const t=Math.abs(x-c);d=Math.max(d,.48*(1-smooth((t-.58)/.20)));}return d;}
 function sweep(g,M,side,layer,centres){
- const xfn=u=>side*(1.55+9.9*u),top=u=>layer===0?4.7-2.65*smooth(u)+(side>0?1.65*u*u:0):5.55-1.6*smooth(u)+(side>0?3.2*u*u:0),zf=u=>-3.1-.20*u*u+(layer?-.90:0);
+ const xfn=u=>side*(1.55+9.9*u),top=u=>layer===0?4.7-2.65*smooth(u)+(side>0?1.65*u*u:0):5.55-1.6*smooth(u)+(side>0?3.2*u*u:0),zf=u=>-2.38-.20*u*u+(layer?-1.20:0);
  const surface=(u,v)=>{const x=xfn(u),h=top(u),recess=layer?0:bayDepth(x,centres)*(1-smooth((v*h-2.55)/.27));return[x,v*h,zf(u)-recess];};
- add(g,patch(320,88,surface,M.curvedWall||M.wall),'Continuous sculpted '+(side<0?'left':'right')+' wall / '+layer);
+ add(g,patch(mobile()?160:320,mobile()?44:88,surface,M.curvedWall||M.wall),'Continuous sculpted '+(side<0?'left':'right')+' wall / '+layer);
  add(g,patch(240,8,(u,v)=>[xfn(u),top(u)+.045*Math.sin(v*PI),zf(u)-v*.32],M.ivory),'Rounded sweeping stone crest');
  add(g,patch(240,3,(u,v)=>[xfn(u),top(u)-.06-v*.022,zf(u)+.009],M.lightBright,false),'Continuous crest lighting');
  if(!layer)for(const c of centres.filter(x=>Math.sign(x)===side)){
  // The wall surface recedes into a real reveal; vertical diffuser follows the recessed face.
- for(const s of [-1,1])add(g,patch(3,64,(u,v)=>[c+s*(.64+.018*u),.63+1.94*v,-3.1-.20*Math.pow((Math.abs(c)-1.55)/9.9,2)-.35],M.diffuser,false),'Recessed bay perimeter');
+ for(const s of [-1,1])add(g,patch(3,64,(u,v)=>[c+s*(.64+.018*u), .63+1.94*v,-2.38-.20*Math.pow((Math.abs(c)-1.55)/9.9,2)-.35],M.diffuser,false),'Recessed bay perimeter');
+ add(g,patch(70,3,(u,v)=>[c-.64+1.28*u,2.60+.018*v,-2.38-.20*Math.pow((Math.abs(c)-1.55)/9.9,2)-.35],M.diffuser,false),'Recessed bay upper reveal');
  }
 }
 export function collectionArchitecture(scene,M){

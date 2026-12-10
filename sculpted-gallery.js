@@ -1,5 +1,5 @@
 import * as T from './three-showroom.js?v=9.1';
-import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js';
+import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=11.1';
 import {marbleMaps} from './temple-textures.js?v=10.2';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
