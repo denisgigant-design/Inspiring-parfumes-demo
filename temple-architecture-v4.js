@@ -32,7 +32,7 @@ function ceiling(g,M){
 }
 function silk(w,h,M,side){
  const U=mobile()?88:176,V=mobile()?64:128;
- return patch(U,V,(u,v)=>{const left=side<0,gather=left?(1-.47*Math.sin(v*PI*.91)):(1-.52*Math.sin(v*PI*.86));const centre=side*(left?.32*v-.37*Math.sin(v*PI):.28*Math.sin(v*PI*.84)-.52*v);const phase=TAU*(5.8*u+.21*Math.sin(v*3.1+u*5.2)+.18*Math.sin(u*TAU*2));const folds=(.22+.20*v+.10*Math.sin(v*PI))*Math.sin(phase)+.055*Math.sin(phase*2+.6)+.016*Math.sin(u*TAU*19+v*6);const y=h*(1-v)+.12*Math.pow(v,12)*(.5+.5*Math.cos(phase));return[(u-.5)*w*gather+centre,y,folds+.26*Math.sin(v*PI)*Math.sin(u*PI)+.17*v*v];},M.fabric,false);
+ return patch(U,V,(u,v)=>{const left=side<0,gather=left?(1-.47*Math.sin(v*PI*.91)):(1-.52*Math.sin(v*PI*.86));const centre=side*(left?.64*v-.65*Math.sin(v*PI):.52*Math.sin(v*PI*.84)-.68*v);const phase=TAU*(5.8*u+.36*Math.sin(v*3.1+u*5.2)+.22*Math.sin(u*TAU*2)+.18*v*u);const folds=(.22+.20*v+.10*Math.sin(v*PI))*Math.sin(phase)+.055*Math.sin(phase*2+.6)+.016*Math.sin(u*TAU*19+v*6);const y=h*(1-v)+.12*Math.pow(v,12)*(.5+.5*Math.cos(phase));return[(u-.5)*w*gather+centre,y,folds+.26*Math.sin(v*PI)*Math.sin(u*PI)+.17*v*v];},M.fabric,false);
 }
 export function heroArchitecture(scene,M){
  const g=new T.Group();scene.add(g);
@@ -50,7 +50,7 @@ function bayDepth(x,centres){let d=0;for(const c of centres){const t=Math.abs(x-
 function sweep(g,M,side,layer,centres){
  const xfn=u=>side*(1.55+9.9*u),top=u=>layer===0?4.7-2.65*smooth(u)+(side>0?1.65*u*u:0):5.55-1.6*smooth(u)+(side>0?3.2*u*u:0),zf=u=>-2.38-.20*u*u+(layer?-1.20:0);
  const surface=(u,v)=>{const x=xfn(u),h=top(u),recess=layer?0:bayDepth(x,centres)*(1-smooth((v*h-2.55)/.27));return[x,v*h,zf(u)-recess];};
- add(g,patch(mobile()?160:320,mobile()?44:88,surface,M.curvedWall||M.wall),'Continuous sculpted '+(side<0?'left':'right')+' wall / '+layer);
+ add(g,patch(mobile()?160:320,mobile()?44:88,surface,M.curvedWall||M.wall,false),'Continuous sculpted '+(side<0?'left':'right')+' wall / '+layer);
  add(g,patch(240,8,(u,v)=>[xfn(u),top(u)+.045*Math.sin(v*PI),zf(u)-v*.32],M.ivory),'Rounded sweeping stone crest');
  add(g,patch(240,3,(u,v)=>[xfn(u),top(u)-.06-v*.022,zf(u)+.009],M.lightBright,false),'Continuous crest lighting');
  if(!layer)for(const c of centres.filter(x=>Math.sign(x)===side)){
@@ -67,10 +67,10 @@ export function collectionArchitecture(scene,M){
  // Central ivory alcove has a recessed horizontal ellipse integrated into a curved surface.
  const rx=2.15,ry=.64,cy=4.43,z=-2.7;
  const outer=(u,v)=>{const a=TAU*u,r=1+v*.11;return[rx*Math.cos(a)*r,cy+ry*Math.sin(a)*r,z-.30*v-.18*Math.cos(a)];};
- add(g,patch(224,26,outer,M.ivory),'Elliptical architectural surround');
- add(g,patch(224,8,(u,v)=>{const a=TAU*u;return[rx*Math.cos(a),cy+ry*Math.sin(a),z-.18*Math.cos(a)-.22*v];},M.pale),'Recessed ellipse reveal');
+ // Narrow integrated ellipse, no exposed thick floating band.
+ add(g,patch(224,5,(u,v)=>{const a=TAU*u,r=.995+v*.025;return[rx*Math.cos(a)*r,cy+ry*Math.sin(a)*r,z-.18*Math.cos(a)-.018];},M.pale),'Narrow elliptical stone reveal',false);
  add(g,patch(224,3,(u,v)=>{const a=TAU*u,r=1.008+v*.012;return[rx*Math.cos(a)*r,cy+ry*Math.sin(a)*r,z+.012-.18*Math.cos(a)];},M.lightBright,false),'Integrated elliptical luminous contour');
- add(g,patch(120,60,(u,v)=>{const a=(u-.5)*1.5;return[4.4*Math.sin(a),v*11.0,-6.0+1.9*(1-Math.cos(a))];},M.pale),'Central recessed architectural surface');
+ add(g,patch(120,60,(u,v)=>{const a=(u-.5)*1.5;return[4.4*Math.sin(a),v*11.0,-3.18-.48*(1-Math.cos(a))];},M.pale),'Central recessed architectural surface');
  return g;
 }
 const L=[[-1.28,-.06,.49,.17,-.25],[-1.52,-.20,.62,.18,-.21],[-1.78,-.34,.83,.19,-.12],[-1.96,-.41,1.06,.20,.04],[-2.03,-.52,1.17,.20,.16],[-2.02,-.58,1.26,.20,.29],[-1.96,-.63,1.32,.19,.38],[-1.83,-.68,1.18,.18,.48],[-1.63,-.72,.92,.16,.60],[-1.36,-.76,.55,.13,.69],[-1.19,-.79,.27,.12,.76]];
