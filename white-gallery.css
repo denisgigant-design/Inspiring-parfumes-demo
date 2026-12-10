@@ -39,3 +39,8 @@
 .collection .product-tabs{bottom:5%;width:min(63%,760px)}
 .hotspots button{opacity:.6!important;font-size:9px!important}
 }
+
+/* Optical depth pass: maintain crisp product edges, keep the UI transparent. */
+.hero-stage,.collection-stage{background-color:#f8f6f3}
+.collection .detail{background:linear-gradient(135deg,#fff9,#f2eee7a6);border-color:#fff9;backdrop-filter:blur(19px);box-shadow:0 12px 45px #66584419,inset 0 1px 2px #fff}
+@media(min-width:850px){.hero-copy>p{color:#4a4540}.hero-copy .quiet{background:#fff5}.collection .product-tabs{background:#ffffff80;border-color:#fff9;box-shadow:0 8px 26px #8a7f6d1d}}
