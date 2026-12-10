@@ -1,0 +1,34 @@
+name: Temple render verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'sculpted-gallery.js'
+      - 'white-gallery.js'
+      - 'three-showroom.js'
+      - 'temple-*'
+      - 'index.html'
+      - 'verify-temples.mjs'
+      - '.github/workflows/temple-verification.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 > /tmp/temple-server.log 2>&1 &
+          node verify-temples.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: temple-render-verification
+          path: temple-verification/
