@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        view: [hero-desktop, collection-desktop, hero-mobile, collection-mobile, product-mobile]
+        view: [hero-desktop, collection-desktop, hero-mobile, collection-mobile, product-mobile, metal-desktop, marble-desktop, floor-desktop, veil-desktop, phase-desktop]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

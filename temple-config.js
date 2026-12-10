@@ -1,4 +1,4 @@
-export const defaults={"hero":{"exposure":0.9,"environment":0.85,"ambient":0.12,"whiteBalance":5500,"reflection":0.85,"blur":0.0018,"atmosphere":0.008,"resolution":1,"contact":0.85,"clothMotion":1,"clothSpeed":1,"vein":1,"texture":1},"collection":{"exposure":0.92,"environment":0.85,"ambient":0.12,"whiteBalance":5500,"reflection":0.85,"blur":0.0018,"atmosphere":0.008,"resolution":1,"contact":0.85,"clothMotion":1,"clothSpeed":1,"vein":1,"texture":1}};
+export const defaults={"hero":{"exposure":1.0,"environment":1.05,"ambient":0.12,"whiteBalance":5400,"reflection":0.90,"blur":0.0016,"atmosphere":0.006,"resolution":1,"contact":0.85,"clothMotion":1,"clothSpeed":1,"vein":1,"texture":1},"collection":{"exposure":1.0,"environment":1.05,"ambient":0.12,"whiteBalance":5400,"reflection":0.90,"blur":0.0016,"atmosphere":0.006,"resolution":1,"contact":0.85,"clothMotion":1,"clothSpeed":1,"vein":1,"texture":1}};
 export const ribbonSpecs=[
 {rx:2.45,ry:2.15,width:.30,thickness:.065,bevel:.018,rotation:[-.36,.16,-.489],position:[0,2.38,-.50]},
 {rx:1.65,ry:2.45,width:.37,thickness:.075,bevel:.025,rotation:[-.58,-.35,.611],position:[-.10,2.42,-.75]},
