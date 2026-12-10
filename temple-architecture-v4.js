@@ -8,16 +8,16 @@ function panelSky(){const m=new T.MeshBasicMaterial({color:'#fff',toneMapped:tru
 function archWall(g,M,cx,width,spring,rise,z,depth,wallHeight){
  const x0=cx-width/2,x1=cx+width/2,profile=u=>spring+rise*Math.sqrt(Math.max(0,1-Math.pow(u*2-1,2)));
  // Wall above the opening plus deep curved soffit; the opening itself has no mesh.
- add(g,patch(96,12,(u,v)=>[lerp(x0,x1,u),lerp(profile(u),wallHeight,v),z],M.wall),'Arched opening / upper wall');
- add(g,patch(96,8,(u,v)=>[lerp(x0,x1,u),profile(u),z-v*depth],M.pale),'Rounded window soffit');
+ add(g,patch(72,1,(u,v)=>[lerp(x0,x1,u),lerp(profile(u),wallHeight,v),z],M.wall),'Arched opening / upper wall');
+ add(g,patch(72,1,(u,v)=>[lerp(x0,x1,u),profile(u),z-v*depth],M.pale),'Rounded window soffit');
  for(const [x,sign] of [[x0,-1],[x1,1]]){
- add(g,patch(12,48,(u,v)=>[x+sign*.055*Math.sin(u*PI/2),spring*v,z-depth*u],M.pale),'Deep window jamb');
+ add(g,patch(10,1,(u,v)=>[x+sign*.055*Math.sin(u*PI/2),spring*v,z-depth*u],M.pale),'Deep window jamb');
  }
 }
-function wallStrip(g,M,a,b,z,H){if(b<=a)return;add(g,patch(72,40,(u,v)=>[lerp(a,b,u),v*H,z-.10*Math.sin(u*PI)],M.wall),'Integrated wall section');}
+function wallStrip(g,M,a,b,z,H){if(b<=a)return;add(g,patch(40,1,(u,v)=>[lerp(a,b,u),v*H,z-.10*Math.sin(u*PI)],M.wall),'Integrated wall section');}
 function flutes(g,M,cx,w,z,H){
- add(g,patch(180,48,(u,v)=>{const a=u*TAU*6;const d=.045*(.5+.5*Math.cos(a));const rounded=.12*Math.pow(Math.abs(u*2-1),5);return [cx+(u-.5)*w,H*v,z-d-rounded];},M.fluted||M.pale),'Broad fluted pilaster');
- for(const side of [-1,1])add(g,patch(8,40,(u,v)=>[cx+side*(w/2+.18*u),H*v,z-.12-.22*u],M.wall),'Pilaster return');
+ add(g,patch(120,1,(u,v)=>{const a=u*TAU*5;const d=.032*(.5+.5*Math.cos(a));const rounded=.12*Math.pow(Math.abs(u*2-1),5);return [cx+(u-.5)*w,H*v,z-d-rounded];},M.fluted||M.pale),'Broad fluted pilaster');
+ for(const side of [-1,1])add(g,patch(8,1,(u,v)=>[cx+side*(w/2+.18*u),H*v,z-.12-.22*u],M.wall),'Pilaster return');
 }
 function ceiling(g,M){
  // Broad coved vault, running from the back wall all the way beyond the camera.
@@ -27,7 +27,7 @@ function ceiling(g,M){
  // A broad lower canopy face integrated into the ceiling; the edge runs out of frame.
  const edgeY=x=>y(x,edge(x))-.42-2.25*Math.exp(-Math.pow((x+5.0)/3.2,2));
  add(g,patch(160,28,(u,v)=>{const x=-13+26*u,z=edge(x)-3.2*v;return[x,lerp(edgeY(x),y(x,z),smooth(v)),z];},M.pale),'Sweeping recessed ceiling canopy',false);
- add(g,patch(160,12,(u,v)=>{const x=-13+26*u,z=edge(x)+.16*Math.sin(v*PI/2);return[x,lerp(edgeY(x),y(x,z),v),z];},M.wall),'Continuous rounded canopy transition',false);
+ add(g,patch(128,8,(u,v)=>{const x=-13+26*u,z=edge(x)+.16*Math.sin(v*PI/2);return[x,lerp(edgeY(x),y(x,z),v),z];},M.wall),'Continuous rounded canopy transition',false);
  add(g,patch(160,2,(u,v)=>{const x=-13+26*u;return[x,edgeY(x)+.025+v*.025,edge(x)+.012];},M.lightBright,false),'Concealed ceiling LED');
 }
 function silk(w,h,M,side){
@@ -36,12 +36,12 @@ function silk(w,h,M,side){
 }
 export function heroArchitecture(scene,M){
  const g=new T.Group();scene.add(g);
- const z=-6.9,H=7.65,windows=[[-3.0,1.95,4.35,1.0],[.55,1.45,4.65,.78],[5.75,2.1,4.9,.8]];
+ const z=-6.9,H=8.5,windows=[[-3.0,1.95,4.35,1.0],[.55,1.45,4.65,.78],[5.75,2.1,4.9,.8]];
  let last=-13;for(const [x,w,s,r] of windows){wallStrip(g,M,last,x-w/2,z,H);archWall(g,M,x,w,s,r,z,1.12,H);last=x+w/2;}wallStrip(g,M,last,13,z,H);
  // Exterior backdrop is distant behind real cut-outs; it cannot conceal their depth.
- add(g,patch(12,20,(u,v)=>[-20+40*u,12*v,-15],panelSky(),false),'Exterior daylight sky');
+ add(g,patch(2,2,(u,v)=>[-20+40*u,12*v,-15],panelSky(),false),'Exterior daylight sky');
  for(const [x,w,zz] of [[-5.7,1.5,-5.95],[-4.55,.8,-6.12],[-.65,1.05,-6.15],[3.85,1.5,-5.75],[7.3,1.6,-5.8]])flutes(g,M,x,w,zz,H);
- for(const side of [-1,1])add(g,patch(72,48,(u,v)=>{const a=lerp(0,PI/2,u);return[side*(10.3-2.0*Math.sin(a)),v*H,-6.9+13*(1-Math.cos(a))];},M.wall),'Curved side-wall return');
+ for(const side of [-1,1])add(g,patch(56,1,(u,v)=>{const a=lerp(0,PI/2,u);return[side*(10.3-2.0*Math.sin(a)),v*H,-6.9+13*(1-Math.cos(a))];},M.wall),'Curved side-wall return');
  ceiling(g,M);
  for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,8.15,M,side);c.position.set(side*(innerWidth<850?2.30:side>0?4.10:3.80),0,1.7);c.rotation.y=side*.19;add(g,c,side<0?'Left draped silk':'Right draped silk');}
  return g;
@@ -55,13 +55,13 @@ function sweep(g,M,side,layer,centres){
  add(g,patch(240,3,(u,v)=>[xfn(u),top(u)-.06-v*.022,zf(u)+.009],M.lightBright,false),'Continuous crest lighting');
  if(!layer)for(const c of centres.filter(x=>Math.sign(x)===side)){
  // The wall surface recedes into a real reveal; vertical diffuser follows the recessed face.
- for(const s of [-1,1])add(g,patch(3,64,(u,v)=>[c+s*(.64+.018*u), .63+1.94*v,-2.38-.20*Math.pow((Math.abs(c)-1.55)/9.9,2)-.35],M.diffuser,false),'Recessed bay perimeter');
- add(g,patch(70,3,(u,v)=>[c-.64+1.28*u,2.60+.018*v,-2.38-.20*Math.pow((Math.abs(c)-1.55)/9.9,2)-.35],M.diffuser,false),'Recessed bay upper reveal');
+ for(const s of [-1,1])add(g,patch(2,1,(u,v)=>[c+s*(.64+.018*u), .63+1.94*v,-2.38-.20*Math.pow((Math.abs(c)-1.55)/9.9,2)-.35],M.diffuser,false),'Recessed bay perimeter');
+ add(g,patch(12,1,(u,v)=>[c-.64+1.28*u,2.60+.018*v,-2.38-.20*Math.pow((Math.abs(c)-1.55)/9.9,2)-.35],M.diffuser,false),'Recessed bay upper reveal');
  }
 }
 export function collectionArchitecture(scene,M){
  const g=new T.Group();scene.add(g);
- add(g,patch(160,80,(u,v)=>{const a=(u-.5)*2.1;return[11*Math.sin(a),v*11.5,-2.1-9*Math.cos(a)];},M.wall),'Curved continuous background');
+ add(g,patch(120,1,(u,v)=>{const a=(u-.5)*2.1;return[11*Math.sin(a),v*11.5,-2.1-9*Math.cos(a)];},M.wall),'Curved continuous background');
  const centres=innerWidth<850?[-2.1,-.72,.72,2.1]:[-4.8,-2.7,2.7,4.8];
  for(const side of [-1,1])for(const layer of [1,0])sweep(g,M,side,layer,centres);
  // Central ivory alcove has a recessed horizontal ellipse integrated into a curved surface.
@@ -70,7 +70,7 @@ export function collectionArchitecture(scene,M){
  // Narrow integrated ellipse, no exposed thick floating band.
  add(g,patch(224,5,(u,v)=>{const a=TAU*u,r=.995+v*.025;return[rx*Math.cos(a)*r,cy+ry*Math.sin(a)*r,z-.18*Math.cos(a)-.018];},M.pale),'Narrow elliptical stone reveal',false);
  add(g,patch(224,3,(u,v)=>{const a=TAU*u,r=1.008+v*.012;return[rx*Math.cos(a)*r,cy+ry*Math.sin(a)*r,z+.012-.18*Math.cos(a)];},M.lightBright,false),'Integrated elliptical luminous contour');
- add(g,patch(120,60,(u,v)=>{const a=(u-.5)*1.5;return[4.4*Math.sin(a),v*11.0,-3.18-.48*(1-Math.cos(a))];},M.pale),'Central recessed architectural surface');
+ add(g,patch(100,1,(u,v)=>{const a=(u-.5)*1.5;return[4.4*Math.sin(a),v*11.0,-3.18-.48*(1-Math.cos(a))];},M.pale),'Central recessed architectural surface');
  return g;
 }
 const L=[[-1.28,-.06,.49,.17,-.25],[-1.52,-.20,.62,.18,-.21],[-1.78,-.34,.83,.19,-.12],[-1.96,-.41,1.06,.20,.04],[-2.03,-.52,1.17,.20,.16],[-2.02,-.58,1.26,.20,.29],[-1.96,-.63,1.32,.19,.38],[-1.83,-.68,1.18,.18,.48],[-1.63,-.72,.92,.16,.60],[-1.36,-.76,.55,.13,.69],[-1.19,-.79,.27,.12,.76]];

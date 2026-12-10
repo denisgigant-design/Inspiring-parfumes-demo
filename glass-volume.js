@@ -17,7 +17,7 @@ window.addEventListener('perfume-glass-change', syncFinish);
 const volume = `
 varying vec3 bottlePoint, glassNormal;
 uniform vec3 bottleEye, fluidMin, fluidMax, fluidTint, fluidMotion;
-uniform float frost, blur, whiteness, opacityControl;
+uniform float finishDensity, frost, blur, whiteness, opacityControl;
 uniform vec2 taper, heel;
 uniform float fillHeight, cylindrical, fluidLight, cornerCut, heelBevel, idleMotion;
 void sampleFragrance(out float depth, out float rim) {
@@ -61,9 +61,10 @@ void sampleFragrance(out float depth, out float rim) {
 
 export function addLiquidRefraction(mesh, definition, product) {
   const b=definition.bounds;
+  const clearGlass = ['galet','rose'].includes(product.key) && !definition.cylinder;
   const eye=new Vector3();
   const uniforms={
-    idleMotion:{value:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1},bottleEye:{value:eye},fluidMin:{value:new Vector3(...b.slice(0,3))},
+    finishDensity:{value:clearGlass ? .28 : .83},idleMotion:{value:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1},bottleEye:{value:eye},fluidMin:{value:new Vector3(...b.slice(0,3))},
     fluidMax:{value:new Vector3(...b.slice(3))},fluidTint:{value:new Color(definition.color)},
     fluidMotion:{value:product.fluidMotion},fluidLight:product.fluidLight,
     taper:{value:definition.taper??[0,0]},heel:{value:definition.heel??[0,0]},cornerCut:{value:definition.chamfer??0},heelBevel:{value:definition.heel ? 0 : (definition.chamfer ? .016 : 0)},
@@ -84,8 +85,8 @@ export function addLiquidRefraction(mesh, definition, product) {
       float sideHaze=smoothstep(.70,1.19,mix(across,length(coord.xz),cylindrical));
       float heelHaze=1.-smoothstep(-1.16,-.64,coord.y);
       float gradient=clamp(.24+.54*heelHaze+.28*sideHaze+.12*smoothstep(.78,1.05,coord.y),0.,1.);
-      float satin=frost*gradient;
-      roughnessFactor=clamp(.055+blur*(.45+.50*gradient)+satin*.13,.045,.95);`)
+      float satin=frost*gradient*finishDensity;
+      roughnessFactor=clamp(.04+blur*finishDensity*(.29+.50*gradient)+satin*.13,.045,.95);`)
       .replace('#include <transmission_fragment>',`#include <transmission_fragment>
       float pathDepth, waterline;
       sampleFragrance(pathDepth,waterline);
@@ -110,11 +111,17 @@ export function addLiquidRefraction(mesh, definition, product) {
       vec3 scatter=mix(totalDiffuse*.73,vec3(.91,.88,.84),whiteness);
       totalDiffuse=mix(totalDiffuse,scatter,satin);
       totalDiffuse=mix(totalDiffuse,mix(fluidTint*.22,vec3(.86,.84,.82),whiteness),
-                       opacityControl*gradient*.77);
+                       opacityControl*finishDensity*gradient*.65);
+      // Thick glass returns the dark side of the studio at its inner heel and
+      // along the bevel. Leave the broad front face clear for the liquid.
+      float bevelBand = smoothstep(.83,.96,across)*(1.-smoothstep(1.02,1.20,across));
+      float heelBand = exp(-pow((coord.y+1.015)/.075,2.));
+      float clearFinish = 1.-finishDensity;
+      totalDiffuse *= 1.-clearFinish*(.34*heelBand+.32*bevelBand);
       vec2 uv=(bottlePoint.xz-(fluidMax.xz+fluidMin.xz)*.5)/(fluidMax.xz-fluidMin.xz);
       float crest=.5+.5*cos(8.*uv.x+3.*uv.y-fluidMotion.z*.95*idleMotion);
       totalSpecular+=mix(vec3(.42,.51,.60),vec3(.98,.94,.82),crest)*waterline*(.09+.43*pow(crest,3.));
-      material.transmissionAlpha=max(material.transmissionAlpha,opacityControl*gradient);
+      material.transmissionAlpha=max(material.transmissionAlpha,opacityControl*finishDensity*gradient);
       material.transmissionAlpha=max(material.transmissionAlpha,wet*.78+waterline*.12);`);
   };
 }
