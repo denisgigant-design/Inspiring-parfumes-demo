@@ -1,4 +1,5 @@
 import * as T from './three-showroom.js?v=9.1';
+import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js';
 import {marbleMaps} from './temple-textures.js?v=10.2';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
@@ -61,26 +62,26 @@ function surface(kind,c,r,metal=0){
       if(kind==='plaster'||kind==='marble')finish+='float windowGlow=exp(-pow((gw.x+4.0)*.28,2.)-pow((gw.y-3.1)*.26,2.)); float reveal=exp(-pow((gw.x-3.6)*.60,2.)); float recess=.78+.22*smoothstep(-10.,-4.,gw.z); outgoingLight*=mix(1.,recess,galleryDaylight*.65); outgoingLight+=galleryDaylight*(vec3(.115,.111,.105)*windowGlow+vec3(.046,.052,.063)*reveal); outgoingLight=mix(outgoingLight,vec3(.72,.70,.68),distFade*clamp(galleryAtmosphere*10.,0.,.15));';
       if(kind==='floor')finish+='float projectedWindow=exp(-pow((gw.x+.72*gw.z+3.1)*.66,2.))*exp(-pow((gw.z-1.6)*.19,2.));float secondWindow=exp(-pow((gw.x+.72*gw.z+.5)*.85,2.))*exp(-pow((gw.z-1.5)*.24,2.));outgoingLight+=galleryDaylight*vec3(.19,.178,.156)*(projectedWindow+secondWindow*.52);';
       if(kind==='fabric')finish+='float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.7); float back=.5+.5*dot(normal,normalize(vec3(-.6,.25,-.9))); outgoingLight+=gallerySilkBack*(vec3(.17,.16,.15)*rim+vec3(.095,.092,.087)*back);';
-      if(kind==='floor'||kind==='marble')finish+='float ringDistance=abs(length(gw.xz-gallerySpillCenter.xz)-gallerySpillRadius); float stripFalloff=exp(-ringDistance*5.5)*exp(-abs(gw.y-gallerySpillCenter.y)*7.0); outgoingLight+=gallerySpillColor*stripFalloff*gallerySpill*.13;';
+      if(kind==='floor'||kind==='marble')finish+='float ringDistance=abs(length(gw.xz-gallerySpillCenter.xz)-gallerySpillRadius); float stripFalloff=exp(-ringDistance*5.5)*exp(-abs(gw.y-gallerySpillCenter.y)*7.0); outgoingLight+=gallerySpillColor*stripFalloff*gallerySpill*.18;';
     }
     s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',finish+'\n#include <opaque_fragment>');
   };return m;
 }
 export function materials(){
  const p=(kind,color,r,coat,cr,metal=0,env=1)=>{const m=surface(kind,color,r,metal);m.clearcoat=coat;m.clearcoatRoughness=cr;m.specularIntensity=1;m.userData.calibration.galleryEnv.value=env;return m;};
- const M={stone:p('marble','#e9e4df',.20,.35,.12),stoneSide:p('marble','#e0d9d1',.24,.32,.13),floor:p('floor','#ded9d3',.21,.34,.14),ivory:p('marble','#f2eee9',.26,.24,.15),fin:p('satin','#ede7df',.23,.38,.14,0,1.15),wall:p('plaster','#e9e4df',.37,.14,.22),pale:p('marble','#f2eee9',.35,.10,.24),ring:p('satin','#e8e1d8',.22,.42,.13,0,1.12),ringInner:p('satin','#d8cfc4',.24,.25,.18,0,1.12),ringEdge:p('satin','#eee9e2',.17,.45,.10,0,1.18),metal:p('metal','#c8b598',.20,.10,.12,1,1.25),silver:p('metal','#d7c8b1',.12,.10,.10,1,1.35),fabric:surface('fabric','#f7f3ed',.45),lightBright:new T.MeshBasicMaterial({color:new T.Color('#ffe4bd').multiplyScalar(4.5),toneMapped:true,side:T.DoubleSide}),diffuser:new T.MeshPhysicalMaterial({color:'#fff3df',roughness:.38,ior:1.46,metalness:0,emissive:'#ffe4bd',emissiveIntensity:2.5,side:T.DoubleSide}),halo:new T.MeshBasicMaterial({color:'#fff1d2',transparent:true,opacity:.035,depthWrite:false,blending:2,toneMapped:true,side:T.DoubleSide})};
+ const M={stone:p('marble','#f0eae2',.18,.35,.12),stoneSide:p('marble','#e7ded4',.25,.20,.13),floor:p('floor','#e9e3dd',.19,.32,.12),ivory:p('marble','#f2eee9',.26,.24,.15),fin:p('satin','#f0ebe5',.26,.25,.14,0,1.15),curvedWall:p('marble','#e7e0d9',.35,.12,.22),fluted:p('marble','#ede7e0',.30,.18,.18),wall:p('plaster','#e4ddd7',.48,.04,.22),pale:p('marble','#f2eee9',.35,.10,.24),ring:p('satin','#eee8e0',.22,.40,.13,0,1.12),ringInner:p('satin','#e8ded2',.25,.30,.15,0,1.12),ringEdge:p('satin','#eee9e2',.17,.45,.10,0,1.18),metal:p('metal','#c4af91',.21,.10,.12,1,1.25),silver:p('metal','#d7c8b1',.12,.10,.10,1,1.35),fabric:surface('fabric','#f7f3ed',.45),lightBright:new T.MeshBasicMaterial({color:new T.Color('#ffe4bd').multiplyScalar(4.5),toneMapped:true,side:T.DoubleSide}),diffuser:new T.MeshPhysicalMaterial({color:'#fff3df',roughness:.38,ior:1.46,metalness:0,emissive:'#ffe4bd',emissiveIntensity:2.5,side:T.DoubleSide}),halo:new T.MeshBasicMaterial({color:'#fff1d2',transparent:true,opacity:.035,depthWrite:false,blending:2,toneMapped:true,side:T.DoubleSide})};
  M.metal.anisotropy=.65;M.silver.anisotropy=.30;M.floor.normalScale.set(.08,.08);M.stoneSide.normalScale.set(.12,.12);return M;
 }
 // Parallel frame for a planar ellipse: tangent, true ellipse normal and fixed binormal.
 function band(rx,ry,width,depth,bevel,material,offset=0,steps=320){
- const p=[],uv=[],idx=[],N=steps,K=16,w=width/2,d=depth/2,b=Math.min(bevel,w*.95,d*.95);
+ const p=[],uv=[],idx=[],N=steps,K=24,w=width/2,d=depth/2,b=Math.min(bevel,w*.95,d*.95);
  for(let i=0;i<=N;i++){const u=TAU*i/N,c=Math.cos(u),s=Math.sin(u),len=Math.hypot(c/rx,s/ry),nx=c/rx/len,ny=s/ry/len;
  for(let j=0;j<K;j++){const v=TAU*(j+.5)/K,cv=Math.cos(v),sv=Math.sin(v),radial=(d-b)*Math.sign(cv)+b*cv+offset,z=(w-b)*Math.sign(sv)+b*sv;p.push(rx*c+radial*nx,ry*s+radial*ny,z);uv.push(i/N,j/K);}}
  for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;idx.push(a,c,b,c,d,b);}
  const g=geom(p,uv,idx);if(Array.isArray(material)){const buckets=[[],[],[]];for(let i=0;i<N;i++)for(let j=0;j<K;j++){const c=Math.cos(TAU*(j+1)/K),group=Math.abs(c)>.66?(c>0?0:1):2;const a=(i*K+j)*6;buckets[group].push(...idx.slice(a,a+6));}g.clearGroups();let start=0;for(let i=0;i<3;i++){g.addGroup(start,buckets[i].length,i);start+=buckets[i].length;}g.setIndex(buckets.flat());}return mesh(g,material);
 }
 export function orbital(rx,ry,width,depth,M,bevel=.018){
- const g=new T.Group(),N=typeof innerWidth!=='undefined'&&innerWidth<850?192:384;
+ const g=new T.Group(),N=typeof innerWidth!=='undefined'&&innerWidth<850?256:512;
  g.add(band(rx,ry,width,depth,bevel,[M.ring,M.ringInner,M.ringEdge],0,N));
  const inner=band(rx,ry,.022,.018,.005,M.metal,-depth/2-.006,N);inner.position.z=width*.43;g.add(inner);
  const led=band(rx,ry,.016,.009,.003,M.lightBright,-depth/2-.011,N);led.position.z=-width*.44;led.castShadow=false;g.add(led);const diffuser=band(rx,ry,.020,.006,.002,M.diffuser,-depth/2-.015,N);diffuser.position.z=led.position.z;diffuser.castShadow=false;g.add(diffuser);
@@ -98,14 +99,7 @@ export function pedestal(radius,height,M,lit=true){
  }else g.add(lathe([[0,0],[radius-b,0],[radius,b],[radius,height-b],[radius-b,height],[0,height]],M.stoneSide));
  const top=lathe([[0,height+.001],[radius-b,height+.001]],M.stone);g.add(top);return g;
 }
-export function centralFin(height,width,side,M){
- const p=[],uv=[],idx=[],N=120,K=24;
- for(let i=0;i<=N;i++){const t=i/N,y=t*height,x=side*(1.36-.38*Math.sin(t*Math.PI)+.58*t*t),z=-.35-.60*Math.sin(t*Math.PI*.85),w=width*(.77+.33*Math.sin(t*Math.PI)-.60*Math.pow(t,3))*.5,d=.075;
- for(let j=0;j<K;j++){const a=(j+.5)/K*TAU,ca=Math.cos(a),sa=Math.sin(a),b=.023;p.push(x+(w-b)*Math.sign(ca)+b*ca,y,z+(d-b)*Math.sign(sa)+b*sa);uv.push(t,j/K);}}
- for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;idx.push(a,b,c,b,d,c);}
- const g=new T.Group();g.add(mesh(geom(p,uv,idx),M.fin));
- const lp=[],lu=[],li=[];for(let i=0;i<=N;i++){const t=i/N,y=t*height,x=side*(1.36-.38*Math.sin(t*Math.PI)+.58*t*t),z=-.35-.60*Math.sin(t*Math.PI*.85),w=width*(.77+.33*Math.sin(t*Math.PI)-.60*Math.pow(t,3))*.5;for(let j=0;j<2;j++){lp.push(x-side*(w-.027-j*.017),y,z+.077);lu.push(t,j);}if(i<N){const a=i*2;li.push(a,a+2,a+1,a+1,a+2,a+3);}}g.add(mesh(geom(lp,lu,li),M.lightBright,false));return g;
-}
+export function centralFin(height,width,side,M){return loftFin(height,width,side,M);}
 export function blade(radius,height,span,M,flip=false){const g=new T.Group(),p=[],uv=[],idx=[],lp=[],lu=[],li=[],N=68;for(let i=0;i<=N;i++){const f=i/N,t=(f-.5)*span,s=Math.sin(t),c=Math.cos(t),v=flip?1-f:f,top=height*(.73+.27*Math.sin(v*PI*.72));for(const [r,y] of [[radius,0],[radius,top],[radius+.15,top],[radius+.15,0]]){p.push(r*s,y,-r*c);uv.push(f,y/height);}for(let j=0;j<2;j++){const r=radius-.007;lp.push(r*s,top-.042+j*.025,-r*c);lu.push(f,j);}}for(let i=0;i<N;i++){for(let j=0;j<4;j++){const a=i*4+j,b=i*4+(j+1)%4;idx.push(a,a+4,b,b,a+4,b+4);}const a=i*2;li.push(a,a+2,a+1,a+2,a+3,a+1);}idx.push(0,1,2,0,2,3);const q=N*4;idx.push(q,q+2,q+1,q,q+3,q+2);g.add(mesh(geom(p,uv,idx),M.ivory),mesh(geom(lp,lu,li),M.lightBright,false));return g;}
 function arch(radius,spring,width,depth,M){const p=[],uv=[],idx=[],path=[[-radius,0],[-radius,spring]],lp=[],lu=[],li=[];for(let i=1;i<=64;i++){const a=PI-PI*i/64;path.push([radius*Math.cos(a),spring+radius*Math.sin(a)]);}path.push([radius,0]);for(let i=0;i<path.length;i++){const [x,y]=path[i],above=y>=spring,nx=above?x/radius:Math.sign(x),ny=above?(y-spring)/radius:0;for(const [o,z] of [[0,depth/2],[width,depth/2],[width,-depth/2],[0,-depth/2]]){p.push(x+nx*o,y+ny*o,z);uv.push(i/(path.length-1),o/width);}for(let j=0;j<2;j++){const r=.027+j*.027;lp.push(x+nx*r,y+ny*r,depth/2+.009);lu.push(i/(path.length-1),j);}}for(let i=0;i<path.length-1;i++){for(let j=0;j<4;j++){const a=i*4+j,b=i*4+(j+1)%4;idx.push(a,a+4,b,b,a+4,b+4);}const a=i*2;li.push(a,a+2,a+1,a+1,a+2,a+3);}const g=new T.Group();g.add(mesh(geom(p,uv,idx),M.ivory),mesh(geom(lp,lu,li),M.lightBright,false));return g;}
 function curtain(width,height,M,side){const p=[],uv=[],idx=[],U=typeof innerWidth!=='undefined'&&innerWidth<850?80:160,V=typeof innerWidth!=='undefined'&&innerWidth<850?50:100;for(let j=0;j<=V;j++){const v=j/V,y=height*(1-v);for(let i=0;i<=U;i++){const u=i/U,fold=Math.sin(u*TAU*9+v*.78+Math.sin(v*2.4)*.5+Math.sin(u*12.+v*3.)*.28),gather=.58+.42*Math.pow(v,1.8),sweep=side*.73*Math.sin(v*PI*.87);p.push((u-.5)*width*gather+sweep,y,fold*(.17+.16*v)+Math.sin(u*TAU*2+v*1.5)*.13+Math.sin(u*TAU*21+v*8.)*.012);uv.push(u,v);}}for(let j=0;j<V;j++)for(let i=0;i<U;i++){const a=j*(U+1)+i,b=a+U+1;idx.push(a,a+1,b,b,a+1,b+1);}return mesh(geom(p,uv,idx),M.fabric,false);}
@@ -138,26 +132,10 @@ export function displayBay(w,height,M){
 }
 export function rearOpening(M){const o=arch(1.96,2.1,.20,.23,M);o.scale.y=.98;return o;}
 function windowMaterial(){const m=new T.MeshBasicMaterial({color:'#ffffff',toneMapped:true});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nskyUv=uv;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <color_fragment>','#include <color_fragment>\nfloat fade=smoothstep(0.,1.,skyUv.y);float cloud=.08*sin(skyUv.y*8.+skyUv.x*3.);diffuseColor.rgb*=mix(vec3(1.8,1.72,1.59),vec3(.77,.94,1.30),fade)+cloud;');};m.customProgramCacheKey=()=> 'temple-sky-v10';return m;}
-export function room(scene,M,hero=true){
- const g=new T.Group();scene.add(g);
- const back=box(26,11,.35,M.wall,0,5.5,-10.0);back.castShadow=false;g.add(back);
- // Broad pale openings behind actual columns; no narrow bars or repeated arches.
- if(hero){
-  for(const [x,w,h] of [[-5.8,3.8,7.3],[.0,2.6,7.5],[5.3,4.3,7.5]]){const panel=box(w,h,.09,windowMaterial(),x,h/2,-9.79);panel.castShadow=false;g.add(panel);}
-  const left=curvedWall(7.5,1.10,7.5,.33,M,-.72,.35),right=curvedWall(7.5,.85,7.4,.33,M,.83,.4);left.position.z=-.6;right.position.z=-.6;g.add(left,right);
-  for(const [x,z,r] of [[-5.7,-5.7,.53],[-3.8,-7.2,.46],[4.4,-5.8,.54],[6.5,-5.6,.55]]){const col=flutedColumn(r,7.5,M);col.position.set(x,0,z);g.add(col);}
-  const canopy=arch(6.7,3.9,.53,.48,M);canopy.scale.y=.73;canopy.position.set(-.3,0,-6.8);canopy.traverse(o=>{if(o.isMesh)o.castShadow=false;});g.add(canopy);
-  for(const [x,z,w,side] of ((innerWidth<850||innerWidth/innerHeight<.85)?[[-3.4,.8,2.35,-1],[3.4,.8,2.35,1]]:[[-4.7,1.8,2.85,-1],[6.0,1.25,2.9,1]])){const c=curtain(w,7.0,M,side);c.position.set(x,0,z);c.rotation.y=side*.16;g.add(c);}
- }else{
-  const rear=curvedWall(9.2,1.88,6.6,.34,M,0,.55);rear.position.z=2.2;g.add(rear);
-  for(const [x,z,w,h] of [[-6.7,-4.1,2.6,5.4],[-3.7,-4.9,2.2,6.2],[3.6,-4.9,2.2,6.0],[6.6,-4.1,2.6,5.0]]){const panel=displayBay(w,h,M);panel.position.set(x,0,z);g.add(panel);}
-  const sweep=curvedWall(8.7,1.65,7.0,.22,M,0,.35);sweep.position.z=.2;sweep.traverse(o=>{if(o.isMesh)o.castShadow=false;});g.add(sweep);
- }
- return g;
-}
+export function room(scene,M,hero=true){return hero?heroArchitecture(scene,M):collectionArchitecture(scene,M);}
 export function floor(scene,M,mobile){
  const plane=new T.PlaneGeometry(90,90),base=mesh(plane,M.floor);base.rotation.x=-PI/2;base.position.y=0;scene.add(base);
- const r=new T.Reflector(new T.PlaneGeometry(90,90),{textureWidth:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?384:mobile?512:1536,textureHeight:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?384:mobile?512:1536,multisample:0,color:0xffffff,clipBias:.002});
+ const r=new T.Reflector(new T.PlaneGeometry(90,90),{textureWidth:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?384:mobile?512:2048,textureHeight:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?384:mobile?512:2048,multisample:0,color:0xffffff,clipBias:.002});
  r.rotation.x=-PI/2;r.position.y=.0001;r.material.colorWrite=false;r.material.depthWrite=false;r.renderOrder=-10;
  const controls={strength:uniform(.9),blur:uniform(.0016),fresnel:uniform(3),tile:uniform(2.4),frequency:uniform(mobile?12:24)};
  r.userData.controls=controls;

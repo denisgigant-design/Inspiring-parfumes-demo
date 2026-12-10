@@ -1,5 +1,5 @@
-import {defaults} from './temple-config.js?v=10.2';
-const records=new Map(),mode=()=>innerWidth<850?'mobile':'desktop',key=(scene)=>'inspired-temple-v10.2-'+scene+'-'+mode();
+import {defaults} from './temple-config.js?v=11';
+const records=new Map(),mode=()=>innerWidth<850?'mobile':'desktop',key=(scene)=>'inspired-temple-v11-'+scene+'-'+mode();
 const clone=x=>JSON.parse(JSON.stringify(x));
 function safeRead(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
@@ -40,6 +40,6 @@ export function registerCalibration(name,ctx){
  add('Material / marble detail','roughVariation','Roughness variation',0,.12,.005,.045,v=>{for(const m of Object.values(M))if(m.userData?.calibration)m.userData.calibration.galleryRoughnessVariation.value=v;});
  add('Material / silk','silkBack','Backlighting',0,2,.05,1,v=>M.fabric.userData.calibration.gallerySilkBack.value=v);
  for(const [id,m] of Object.entries(M))if(m.normalMap)add('Normal maps',id+'.normal','Normal strength / '+id,0,.25,.005,m.normalScale.x,v=>m.normalScale.set(v,v));
- if(orbits.length){add('Ring movement','pause','Pause',0,1,1,0,v=>settings.motionPaused=!!v);orbits.forEach((o,i)=>{const group='Ring motion / '+(i+1),u=o.userData;add(group,'motion'+i+'.speed','Angular speed',-.12,.12,.005,[.065,-.045,.035][i],v=>u.motionSpeed=v);add(group,'motion'+i+'.phase','Phase offset',0,360,1,[0,35,70][i],v=>u.motionPhase=v);add(group,'motion'+i+'.limit','Angular limit',0,5,.1,5,v=>u.motionLimit=v);add(group,'motion'+i+'.axis','Axis selection',0,2,1,i,v=>u.motionAxis=v);});}
+ if(orbits.length){add('Ring movement','pause','Pause',0,1,1,0,v=>settings.motionPaused=!!v);orbits.forEach((o,i)=>{const group='Ring motion / '+(i+1),u=o.userData;add(group,'motion'+i+'.speed','Angular speed',-.12,.12,.005,[.045,-.035,.025][i],v=>u.motionSpeed=v);add(group,'motion'+i+'.phase','Phase offset',0,360,1,[0,35,70][i],v=>u.motionPhase=v);add(group,'motion'+i+'.limit','Angular limit',0,5,.1,5,v=>u.motionLimit=v);add(group,'motion'+i+'.axis','Axis selection',0,2,1,i,v=>u.motionAxis=v);});}
  const r={name,controls,initial,values:{},wake};r.values=validate(r,{...initial,...safeRead(key(name))});records.set(name,r);applyAll(r);build();const p=document.getElementById('temple-calibration');if(new URLSearchParams(location.search).get('scene')===name)p.querySelector('[data-scene]').value=name;draw();
 }
