@@ -1,4 +1,4 @@
-import * as T from './three-showroom.js?v=2';
+import * as T from './three-showroom.js?v=9.1';
 let cached;
 function smooth(t){return t*t*(3-2*t);}
 function hash(x,y){let v=Math.imul(x,374761393)+Math.imul(y,668265263);v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967295;}

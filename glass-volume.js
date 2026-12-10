@@ -1,4 +1,4 @@
-import {Color,Vector3} from './three-showroom.js?v=2';
+import {Color,Vector3} from './three-showroom.js?v=9.1';
 
 // Shared by the showroom and the lazily mounted card renderer.
 const finish = Object.fromEntries(Object.entries({frost:62,blur:58,whiteness:34,opacity:44})
