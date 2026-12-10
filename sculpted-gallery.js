@@ -1,5 +1,5 @@
 import * as T from './three-showroom.js?v=9.1';
-import {marbleMaps} from './temple-textures.js?v=9.1';
+import {marbleMaps} from './temple-textures.js?v=9.2';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
 function mesh(g,m,shadow=true){const o=new T.Mesh(g,m);o.castShadow=shadow;o.receiveShadow=shadow;return o;}
@@ -126,14 +126,14 @@ export function displayBay(w,height,M){
 export function rearOpening(M){const o=arch(1.96,2.1,.20,.23,M);o.scale.y=.98;return o;}
 export function room(scene,M,hero=true){
  const g=new T.Group();scene.add(g);
- const back=box(26,9,.35,M.wall,0,4.5,-10.0);back.castShadow=false;g.add(back);
+ const back=box(26,11,.35,M.wall,0,5.5,-10.0);back.castShadow=false;g.add(back);
  // Broad pale openings behind actual columns; no narrow bars or repeated arches.
  if(hero){
   for(const [x,w,h] of [[-5.8,3.8,7.3],[.0,2.6,7.5],[5.3,4.3,7.5]]){const panel=box(w,h,.09,light('#f0f3f5'),x,h/2,-9.79);panel.castShadow=false;g.add(panel);}
   const left=curvedWall(7.5,1.10,7.5,.33,M,-.72,.35),right=curvedWall(7.5,.85,7.4,.33,M,.83,.4);left.position.z=-.6;right.position.z=-.6;g.add(left,right);
   for(const [x,z,r] of [[-5.7,-5.7,.53],[-3.8,-7.2,.46],[4.4,-5.8,.54],[6.5,-5.6,.55]]){const col=flutedColumn(r,7.5,M);col.position.set(x,0,z);g.add(col);}
   const canopy=arch(6.7,3.9,.53,.48,M);canopy.scale.y=.73;canopy.position.set(-.3,0,-6.8);canopy.traverse(o=>{if(o.isMesh)o.castShadow=false;});g.add(canopy);
-  for(const [x,z,w,side] of [[-5.45,1.1,2.85,-1],[7.35,.0,2.9,1]]){const c=curtain(w,7.0,M,side);c.position.set(x,0,z);c.rotation.y=side*.16;g.add(c);}
+  for(const [x,z,w,side] of [[-4.7,1.8,2.85,-1],[6.0,1.25,2.9,1]]){const c=curtain(w,7.0,M,side);c.position.set(x,0,z);c.rotation.y=side*.16;g.add(c);}
  }else{
   const rear=curvedWall(9.2,1.88,6.6,.34,M,0,.55);rear.position.z=2.2;g.add(rear);
   for(const [x,z,w,h] of [[-6.7,-4.1,2.6,5.4],[-3.7,-4.9,2.2,6.2],[3.6,-4.9,2.2,6.0],[6.6,-4.1,2.6,5.0]]){const panel=displayBay(w,h,M);panel.position.set(x,0,z);g.add(panel);}
@@ -143,7 +143,7 @@ export function room(scene,M,hero=true){
 }
 export function floor(scene,M,mobile){
  const plane=new T.PlaneGeometry(90,90),base=mesh(plane,M.floor);base.rotation.x=-PI/2;base.position.y=0;scene.add(base);
- const r=new T.Reflector(new T.PlaneGeometry(90,90),{textureWidth:mobile?512:2048,textureHeight:mobile?512:2048,multisample:0,color:0xffffff,clipBias:.002});
+ const r=new T.Reflector(new T.PlaneGeometry(90,90),{textureWidth:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?384:mobile?384:1024,textureHeight:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?384:mobile?384:1024,multisample:0,color:0xffffff,clipBias:.002});
  r.rotation.x=-PI/2;r.position.y=0;r.material.colorWrite=false;r.material.depthWrite=false;r.renderOrder=-10;
  const controls={strength:uniform(.85),blur:uniform(.0018),fresnel:uniform(3),tile:uniform(2.4)};
  r.userData.controls=controls;

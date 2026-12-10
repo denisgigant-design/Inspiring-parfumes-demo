@@ -13,10 +13,17 @@ on:
       - '.github/workflows/temple-verification.yml'
 permissions:
   contents: read
+concurrency:
+  group: temple-verify-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   render:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [hero-desktop, collection-desktop, hero-mobile, collection-mobile, product-mobile]
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,9 +34,9 @@ jobs:
       - run: |
           python3 -m http.server 8765 > /tmp/temple-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
-          node verify-temples.mjs
+          timeout 160s node verify-temples.mjs "${{ matrix.view }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: temple-render-verification
+          name: temple-${{ matrix.view }}
           path: temple-verification/
