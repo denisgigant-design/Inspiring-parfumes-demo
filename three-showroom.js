@@ -3865,7 +3865,7 @@ void main() {
 			#include <tonemapping_fragment>
 			#include <colorspace_fragment>
 
-		}`};export{Nt as MeshPhysicalMaterial,Cr as DirectionalLight,Ht as BufferGeometry,dt as BufferAttribute,Gt as ShaderMaterial,eh as ACESFilmicToneMapping,Ia as AmbientLight,Pt as Box3,Hn as BoxGeometry,va as CanvasTexture,Me as Color,zt as DoubleSide,$a as GLTFLoader,en as Group,Ha as MathUtils,Xe as Mesh,Ut as MeshBasicMaterial,hn as MeshStandardMaterial,gs as PMREMGenerator,ht as PerspectiveCamera,ms as PlaneGeometry,Or as Reflector,Ac as RoomEnvironment,ut as SRGBColorSpace,_s as Scene,Ts as SpotLight,I as Vector3,_a as WebGLRenderer};
+		}`};export{Xi as PointLight,Nt as MeshPhysicalMaterial,Cr as DirectionalLight,Ht as BufferGeometry,dt as BufferAttribute,Gt as ShaderMaterial,eh as ACESFilmicToneMapping,Ia as AmbientLight,Pt as Box3,Hn as BoxGeometry,va as CanvasTexture,Me as Color,zt as DoubleSide,$a as GLTFLoader,en as Group,Ha as MathUtils,Xe as Mesh,Ut as MeshBasicMaterial,hn as MeshStandardMaterial,gs as PMREMGenerator,ht as PerspectiveCamera,ms as PlaneGeometry,Or as Reflector,Ac as RoomEnvironment,ut as SRGBColorSpace,_s as Scene,Ts as SpotLight,I as Vector3,_a as WebGLRenderer};
 /**
  * @license
  * Copyright 2010-2024 Three.js Authors

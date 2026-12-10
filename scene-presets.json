@@ -1,13 +1,13 @@
 {
-  "version": 8,
+  "version": 9,
   "desktop": {
     "hero": {
-      "exposure": 1.1,
-      "environment": 1.03,
-      "ambient": 0.26,
-      "whiteBalance": 5600,
-      "reflection": 0.76,
-      "blur": 0.003,
+      "exposure": 0.9,
+      "environment": 0.85,
+      "ambient": 0.12,
+      "whiteBalance": 5500,
+      "reflection": 0.85,
+      "blur": 0.0018,
       "atmosphere": 0.008,
       "resolution": 1,
       "contact": 0.85,
@@ -17,12 +17,12 @@
       "texture": 1
     },
     "collection": {
-      "exposure": 1.1,
-      "environment": 1.03,
-      "ambient": 0.26,
-      "whiteBalance": 5600,
-      "reflection": 0.76,
-      "blur": 0.003,
+      "exposure": 0.92,
+      "environment": 0.85,
+      "ambient": 0.12,
+      "whiteBalance": 5500,
+      "reflection": 0.85,
+      "blur": 0.0018,
       "atmosphere": 0.008,
       "resolution": 1,
       "contact": 0.85,
@@ -34,9 +34,35 @@
   },
   "mobile": {
     "hero": {
+      "exposure": 0.9,
+      "environment": 0.85,
+      "ambient": 0.12,
+      "whiteBalance": 5500,
+      "reflection": 0.85,
+      "blur": 0.0018,
+      "atmosphere": 0.008,
+      "resolution": 1,
+      "contact": 0.85,
+      "clothMotion": 1,
+      "clothSpeed": 1,
+      "vein": 1,
+      "texture": 1,
       "reflectionResolution": 512
     },
     "collection": {
+      "exposure": 0.92,
+      "environment": 0.85,
+      "ambient": 0.12,
+      "whiteBalance": 5500,
+      "reflection": 0.85,
+      "blur": 0.0018,
+      "atmosphere": 0.008,
+      "resolution": 1,
+      "contact": 0.85,
+      "clothMotion": 1,
+      "clothSpeed": 1,
+      "vein": 1,
+      "texture": 1,
       "reflectionResolution": 512
     }
   }
