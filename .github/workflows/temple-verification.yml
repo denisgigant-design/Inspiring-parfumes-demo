@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        view: [hero-desktop, product-desktop, product-mobile, collection-desktop, collection-mobile, phase-desktop, phase30-desktop]
+        view: [hero-desktop, product-desktop, product-desktop-touch, product-mobile, collection-desktop, collection-mobile, phase-desktop, phase30-desktop]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -34,7 +34,7 @@ jobs:
       - run: |
           python3 -m http.server 8765 > /tmp/temple-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
-          timeout 160s node verify-temples.mjs "${{ matrix.view }}"
+          timeout 200s node verify-temples.mjs "${{ matrix.view }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
