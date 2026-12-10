@@ -1,5 +1,5 @@
-import {defaults} from './temple-config.js?v=10';
-const records=new Map(),mode=()=>innerWidth<850?'mobile':'desktop',key=(scene)=>'inspired-temple-v10-'+scene+'-'+mode();
+import {defaults} from './temple-config.js?v=10.1';
+const records=new Map(),mode=()=>innerWidth<850?'mobile':'desktop',key=(scene)=>'inspired-temple-v10.1-'+scene+'-'+mode();
 const clone=x=>JSON.parse(JSON.stringify(x));
 function safeRead(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
