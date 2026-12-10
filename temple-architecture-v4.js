@@ -4,7 +4,7 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 function patch(n,m,fn,mat,shadow=true){if(mobile()){n=Math.max(2,Math.round(n*.65));m=Math.max(2,Math.round(m*.65));}const p=[],uv=[],idx=[];for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const u=i/n,v=j/m;p.push(...fn(u,v));uv.push(u,v);}for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++)if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.001)normals.setXYZ(i,0,1,0);g.computeBoundingBox();g.computeBoundingSphere();const o=new T.Mesh(g,mat);o.castShadow=shadow;o.receiveShadow=true;return o;}
 const mobile=()=>typeof innerWidth!=='undefined'&&(innerWidth<850||matchMedia('(pointer:coarse)').matches);
 function add(g,o,name){o.name=name;g.add(o);return o;}
-function panelSky(){const m=new T.MeshBasicMaterial({color:'#fff',toneMapped:true,side:T.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nskyUv=uv;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <color_fragment>','#include <color_fragment>\nfloat t=smoothstep(0.,1.,skyUv.y);vec3 sky=mix(vec3(1.7,1.8,1.95),vec3(.60,.82,1.18),t);float veil=.035*sin(skyUv.x*11.+skyUv.y*7.);diffuseColor.rgb*=sky+veil;');};m.customProgramCacheKey=()=> 'v4-exterior-sky';return m;}
+function panelSky(){const m=new T.MeshBasicMaterial({color:'#fff',toneMapped:true,side:T.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nskyUv=uv;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <color_fragment>','#include <color_fragment>\nfloat t=smoothstep(0.,1.,skyUv.y);vec3 sky=mix(vec3(1.15,1.30,1.55),vec3(.43,.64,.96),t);float veil=.035*sin(skyUv.x*11.+skyUv.y*7.);diffuseColor.rgb*=sky+veil;');};m.customProgramCacheKey=()=> 'v4-exterior-sky';return m;}
 function archWall(g,M,cx,width,spring,rise,z,depth,wallHeight){
  const x0=cx-width/2,x1=cx+width/2,profile=u=>spring+rise*Math.sqrt(Math.max(0,1-Math.pow(u*2-1,2)));
  // Wall above the opening plus deep curved soffit; the opening itself has no mesh.
@@ -16,7 +16,7 @@ function archWall(g,M,cx,width,spring,rise,z,depth,wallHeight){
 }
 function wallStrip(g,M,a,b,z,H){if(b<=a)return;add(g,patch(72,40,(u,v)=>[lerp(a,b,u),v*H,z-.10*Math.sin(u*PI)],M.wall),'Integrated wall section');}
 function flutes(g,M,cx,w,z,H){
- add(g,patch(180,48,(u,v)=>{const a=u*TAU*10;const d=.034*(.5+.5*Math.cos(a));const rounded=.12*Math.pow(Math.abs(u*2-1),5);return [cx+(u-.5)*w,H*v,z-d-rounded];},M.fluted||M.pale),'Broad fluted pilaster');
+ add(g,patch(180,48,(u,v)=>{const a=u*TAU*6;const d=.045*(.5+.5*Math.cos(a));const rounded=.12*Math.pow(Math.abs(u*2-1),5);return [cx+(u-.5)*w,H*v,z-d-rounded];},M.fluted||M.pale),'Broad fluted pilaster');
  for(const side of [-1,1])add(g,patch(8,40,(u,v)=>[cx+side*(w/2+.18*u),H*v,z-.12-.22*u],M.wall),'Pilaster return');
 }
 function ceiling(g,M){
@@ -32,18 +32,18 @@ function ceiling(g,M){
 }
 function silk(w,h,M,side){
  const U=mobile()?88:176,V=mobile()?64:128;
- return patch(U,V,(u,v)=>{const left=side<0,gather=left?(1-.47*Math.sin(v*PI*.91)):(1-.52*Math.sin(v*PI*.86));const centre=side*(left?.32*v-.37*Math.sin(v*PI):.28*Math.sin(v*PI*.84)-.52*v);const phase=TAU*(7.8*u+.21*Math.sin(v*3.1+u*5.2)+.18*Math.sin(u*TAU*2));const folds=(.16+.19*v+.07*Math.sin(v*PI))*Math.sin(phase)+.055*Math.sin(phase*2+.6)+.016*Math.sin(u*TAU*19+v*6);const y=h*(1-v)+.12*Math.pow(v,12)*(.5+.5*Math.cos(phase));return[(u-.5)*w*gather+centre,y,folds+.26*Math.sin(v*PI)*Math.sin(u*PI)+.17*v*v];},M.fabric,false);
+ return patch(U,V,(u,v)=>{const left=side<0,gather=left?(1-.47*Math.sin(v*PI*.91)):(1-.52*Math.sin(v*PI*.86));const centre=side*(left?.32*v-.37*Math.sin(v*PI):.28*Math.sin(v*PI*.84)-.52*v);const phase=TAU*(5.8*u+.21*Math.sin(v*3.1+u*5.2)+.18*Math.sin(u*TAU*2));const folds=(.22+.20*v+.10*Math.sin(v*PI))*Math.sin(phase)+.055*Math.sin(phase*2+.6)+.016*Math.sin(u*TAU*19+v*6);const y=h*(1-v)+.12*Math.pow(v,12)*(.5+.5*Math.cos(phase));return[(u-.5)*w*gather+centre,y,folds+.26*Math.sin(v*PI)*Math.sin(u*PI)+.17*v*v];},M.fabric,false);
 }
 export function heroArchitecture(scene,M){
  const g=new T.Group();scene.add(g);
  const z=-6.9,H=7.65,windows=[[-3.0,1.95,4.35,1.0],[.55,1.45,4.65,.78],[5.75,2.1,4.9,.8]];
- let last=-13;for(const [x,w,s,r] of windows){wallStrip(g,M,last,x-w/2,z,H);archWall(g,M,x,w,s,r,z,.65,H);last=x+w/2;}wallStrip(g,M,last,13,z,H);
+ let last=-13;for(const [x,w,s,r] of windows){wallStrip(g,M,last,x-w/2,z,H);archWall(g,M,x,w,s,r,z,1.12,H);last=x+w/2;}wallStrip(g,M,last,13,z,H);
  // Exterior backdrop is distant behind real cut-outs; it cannot conceal their depth.
  add(g,patch(12,20,(u,v)=>[-20+40*u,12*v,-15],panelSky(),false),'Exterior daylight sky');
  for(const [x,w,zz] of [[-5.7,1.5,-5.95],[-4.55,.8,-6.12],[-.65,1.05,-6.15],[3.85,1.5,-5.75],[7.3,1.6,-5.8]])flutes(g,M,x,w,zz,H);
  for(const side of [-1,1])add(g,patch(72,48,(u,v)=>{const a=lerp(0,PI/2,u);return[side*(10.3-2.0*Math.sin(a)),v*H,-6.9+13*(1-Math.cos(a))];},M.wall),'Curved side-wall return');
  ceiling(g,M);
- for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,7.85,M,side);c.position.set(side*(innerWidth<850?2.30:side>0?4.10:3.80),0,1.7);c.rotation.y=side*.19;add(g,c,side<0?'Left draped silk':'Right draped silk');}
+ for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,8.15,M,side);c.position.set(side*(innerWidth<850?2.30:side>0?4.10:3.80),0,1.7);c.rotation.y=side*.19;add(g,c,side<0?'Left draped silk':'Right draped silk');}
  return g;
 }
 function bayDepth(x,centres){let d=0;for(const c of centres){const t=Math.abs(x-c);d=Math.max(d,.48*(1-smooth((t-.58)/.20)));}return d;}
@@ -61,16 +61,16 @@ function sweep(g,M,side,layer,centres){
 }
 export function collectionArchitecture(scene,M){
  const g=new T.Group();scene.add(g);
- add(g,patch(160,80,(u,v)=>{const a=(u-.5)*2.1;return[11*Math.sin(a),v*8.6,-2.1-9*Math.cos(a)];},M.wall),'Curved continuous background');
+ add(g,patch(160,80,(u,v)=>{const a=(u-.5)*2.1;return[11*Math.sin(a),v*11.5,-2.1-9*Math.cos(a)];},M.wall),'Curved continuous background');
  const centres=innerWidth<850?[-2.1,-.72,.72,2.1]:[-4.8,-2.7,2.7,4.8];
  for(const side of [-1,1])for(const layer of [1,0])sweep(g,M,side,layer,centres);
  // Central ivory alcove has a recessed horizontal ellipse integrated into a curved surface.
  const rx=2.15,ry=.64,cy=4.43,z=-2.7;
- const outer=(u,v)=>{const a=TAU*u,r=1+v*.52;return[rx*Math.cos(a)*r,cy+ry*Math.sin(a)*r,z-.30*v-.18*Math.cos(a)];};
+ const outer=(u,v)=>{const a=TAU*u,r=1+v*.11;return[rx*Math.cos(a)*r,cy+ry*Math.sin(a)*r,z-.30*v-.18*Math.cos(a)];};
  add(g,patch(224,26,outer,M.ivory),'Elliptical architectural surround');
  add(g,patch(224,8,(u,v)=>{const a=TAU*u;return[rx*Math.cos(a),cy+ry*Math.sin(a),z-.18*Math.cos(a)-.22*v];},M.pale),'Recessed ellipse reveal');
  add(g,patch(224,3,(u,v)=>{const a=TAU*u,r=1.008+v*.012;return[rx*Math.cos(a)*r,cy+ry*Math.sin(a)*r,z+.012-.18*Math.cos(a)];},M.lightBright,false),'Integrated elliptical luminous contour');
- add(g,patch(120,60,(u,v)=>{const a=(u-.5)*1.5;return[4.4*Math.sin(a),v*7.9,-6.0+1.9*(1-Math.cos(a))];},M.pale),'Central recessed architectural surface');
+ add(g,patch(120,60,(u,v)=>{const a=(u-.5)*1.5;return[4.4*Math.sin(a),v*11.0,-6.0+1.9*(1-Math.cos(a))];},M.pale),'Central recessed architectural surface');
  return g;
 }
 const L=[[-1.28,-.06,.49,.17,-.25],[-1.52,-.20,.62,.18,-.21],[-1.78,-.34,.83,.19,-.12],[-1.96,-.41,1.06,.20,.04],[-2.03,-.52,1.17,.20,.16],[-2.02,-.58,1.26,.20,.29],[-1.96,-.63,1.32,.19,.38],[-1.83,-.68,1.18,.18,.48],[-1.63,-.72,.92,.16,.60],[-1.36,-.76,.55,.13,.69],[-1.19,-.79,.27,.12,.76]];

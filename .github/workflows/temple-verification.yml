@@ -2,7 +2,7 @@ name: Temple render verification
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, v6-rendering-candidate]
     paths:
       - 'sculpted-gallery.js'
       - 'white-gallery.js'
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        view: [hero-desktop, product-desktop, product-desktop-touch, product-mobile, collection-desktop, collection-mobile, phase-desktop, phase30-desktop]
+        view: [hero-desktop, product-desktop, product-desktop-touch, product-mobile, collection-desktop, collection-mobile, phase-desktop, phase30-desktop, diag-albedo, diag-emission, diag-no-bloom, diag-no-spill, diag-reflection, diag-no-indirect, metal-desktop, marble-desktop, floor-desktop, veil-desktop, finleft-desktop, hero-1920, collection-1920]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
