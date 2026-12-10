@@ -1,8 +1,8 @@
 import * as T from './three-showroom.js?v=9.1';
 const PI=Math.PI,TAU=2*PI,smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 const lerp=(a,b,t)=>a+(b-a)*t;
-function patch(n,m,fn,mat,shadow=true){const p=[],uv=[],idx=[];for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const u=i/n,v=j/m;p.push(...fn(u,v));uv.push(u,v);}for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++)if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.001)normals.setXYZ(i,0,1,0);g.computeBoundingBox();g.computeBoundingSphere();const o=new T.Mesh(g,mat);o.castShadow=shadow;o.receiveShadow=true;return o;}
-const mobile=()=>typeof innerWidth!=='undefined'&&innerWidth<850;
+function patch(n,m,fn,mat,shadow=true){if(mobile()){n=Math.max(2,Math.round(n*.65));m=Math.max(2,Math.round(m*.65));}const p=[],uv=[],idx=[];for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const u=i/n,v=j/m;p.push(...fn(u,v));uv.push(u,v);}for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;idx.push(a,b,a+1,b,b+1,a+1);}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(p),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(uv),2));g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++)if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.001)normals.setXYZ(i,0,1,0);g.computeBoundingBox();g.computeBoundingSphere();const o=new T.Mesh(g,mat);o.castShadow=shadow;o.receiveShadow=true;return o;}
+const mobile=()=>typeof innerWidth!=='undefined'&&(innerWidth<850||matchMedia('(pointer:coarse)').matches);
 function add(g,o,name){o.name=name;g.add(o);return o;}
 function panelSky(){const m=new T.MeshBasicMaterial({color:'#fff',toneMapped:true,side:T.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nskyUv=uv;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <color_fragment>','#include <color_fragment>\nfloat t=smoothstep(0.,1.,skyUv.y);vec3 sky=mix(vec3(1.7,1.8,1.95),vec3(.60,.82,1.18),t);float veil=.035*sin(skyUv.x*11.+skyUv.y*7.);diffuseColor.rgb*=sky+veil;');};m.customProgramCacheKey=()=> 'v4-exterior-sky';return m;}
 function archWall(g,M,cx,width,spring,rise,z,depth,wallHeight){
@@ -43,7 +43,7 @@ export function heroArchitecture(scene,M){
  for(const [x,w,zz] of [[-5.7,1.5,-5.95],[-4.55,.8,-6.12],[-.65,1.05,-6.15],[3.85,1.5,-5.75],[7.3,1.6,-5.8]])flutes(g,M,x,w,zz,H);
  for(const side of [-1,1])add(g,patch(72,48,(u,v)=>{const a=lerp(0,PI/2,u);return[side*(10.3-2.0*Math.sin(a)),v*H,-6.9+13*(1-Math.cos(a))];},M.wall),'Curved side-wall return');
  ceiling(g,M);
- for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,7.85,M,side);c.position.set(side*(mobile()?2.45:side>0?4.30:3.85),0,1.7);c.rotation.y=side*.19;add(g,c,side<0?'Left draped silk':'Right draped silk');}
+ for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,7.85,M,side);c.position.set(side*(innerWidth<850?2.30:side>0?4.10:3.80),0,1.7);c.rotation.y=side*.19;add(g,c,side<0?'Left draped silk':'Right draped silk');}
  return g;
 }
 function bayDepth(x,centres){let d=0;for(const c of centres){const t=Math.abs(x-c);d=Math.max(d,.48*(1-smooth((t-.58)/.20)));}return d;}
@@ -62,7 +62,7 @@ function sweep(g,M,side,layer,centres){
 export function collectionArchitecture(scene,M){
  const g=new T.Group();scene.add(g);
  add(g,patch(160,80,(u,v)=>{const a=(u-.5)*2.1;return[11*Math.sin(a),v*8.6,-2.1-9*Math.cos(a)];},M.wall),'Curved continuous background');
- const centres=mobile()?[-2.1,-.72,.72,2.1]:[-4.8,-2.7,2.7,4.8];
+ const centres=innerWidth<850?[-2.1,-.72,.72,2.1]:[-4.8,-2.7,2.7,4.8];
  for(const side of [-1,1])for(const layer of [1,0])sweep(g,M,side,layer,centres);
  // Central ivory alcove has a recessed horizontal ellipse integrated into a curved surface.
  const rx=2.15,ry=.64,cy=4.43,z=-2.7;
@@ -76,7 +76,7 @@ export function collectionArchitecture(scene,M){
 const L=[[-1.28,-.06,.49,.17,-.25],[-1.52,-.20,.62,.18,-.21],[-1.78,-.34,.83,.19,-.12],[-1.96,-.41,1.06,.20,.04],[-2.03,-.52,1.17,.20,.16],[-2.02,-.58,1.26,.20,.29],[-1.96,-.63,1.32,.19,.38],[-1.83,-.68,1.18,.18,.48],[-1.63,-.72,.92,.16,.60],[-1.36,-.76,.55,.13,.69],[-1.19,-.79,.27,.12,.76]];
 const R=[[1.27,-.06,.46,.16,.30],[1.48,-.17,.54,.17,.22],[1.66,-.28,.72,.18,.15],[1.82,-.36,.87,.19,.04],[1.90,-.43,.95,.18,-.04],[1.94,-.48,.99,.18,-.14],[1.91,-.52,.88,.17,-.26],[1.82,-.56,.69,.15,-.38],[1.66,-.59,.48,.13,-.49],[1.50,-.62,.26,.12,-.60],[1.35,-.65,.15,.10,-.68]];
 function spline(arr,t,k){const v=t*(arr.length-1),i=Math.min(arr.length-2,Math.floor(v)),f=v-i,a=arr[Math.max(0,i-1)][k],b=arr[i][k],c=arr[i+1][k],d=arr[Math.min(arr.length-1,i+2)][k];return .5*((2*b)+(-a+c)*f+(2*a-5*b+4*c-d)*f*f+(-a+3*b-3*c+d)*f*f*f);}
-export function loftFin(height,width,side,M){const g=new T.Group(),arr=side<0?L:R,max=side<0?1.32:.99,N=mobile()?112:220;const profile=(u,v)=>{const x=spline(arr,v,0),z=spline(arr,v,1),w=spline(arr,v,2)*width/max,d=spline(arr,v,3),rot=spline(arr,v,4),a=TAU*u,c=Math.cos(a),s=Math.sin(a),b=.029;const px=(w/2-b)*Math.sign(c)+b*c,pz=(d/2-b)*Math.sign(s)+b*s;return[x+px*Math.cos(rot)-pz*Math.sin(rot),v*height,z+px*Math.sin(rot)+pz*Math.cos(rot)];};
+export function loftFin(height,width,side,M){const g=new T.Group(),arr=side<0?L:R,max=side<0?1.32:.99,N=mobile()?112:220;const profile=(u,v)=>{const x=spline(arr,v,0),z=spline(arr,v,1),w=spline(arr,v,2)*width/max*.72,d=spline(arr,v,3),rot=spline(arr,v,4),a=TAU*u,c=Math.cos(a),s=Math.sin(a),b=.029;const px=(w/2-b)*Math.sign(c)+b*c,pz=(d/2-b)*Math.sign(s)+b*s;return[x+px*Math.cos(rot)-pz*Math.sin(rot),v*height,z+px*Math.sin(rot)+pz*Math.cos(rot)];};
  add(g,patch(40,N,profile,M.fin),'Twisted broad asymmetric marble fin');
  for(const v of [0,1])add(g,patch(40,5,(u,r)=>{const p=profile(u,v);return[lerp(spline(arr,v,0),p[0],r),p[1],lerp(spline(arr,v,1),p[2],r)];},M.fin),'Fin end cap');
  const edgeU=side<0?0:.5;

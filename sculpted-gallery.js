@@ -1,6 +1,7 @@
 import * as T from './three-showroom.js?v=9.1';
-import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=11.2';
-import {marbleMaps} from './temple-textures.js?v=10.2';
+import {compactGPU} from './temple-quality-v5.js';
+import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=12';
+import {marbleMaps} from './temple-textures.js?v=12';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
 function mesh(g,m,shadow=true){const o=new T.Mesh(g,m);o.castShadow=shadow;o.receiveShadow=shadow;return o;}
@@ -28,9 +29,9 @@ function microTexture(kind){
   ctx.putImageData(im,0,0);const tex=new T.CanvasTexture(c);tex.anisotropy=8;texCache.set(kind,tex);return tex;
 }
 function surface(kind,c,r,metal=0){
-  const m=physical(c,r,metal);const maps=(kind==='marble'||kind==='floor')?marbleMaps():null;if(maps){m.map=maps.color;m.roughnessMap=maps.roughness;m.normalMap=maps.normal;m.normalScale.set(.10,.10);}const u={galleryVeins:uniform(1),galleryTexture:uniform(1),galleryAtmosphere:uniform(.006),galleryClothMotion:uniform(1),galleryClothSpeed:uniform(1),galleryEnv:uniform(1),galleryMineral:uniform(1),galleryRoughnessVariation:uniform(.045),gallerySilkBack:uniform(1),gallerySpill:uniform(1),gallerySpillRadius:uniform(2.3),gallerySpillCenter:uniform(new T.Vector3()),gallerySpillColor:uniform(new T.Color('#ffe4bd')),galleryContact:uniform(1),galleryDaylight:uniform(1),gallerySide:uniform(0),galleryOcclusionPoints:uniform(Array.from({length:5},()=>new T.Vector3(100,100,0)))};m.userData.calibration=u;m.customProgramCacheKey=()=> 'inspired-materials-v102-'+kind;
+  const m=physical(c,r,metal);const maps=(kind==='marble'||kind==='floor')?marbleMaps():null;if(maps){m.map=maps.color;m.roughnessMap=maps.roughness;m.normalMap=maps.normal;m.normalScale.set(.10,.10);}const u={galleryVeins:uniform(1),galleryTexture:uniform(1),galleryAtmosphere:uniform(.006),galleryClothMotion:uniform(1),galleryClothSpeed:uniform(1),galleryEnv:uniform(1),galleryMineral:uniform(1),galleryRoughnessVariation:uniform(.045),gallerySilkBack:uniform(1),gallerySpill:uniform(1),gallerySpillRadius:uniform(2.3),gallerySpillCenter:uniform(new T.Vector3()),gallerySpillColor:uniform(new T.Color('#ffe4bd')),galleryContact:uniform(1),galleryDaylight:uniform(1),gallerySide:uniform(0),galleryOcclusionPoints:uniform(Array.from({length:5},()=>new T.Vector3(100,100,0)))};m.userData.calibration=u;m.customProgramCacheKey=()=> 'inspired-materials-v12-'+kind+(compactGPU?'-mobile':'-desktop');
   const bump=microTexture(kind==='metal'?'metal':kind==='fabric'?'fabric':'stone');
-  if(bump){m.bumpMap=bump;m.bumpScale=kind==='metal'?.0025:kind==='fabric'?.012:kind==='satin'?.0035:.004;}
+  if(bump&&!compactGPU){m.bumpMap=bump;m.bumpScale=kind==='metal'?.0025:kind==='fabric'?.012:kind==='satin'?.0035:.004;}
   if(kind==='fabric'){m.transparent=true;m.opacity=.92;m.depthWrite=false;m.forceSinglePass=true;m.sheen=.95;m.sheenColor.set('#fff5e7');m.sheenRoughness=.38;m.ior=1.46;m.anisotropy=.35;}
   m.onBeforeCompile=s=>{
     s.uniforms.galleryClock=timeUniform;Object.assign(s.uniforms,u);
@@ -51,6 +52,7 @@ function surface(kind,c,r,metal=0){
     }else{
       s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat fineGrain=gn(gw*39.); float broadGrain=gf(gw*.9); diffuseColor.rgb*=.965+.022*fineGrain+.025*broadGrain;');
     }
+    if(compactGPU&&(kind==='marble'||kind==='floor')){const mark='#include <color_fragment>';const st=s.fragmentShader.indexOf(mark),en=s.fragmentShader.indexOf('#include <alphamap_fragment>',st);if(st>=0&&en>st){const finish=s.fragmentShader.slice(st,en);const line=finish.indexOf('\n');if(line>=0){s.fragmentShader=s.fragmentShader.slice(0,st)+mark+'\nfloat mineral=gn(gw*.7);diffuseColor.rgb*=mix(vec3(.94),vec3(1.025),mineral);\n'+s.fragmentShader.slice(en);}}}
     // Environment multipliers act on reflected IBL, not on all outgoing light.
     s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_maps>','#include <lights_fragment_maps>\n#ifdef USE_ENVMAP\n radiance*=galleryEnv; iblIrradiance*=sqrt(max(0.,galleryEnv));\n #ifdef USE_CLEARCOAT\n clearcoatRadiance*=galleryEnv;\n #endif\n#endif');
     let finish='';
@@ -71,22 +73,22 @@ function surface(kind,c,r,metal=0){
 }
 export function materials(){
  const p=(kind,color,r,coat,cr,metal=0,env=1)=>{const m=surface(kind,color,r,metal);m.clearcoat=coat;m.clearcoatRoughness=cr;m.specularIntensity=1;m.userData.calibration.galleryEnv.value=env;return m;};
- const M={stone:p('marble','#f0eae2',.18,.35,.12),stoneSide:p('marble','#e7ded4',.25,.20,.13),floor:p('floor','#e9e3dd',.19,.32,.12),ivory:p('marble','#f2eee9',.26,.24,.15),fin:p('fin','#f0ebe5',.26,.25,.14,0,1.15),curvedWall:p('marble','#e7e0d9',.35,.12,.22),fluted:p('marble','#ede7e0',.30,.18,.18),wall:p('plaster','#e4ddd7',.48,.04,.22),pale:p('marble','#f2eee9',.35,.10,.24),ring:p('satin','#eee8e0',.22,.40,.13,0,1.12),ringInner:p('satin','#e8ded2',.25,.30,.15,0,1.12),ringEdge:p('satin','#eee9e2',.17,.45,.10,0,1.18),metal:p('metal','#c4af91',.21,.10,.12,1,1.25),silver:p('metal','#d7c8b1',.12,.10,.10,1,1.35),fabric:surface('fabric','#f7f3ed',.45),lightBright:new T.MeshBasicMaterial({color:new T.Color('#ffe4bd').multiplyScalar(4.5),toneMapped:true,side:T.DoubleSide}),diffuser:new T.MeshPhysicalMaterial({color:'#fff3df',roughness:.38,ior:1.46,metalness:0,emissive:'#ffe4bd',emissiveIntensity:2.5,side:T.DoubleSide}),halo:new T.MeshBasicMaterial({color:'#fff1d2',transparent:true,opacity:.035,depthWrite:false,blending:2,toneMapped:true,side:T.DoubleSide})};
+ const M={stone:p('marble','#f0eae2',.18,.35,.12),stoneSide:p('marble','#e7ded4',.25,.20,.13),floor:p('floor','#e9e3dd',.19,.32,.12),ivory:p('marble','#f2eee9',.26,.24,.15),fin:p('fin','#f0ebe5',.26,.25,.14,0,1.15),curvedWall:p('marble','#e7e0d9',.35,.12,.22),fluted:p('marble','#ede7e0',.30,.18,.18),wall:p('plaster','#e4ddd7',.48,.04,.22),pale:p('marble','#f2eee9',.35,.10,.24),ring:p('satin','#eee8e0',.22,.40,.13,0,1.12),ringInner:p('satin','#e8ded2',.25,.30,.15,0,1.12),ringEdge:p('satin','#eee9e2',.17,.45,.10,0,1.18),metal:p('metal','#c4af91',.21,.10,.12,1,1.25),silver:p('metal','#d7c8b1',.12,.10,.10,1,1.35),fabric:surface('fabric','#f7f3ed',.45),lightBright:new T.MeshBasicMaterial({color:new T.Color('#ffe4bd').multiplyScalar(3.0),toneMapped:true,side:T.DoubleSide}),diffuser:new T.MeshPhysicalMaterial({color:'#fff3df',roughness:.38,ior:1.46,metalness:0,emissive:'#ffe4bd',emissiveIntensity:2.5,side:T.DoubleSide}),halo:new T.MeshBasicMaterial({color:'#fff1d2',transparent:true,opacity:.035,depthWrite:false,blending:2,toneMapped:true,side:T.DoubleSide})};
  M.metal.anisotropy=.65;M.silver.anisotropy=.30;M.curvedWall.userData.calibration.galleryVeins.value=.38;M.fluted.userData.calibration.galleryVeins.value=.28;M.floor.normalScale.set(.08,.08);M.stoneSide.normalScale.set(.12,.12);return M;
 }
 // Parallel frame for a planar ellipse: tangent, true ellipse normal and fixed binormal.
 function band(rx,ry,width,depth,bevel,material,offset=0,steps=320){
- const p=[],uv=[],idx=[],N=steps,K=24,w=width/2,d=depth/2,b=Math.min(bevel,w*.95,d*.95);
+ const p=[],uv=[],idx=[],N=steps,K=compactGPU?12:20,w=width/2,d=depth/2,b=Math.min(bevel,w*.95,d*.95);
  for(let i=0;i<=N;i++){const u=TAU*i/N,c=Math.cos(u),s=Math.sin(u),len=Math.hypot(c/rx,s/ry),nx=c/rx/len,ny=s/ry/len;
  for(let j=0;j<K;j++){const v=TAU*(j+.5)/K,cv=Math.cos(v),sv=Math.sin(v),radial=(d-b)*Math.sign(cv)+b*cv+offset,z=(w-b)*Math.sign(sv)+b*sv;p.push(rx*c+radial*nx,ry*s+radial*ny,z);uv.push(i/N,j/K);}}
  for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;idx.push(a,c,b,c,d,b);}
  const g=geom(p,uv,idx);if(Array.isArray(material)){const buckets=[[],[],[]];for(let i=0;i<N;i++)for(let j=0;j<K;j++){const c=Math.cos(TAU*(j+1)/K),group=Math.abs(c)>.66?(c>0?0:1):2;const a=(i*K+j)*6;buckets[group].push(...idx.slice(a,a+6));}g.clearGroups();let start=0;for(let i=0;i<3;i++){g.addGroup(start,buckets[i].length,i);start+=buckets[i].length;}g.setIndex(buckets.flat());}return mesh(g,material);
 }
 export function orbital(rx,ry,width,depth,M,bevel=.018){
- const g=new T.Group(),N=typeof innerWidth!=='undefined'&&innerWidth<850?256:512;
+ const g=new T.Group(),N=compactGPU?192:320;
  g.add(band(rx,ry,width,depth,bevel,[M.ring,M.ringInner,M.ringEdge],0,N));
  const inner=band(rx,ry,.022,.018,.005,M.metal,-depth/2-.006,N);inner.position.z=width*.43;g.add(inner);
- const led=band(rx,ry,.016,.009,.003,M.lightBright,-depth/2-.011,N);led.position.z=-width*.44;led.castShadow=false;g.add(led);const diffuser=band(rx,ry,.020,.006,.002,M.diffuser,-depth/2-.020,N);diffuser.position.z=led.position.z;diffuser.castShadow=false;g.add(diffuser);
+ const led=band(rx,ry,.020,.008,.003,M.lightBright,-depth/2-.018,N);led.position.z=-width*.44;led.castShadow=false;led.receiveShadow=false;g.add(led);
  const outer=band(rx,ry,.016,.011,.004,M.silver,depth/2+.004,N);outer.position.z=width*.44;g.add(outer);
  return g;
 }
@@ -137,9 +139,9 @@ function windowMaterial(){const m=new T.MeshBasicMaterial({color:'#ffffff',toneM
 export function room(scene,M,hero=true){return hero?heroArchitecture(scene,M):collectionArchitecture(scene,M);}
 export function floor(scene,M,mobile){
  const plane=new T.PlaneGeometry(90,90),base=mesh(plane,M.floor);base.rotation.x=-PI/2;base.position.y=0;scene.add(base);
- const r=new T.Reflector(new T.PlaneGeometry(90,90),{textureWidth:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?384:mobile?512:2048,textureHeight:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?384:mobile?512:2048,multisample:0,color:0xffffff,clipBias:.002});
+ const r=new T.Reflector(new T.PlaneGeometry(90,90),{textureWidth:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?384:mobile?384:1024,textureHeight:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?384:mobile?384:1024,multisample:0,color:0xffffff,clipBias:.002});
  r.rotation.x=-PI/2;r.position.y=.0001;r.material.colorWrite=false;r.material.depthWrite=false;r.renderOrder=-10;
- const controls={strength:uniform(.9),blur:uniform(.0016),fresnel:uniform(3),tile:uniform(2.4),frequency:uniform(mobile?12:24)};
+ const controls={strength:uniform(.9),blur:uniform(.0016),fresnel:uniform(3),tile:uniform(2.4),frequency:uniform(mobile?5:12)};
  r.userData.controls=controls;
  const before=M.floor.onBeforeCompile;
  M.floor.onBeforeCompile=s=>{before(s);Object.assign(s.uniforms,{galleryReflection:r.material.uniforms.tDiffuse,galleryMatrix:r.material.uniforms.textureMatrix,galleryStrength:controls.strength,galleryBlur:controls.blur,galleryFresnel:controls.fresnel,galleryTile:controls.tile});

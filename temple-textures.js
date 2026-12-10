@@ -6,7 +6,7 @@ function noise(x,y){let i=Math.floor(x),j=Math.floor(y),u=smooth(x-i),v=smooth(y
 function fb(x,y){return noise(x,y)*.55+noise(x*2.03+7,y*2.03)*.27+noise(x*4.11,y*4.11+3)*.12+noise(x*8.15,y*8.15)*.06;}
 export function marbleMaps(){
  if(cached)return cached;if(typeof document==='undefined')return null;
- const mobile=innerWidth<850,test=new URLSearchParams(location.search).has('verify'),N=test?256:mobile?512:768,full=test?512:mobile?2048:4096,dataSize=test?512:mobile?1024:2048;
+ const mobile=innerWidth<850||matchMedia('(pointer:coarse)').matches,test=new URLSearchParams(location.search).has('verify'),N=test?256:mobile?384:768,full=test?512:mobile?1024:2048,dataSize=test?512:mobile?512:1024;
  const create=()=>{const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');return {c,ctx,img:ctx.createImageData(N,N)};};
  const col=create(),rough=create(),normal=create(),height=new Float32Array(N*N);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N*4,v=y/N*4,f=fb(u*.9,v*.9),w=fb(u*1.1+f*2,v*1.2-f*1.8),q=fb(u*2.7+w,v*2.1-w),phase=u*.56+v*.39+(w-.5)*1.75+(q-.5)*.24;
