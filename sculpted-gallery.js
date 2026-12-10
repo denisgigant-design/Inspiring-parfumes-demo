@@ -1,5 +1,5 @@
 import * as T from './three-showroom.js?v=9.1';
-import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=11.1';
+import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=11.2';
 import {marbleMaps} from './temple-textures.js?v=10.2';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
@@ -45,7 +45,7 @@ function surface(kind,c,r,metal=0){
     }else if(kind==='metal'){
       s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat brush=gn(vec3(gu.x*14.,gu.y*890.,1.)); float band=gn(vec3(gu.x*4.,gu.y*180.,1.)); diffuseColor.rgb*=.91+brush*.11+band*.055;')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat brushR=gn(vec3(gu.x*7.,gu.y*640.,0.)); roughnessFactor=clamp(roughnessFactor+(brushR-.5)*.105,.075,.32);');
-    }else if(kind==='satin'){s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat mineral=gn(gw*9.); diffuseColor.rgb*=.985+.025*mineral;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(gn(gw*14.)-.5)*galleryRoughnessVariation*2.,.09,.5);');
+    }else if(kind==='satin'||kind==='fin'){s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat mineral=gn(gw*9.); diffuseColor.rgb*=.985+.025*mineral;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(gn(gw*14.)-.5)*galleryRoughnessVariation*2.,.09,.5);');
     }else if(kind==='fabric'){
       s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat weave=sin(gu.x*1100.)*sin(gu.y*1150.); float folds=.5+.5*sin(gu.x*50.+gu.y*.65); diffuseColor.rgb*=(.76+.24*folds)+.022*weave+.018*gn(gw*23.); diffuseColor.a*=.84+folds*.15;');
     }else{
@@ -62,15 +62,17 @@ function surface(kind,c,r,metal=0){
       if(kind==='plaster'||kind==='marble')finish+='float windowGlow=exp(-pow((gw.x+4.0)*.28,2.)-pow((gw.y-3.1)*.26,2.)); float reveal=exp(-pow((gw.x-3.6)*.60,2.)); float recess=.78+.22*smoothstep(-10.,-4.,gw.z); outgoingLight*=mix(1.,recess,galleryDaylight*.65); outgoingLight+=galleryDaylight*(vec3(.115,.111,.105)*windowGlow+vec3(.046,.052,.063)*reveal); outgoingLight=mix(outgoingLight,vec3(.72,.70,.68),distFade*clamp(galleryAtmosphere*10.,0.,.15));';
       if(kind==='floor')finish+='float projectedWindow=exp(-pow((gw.x+.72*gw.z+3.1)*.66,2.))*exp(-pow((gw.z-1.6)*.19,2.));float secondWindow=exp(-pow((gw.x+.72*gw.z+.5)*.85,2.))*exp(-pow((gw.z-1.5)*.24,2.));outgoingLight+=galleryDaylight*vec3(.19,.178,.156)*(projectedWindow+secondWindow*.52);';
       if(kind==='fabric')finish+='float rim=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.7); float back=.5+.5*dot(normal,normalize(vec3(-.6,.25,-.9))); outgoingLight+=gallerySilkBack*(vec3(.17,.16,.15)*rim+vec3(.095,.092,.087)*back);';
-      if(kind==='floor'||kind==='marble')finish+='float ringDistance=abs(length(gw.xz-gallerySpillCenter.xz)-gallerySpillRadius); float stripFalloff=exp(-ringDistance*5.5)*exp(-abs(gw.y-gallerySpillCenter.y)*7.0); outgoingLight+=gallerySpillColor*stripFalloff*gallerySpill*.18;';
+      if(kind==='satin')finish+='float edgeGlow=pow(max(0.,cos((gu.y-.75)*6.28318)),10.); outgoingLight+=gallerySpill*vec3(.18,.123,.066)*edgeGlow;';
+      if(kind==='fin')finish+='float innerGlow=pow(max(0.,cos(gu.x*12.56636)),12.)*exp(-gu.y*2.7); outgoingLight+=gallerySpill*vec3(.27,.18,.09)*innerGlow;';
+      if(kind==='floor'||kind==='marble')finish+='float ringDistance=abs(length(gw.xz-gallerySpillCenter.xz)-gallerySpillRadius); float stripFalloff=exp(-ringDistance*4.2)*exp(-abs(gw.y-gallerySpillCenter.y)*5.5); outgoingLight+=gallerySpillColor*stripFalloff*gallerySpill*.28;';
     }
     s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',finish+'\n#include <opaque_fragment>');
   };return m;
 }
 export function materials(){
  const p=(kind,color,r,coat,cr,metal=0,env=1)=>{const m=surface(kind,color,r,metal);m.clearcoat=coat;m.clearcoatRoughness=cr;m.specularIntensity=1;m.userData.calibration.galleryEnv.value=env;return m;};
- const M={stone:p('marble','#f0eae2',.18,.35,.12),stoneSide:p('marble','#e7ded4',.25,.20,.13),floor:p('floor','#e9e3dd',.19,.32,.12),ivory:p('marble','#f2eee9',.26,.24,.15),fin:p('satin','#f0ebe5',.26,.25,.14,0,1.15),curvedWall:p('marble','#e7e0d9',.35,.12,.22),fluted:p('marble','#ede7e0',.30,.18,.18),wall:p('plaster','#e4ddd7',.48,.04,.22),pale:p('marble','#f2eee9',.35,.10,.24),ring:p('satin','#eee8e0',.22,.40,.13,0,1.12),ringInner:p('satin','#e8ded2',.25,.30,.15,0,1.12),ringEdge:p('satin','#eee9e2',.17,.45,.10,0,1.18),metal:p('metal','#c4af91',.21,.10,.12,1,1.25),silver:p('metal','#d7c8b1',.12,.10,.10,1,1.35),fabric:surface('fabric','#f7f3ed',.45),lightBright:new T.MeshBasicMaterial({color:new T.Color('#ffe4bd').multiplyScalar(4.5),toneMapped:true,side:T.DoubleSide}),diffuser:new T.MeshPhysicalMaterial({color:'#fff3df',roughness:.38,ior:1.46,metalness:0,emissive:'#ffe4bd',emissiveIntensity:2.5,side:T.DoubleSide}),halo:new T.MeshBasicMaterial({color:'#fff1d2',transparent:true,opacity:.035,depthWrite:false,blending:2,toneMapped:true,side:T.DoubleSide})};
- M.metal.anisotropy=.65;M.silver.anisotropy=.30;M.floor.normalScale.set(.08,.08);M.stoneSide.normalScale.set(.12,.12);return M;
+ const M={stone:p('marble','#f0eae2',.18,.35,.12),stoneSide:p('marble','#e7ded4',.25,.20,.13),floor:p('floor','#e9e3dd',.19,.32,.12),ivory:p('marble','#f2eee9',.26,.24,.15),fin:p('fin','#f0ebe5',.26,.25,.14,0,1.15),curvedWall:p('marble','#e7e0d9',.35,.12,.22),fluted:p('marble','#ede7e0',.30,.18,.18),wall:p('plaster','#e4ddd7',.48,.04,.22),pale:p('marble','#f2eee9',.35,.10,.24),ring:p('satin','#eee8e0',.22,.40,.13,0,1.12),ringInner:p('satin','#e8ded2',.25,.30,.15,0,1.12),ringEdge:p('satin','#eee9e2',.17,.45,.10,0,1.18),metal:p('metal','#c4af91',.21,.10,.12,1,1.25),silver:p('metal','#d7c8b1',.12,.10,.10,1,1.35),fabric:surface('fabric','#f7f3ed',.45),lightBright:new T.MeshBasicMaterial({color:new T.Color('#ffe4bd').multiplyScalar(4.5),toneMapped:true,side:T.DoubleSide}),diffuser:new T.MeshPhysicalMaterial({color:'#fff3df',roughness:.38,ior:1.46,metalness:0,emissive:'#ffe4bd',emissiveIntensity:2.5,side:T.DoubleSide}),halo:new T.MeshBasicMaterial({color:'#fff1d2',transparent:true,opacity:.035,depthWrite:false,blending:2,toneMapped:true,side:T.DoubleSide})};
+ M.metal.anisotropy=.65;M.silver.anisotropy=.30;M.curvedWall.userData.calibration.galleryVeins.value=.38;M.fluted.userData.calibration.galleryVeins.value=.28;M.floor.normalScale.set(.08,.08);M.stoneSide.normalScale.set(.12,.12);return M;
 }
 // Parallel frame for a planar ellipse: tangent, true ellipse normal and fixed binormal.
 function band(rx,ry,width,depth,bevel,material,offset=0,steps=320){
@@ -84,7 +86,7 @@ export function orbital(rx,ry,width,depth,M,bevel=.018){
  const g=new T.Group(),N=typeof innerWidth!=='undefined'&&innerWidth<850?256:512;
  g.add(band(rx,ry,width,depth,bevel,[M.ring,M.ringInner,M.ringEdge],0,N));
  const inner=band(rx,ry,.022,.018,.005,M.metal,-depth/2-.006,N);inner.position.z=width*.43;g.add(inner);
- const led=band(rx,ry,.016,.009,.003,M.lightBright,-depth/2-.011,N);led.position.z=-width*.44;led.castShadow=false;g.add(led);const diffuser=band(rx,ry,.020,.006,.002,M.diffuser,-depth/2-.015,N);diffuser.position.z=led.position.z;diffuser.castShadow=false;g.add(diffuser);
+ const led=band(rx,ry,.016,.009,.003,M.lightBright,-depth/2-.011,N);led.position.z=-width*.44;led.castShadow=false;g.add(led);const diffuser=band(rx,ry,.020,.006,.002,M.diffuser,-depth/2-.020,N);diffuser.position.z=led.position.z;diffuser.castShadow=false;g.add(diffuser);
  const outer=band(rx,ry,.016,.011,.004,M.silver,depth/2+.004,N);outer.position.z=width*.44;g.add(outer);
  return g;
 }

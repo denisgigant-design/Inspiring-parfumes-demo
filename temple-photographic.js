@@ -3,7 +3,7 @@ export function createPhotographicPipeline(renderer,floor,settings){
  const supported=renderer.extensions.has('EXT_color_buffer_float');
  if(!supported)return {supported:false,render:(s,c)=>{renderer.render(s,c);return {...renderer.info.render};}};
  const sample=floor.getRenderTarget(),RT=sample.constructor,make=(depth)=>new RT(1,1,{type:sample.texture.type,depthBuffer:depth,stencilBuffer:false});
- const main=make(true),bright=make(false),screen=new T.Scene(),camera=new T.PerspectiveCamera(),quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial());
+ const main=make(true),bright=make(false);main.samples=Math.min(renderer.capabilities.maxSamples||0,typeof innerWidth!=='undefined'&&innerWidth<850?2:4);const screen=new T.Scene(),camera=new T.PerspectiveCamera(),quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial());
  quad.frustumCulled=false;screen.add(quad);
  const vertex='varying vec2 qUV;void main(){qUV=uv;gl_Position=vec4(position.xy,0.,1.);}';
  const extract=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:'uniform sampler2D image;uniform float threshold;varying vec2 qUV;void main(){vec3 c=texture2D(image,qUV).rgb;float y=max(max(c.r,c.g),c.b);float k=smoothstep(threshold*.85,threshold*1.15+0.001,y);gl_FragColor=vec4(c*k,1.);}',uniforms:{image:{value:main.texture},threshold:{value:1.25}},depthTest:false,depthWrite:false,toneMapped:false});

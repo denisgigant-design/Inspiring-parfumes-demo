@@ -32,7 +32,7 @@ function ceiling(g,M){
 }
 function silk(w,h,M,side){
  const U=mobile()?88:176,V=mobile()?64:128;
- return patch(U,V,(u,v)=>{const left=side<0,gather=left?(1-.47*Math.sin(v*PI*.91)):(1-.52*Math.sin(v*PI*.86));const centre=side*(left?1.38*v+.34*Math.sin(v*PI):.8*Math.sin(v*PI*.84)-.21*v);const phase=TAU*(7.8*u+.21*Math.sin(v*3.1+u*5.2)+.18*Math.sin(u*TAU*2));const folds=(.16+.19*v+.07*Math.sin(v*PI))*Math.sin(phase)+.055*Math.sin(phase*2+.6)+.016*Math.sin(u*TAU*19+v*6);const y=h*(1-v)+.12*Math.pow(v,12)*(.5+.5*Math.cos(phase));return[(u-.5)*w*gather+centre,y,folds+.26*Math.sin(v*PI)*Math.sin(u*PI)+.17*v*v];},M.fabric,false);
+ return patch(U,V,(u,v)=>{const left=side<0,gather=left?(1-.47*Math.sin(v*PI*.91)):(1-.52*Math.sin(v*PI*.86));const centre=side*(left?.32*v-.37*Math.sin(v*PI):.28*Math.sin(v*PI*.84)-.52*v);const phase=TAU*(7.8*u+.21*Math.sin(v*3.1+u*5.2)+.18*Math.sin(u*TAU*2));const folds=(.16+.19*v+.07*Math.sin(v*PI))*Math.sin(phase)+.055*Math.sin(phase*2+.6)+.016*Math.sin(u*TAU*19+v*6);const y=h*(1-v)+.12*Math.pow(v,12)*(.5+.5*Math.cos(phase));return[(u-.5)*w*gather+centre,y,folds+.26*Math.sin(v*PI)*Math.sin(u*PI)+.17*v*v];},M.fabric,false);
 }
 export function heroArchitecture(scene,M){
  const g=new T.Group();scene.add(g);
@@ -43,7 +43,7 @@ export function heroArchitecture(scene,M){
  for(const [x,w,zz] of [[-5.7,1.5,-5.95],[-4.55,.8,-6.12],[-.65,1.05,-6.15],[3.85,1.5,-5.75],[7.3,1.6,-5.8]])flutes(g,M,x,w,zz,H);
  for(const side of [-1,1])add(g,patch(72,48,(u,v)=>{const a=lerp(0,PI/2,u);return[side*(10.3-2.0*Math.sin(a)),v*H,-6.9+13*(1-Math.cos(a))];},M.wall),'Curved side-wall return');
  ceiling(g,M);
- for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,7.85,M,side);c.position.set(side*(mobile()?3.05:side>0?4.65:5.0),0,1.7);c.rotation.y=side*.19;add(g,c,side<0?'Left draped silk':'Right draped silk');}
+ for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,7.85,M,side);c.position.set(side*(mobile()?2.45:side>0?4.30:3.85),0,1.7);c.rotation.y=side*.19;add(g,c,side<0?'Left draped silk':'Right draped silk');}
  return g;
 }
 function bayDepth(x,centres){let d=0;for(const c of centres){const t=Math.abs(x-c);d=Math.max(d,.48*(1-smooth((t-.58)/.20)));}return d;}
