@@ -1,6 +1,6 @@
 import * as T from './three-showroom.js?v=2';
 const PI=Math.PI,TAU=PI*2;
-function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return g;}
+function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
 function mesh(g,m,shadow=true){const o=new T.Mesh(g,m);o.castShadow=shadow;o.receiveShadow=shadow;return o;}
 function box(w,h,d,m,x=0,y=0,z=0){const o=mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return o;}
 function physical(c,r,metal=0){return new T.MeshPhysicalMaterial({color:c,roughness:r,metalness:metal,side:T.DoubleSide,ior:1.5});}

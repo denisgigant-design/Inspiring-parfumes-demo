@@ -3,7 +3,7 @@ import {defaults,ribbonSpecs,podiumSpecs} from './temple-config.js?v=8';
 import {registerCalibration} from './temple-calibration.js?v=8';
 const params=new URLSearchParams(location.search),architectureOnly=params.get('architecture')==='1',inspectionScene=params.get('scene')==='collection'?'collection':'hero';
 if(architectureOnly){document.body.classList.add('architecture-only');document.body.dataset.scene=inspectionScene;}
-import * as sculpture from './sculpted-gallery.js?v=8';
+import * as sculpture from './sculpted-gallery.js?v=8.1';
 import {entries,finishMaterials} from './inspired-products.js?v=frost-7';
 import {addLiquidRefraction,bindLiquidCamera,updateSurface} from './glass-volume.js?v=frost-7';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
