@@ -30,37 +30,6 @@ function ceiling(g,M){
  add(g,patch(128,8,(u,v)=>{const x=-13+26*u,z=edge(x)+.16*Math.sin(v*PI/2);return[x,lerp(edgeY(x),y(x,z),v),z];},M.wall),'Continuous rounded canopy transition',false);
  add(g,patch(160,2,(u,v)=>{const x=-13+26*u;return[x,edgeY(x)+.025+v*.025,edge(x)+.012];},M.lightBright,false),'Concealed ceiling LED');
 }
-function silk(w,h,M,side){
- const U=mobile()?132:192,V=mobile()?96:144;
- const curtain=patch(U,V,(u,v)=>{const left=side<0,gather=left?(1-.47*Math.sin(v*PI*.91)):(1-.52*Math.sin(v*PI*.86));const centre=side*(left?.64*v-.65*Math.sin(v*PI):.52*Math.sin(v*PI*.84)-.68*v);const phase=TAU*(3.1*u+.05*v);const folds=(.028+.04*v)*Math.sin(phase);const y=h*(1-v)+.12*Math.pow(v,12)*(.5+.5*Math.cos(phase));return[(u-.5)*w*gather+centre,y,folds+.26*Math.sin(v*PI)*Math.sin(u*PI)+.17*v*v];},M.fabric,false);
- // Two travelling waves share the top seam. GPU morphs move the silhouette
- // and its normals together, so the weave catches light as a fold turns.
- const geometry=curtain.geometry,rest=geometry.attributes.position;
- const poses=[],normals=[];
- for(let wave=0;wave<2;wave++)for(let quadrature=0;quadrature<2;quadrature++){
-   const pose=rest.clone();
-   for(let i=0;i<pose.count;i++){
-     const u=geometry.attributes.uv.getX(i),v=geometry.attributes.uv.getY(i);
-     const phase=(wave?8.2:3.8)*u-(wave?7.1:4.7)*v+side*.69+quadrature*PI/2;
-     const free=v*v*(3-2*v),a=free*Math.sin(phase);
-     pose.setXYZ(i,rest.getX(i)+free*Math.sin(-(wave?5.8:3.6)*v+side*.55+quadrature*PI/2)*(wave?.05:.16),rest.getY(i)+a*v*(wave?.006:.014),rest.getZ(i)+a*(wave?.018:.05));
-   }
-   const temp=new T.BufferGeometry();temp.setIndex(geometry.index);temp.setAttribute('position',pose);
-   temp.computeVertexNormals();poses.push(pose);normals.push(temp.attributes.normal);temp.dispose();
- }
- geometry.morphAttributes.position=poses;geometry.morphAttributes.normal=normals;
- curtain.updateMorphTargets();curtain.frustumCulled=false;curtain.receiveShadow=false;curtain.castShadow=false;
- curtain.renderOrder=31;
- curtain.userData.applyWind=(seconds,strength)=>{
-   const gust=(.78+.22*Math.sin(seconds*.60+side*.35))*strength;
-   for(let wave=0;wave<2;wave++){
-     const phase=seconds*(wave?1.78:1.03);
-     curtain.morphTargetInfluences[2*wave]=gust*Math.cos(phase);
-     curtain.morphTargetInfluences[2*wave+1]=gust*Math.sin(phase);
-   }
- };
- return curtain;
-}
 export function heroArchitecture(scene,M){
  const g=new T.Group();scene.add(g);
  const z=-6.9,H=8.5,windows=[[-3.0,1.95,4.35,1.0],[.55,1.45,4.65,.78],[5.75,2.1,4.9,.8]];
@@ -70,7 +39,7 @@ export function heroArchitecture(scene,M){
  for(const [x,w,zz] of [[-5.7,1.5,-5.95],[-4.55,.8,-6.12],[-.65,1.05,-6.15],[3.85,1.5,-5.75],[7.3,1.6,-5.8]])flutes(g,M,x,w,zz,H);
  for(const side of [-1,1])add(g,patch(56,1,(u,v)=>{const a=lerp(0,PI/2,u);return[side*(10.3-2.0*Math.sin(a)),v*H,-6.9+13*(1-Math.cos(a))];},M.wall),'Curved side-wall return');
  ceiling(g,M);
- for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,8.15,M,side);c.position.set(side*(innerWidth<850?2.55:side>0?4.45:4.15),0,3.72);c.rotation.y=side*.055;add(g,c,side<0?'Left draped silk':'Right draped silk');}
+ // Open architectural view; no foreground fabric geometry.
  return g;
 }
 function bayDepth(x,centres){let d=0;for(const c of centres){const t=Math.abs(x-c);d=Math.max(d,.30*(1-smooth((t-.38)/.52)));}return d;}
