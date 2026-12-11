@@ -51,15 +51,8 @@ if(product&&scene==='hero'&&!desktopTouch){
    const {renderer}=window.__inspiredTemples.hero;
    document.querySelector('#hero-canvas img').replaceWith(renderer.domElement);
  });
- const inspect=()=>page.evaluate(()=>{
-   const {scene}=window.__inspiredTemples.hero;
-   return ['Left draped silk','Right draped silk'].map(name=>{
-     const mesh=scene.getObjectByName(name),v=mesh.geometry.attributes.position.count-1;
-     const point=mesh.position.clone();mesh.getVertexPosition(v,point);mesh.localToWorld(point);
-     return point.toArray();
-   });
- });
- const before=await inspect();
+ report.curtainMeshes=await page.evaluate(()=>{let count=0;window.__inspiredTemples.hero.scene.traverse(o=>{if(o.isMesh&&/draped silk|curtain/i.test(o.name))count++;});return count;});
+ if(report.curtainMeshes!==0)throw Error('Curtain meshes still present');
  report.stableOptics=await page.evaluate(()=>{const scene=window.__inspiredTemples.hero.scene;let liquids=0,transmitting=0;scene.traverse(o=>{if(o.isMesh&&o.userData.liquid){liquids++;if(o.material.transmission>0)transmitting++;}});return {liquids,transmitting};});
  if(!report.stableOptics.liquids||report.stableOptics.transmitting!==report.stableOptics.liquids)throw Error('Original transmissive bottle material not restored');
  for(let i=0;i<3;i++){
@@ -67,14 +60,11 @@ if(product&&scene==='hero'&&!desktopTouch){
    await page.locator('#hero-pips button').first().click();
    await page.waitForFunction(f=>window.__templeLastFrame.hero.frames>f,frame);
  }
- const after=await inspect();
- report.curtainTravel=after.map((v,i)=>Math.hypot(...v.map((a,j)=>a-before[i][j])));
- if(report.curtainTravel.some(distance=>distance<.035))throw Error('Curtain hem did not move between rendered frames');
  const oldFrame=await page.evaluate(()=>window.__templeLastFrame.hero.frames);
  await page.locator('#hero-pips button').nth(1).click();
  await page.waitForFunction(f=>{const s=window.__inspiredTemples.hero.scene;let visible=false;s.traverse(o=>{if(!o.isMesh||!o.userData.liquid)return;let p=o;while(p&&p.visible)p=p.parent;if(!p)visible=true;});return visible&&window.__templeLastFrame.hero.frames>f+1;},oldFrame);
  const finalImage=await page.evaluate(()=>window.__templeCapturedFrame.hero);
- await fs.writeFile(dir+'/'+name+'-wind.png',Buffer.from(finalImage.split(',')[1],'base64'));
+ await fs.writeFile(dir+'/'+name+'-fragrance-change.png',Buffer.from(finalImage.split(',')[1],'base64'));
 }
 if(name==='product-mobile'&&process.env.GITHUB_ACTIONS){
  const base='https://denisgigant-design.github.io/Inspiring-parfumes-demo/';
