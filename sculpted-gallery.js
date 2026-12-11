@@ -1,6 +1,6 @@
 import * as T from './three-showroom.js?v=9.1';
-import {compactGPU} from './temple-quality-v5.js';
-import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=14';
+import {compactGPU} from './temple-quality-v5.js?v=16';
+import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=16';
 import {marbleMaps} from './temple-textures.js?v=13.1';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
@@ -102,7 +102,7 @@ export function materials(){
 }
 // Parallel frame for a planar ellipse: tangent, true ellipse normal and fixed binormal.
 function band(rx,ry,width,depth,bevel,material,offset=0,steps=320){
- const p=[],uv=[],idx=[],N=steps,K=compactGPU?12:20,w=width/2,d=depth/2,b=Math.min(bevel,w*.95,d*.95);
+ const p=[],uv=[],idx=[],N=steps,K=compactGPU?16:20,w=width/2,d=depth/2,b=Math.min(bevel,w*.95,d*.95);
  for(let i=0;i<=N;i++){const u=TAU*i/N,c=Math.cos(u),s=Math.sin(u),len=Math.hypot(c/rx,s/ry),nx=c/rx/len,ny=s/ry/len;
  for(let j=0;j<K;j++){const v=TAU*(j+.5)/K,cv=Math.cos(v),sv=Math.sin(v),radial=(d-b)*Math.sign(cv)+b*cv+offset,z=(w-b)*Math.sign(sv)+b*sv;p.push(rx*c+radial*nx,ry*s+radial*ny,z);uv.push(i/N,j/K);}}
  for(let i=0;i<N;i++)for(let j=0;j<K;j++){const a=i*K+j,b=i*K+(j+1)%K,c=a+K,d=b+K;idx.push(a,c,b,c,d,b);}
@@ -120,12 +120,12 @@ function ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel){
 // Planar luminous face inside the groove: no overlapping rounded surfaces.
 function ribbonStrip(rx,ry,z,width,offset,N,material){const p=[],uv=[],idx=[];for(let i=0;i<=N;i++){const u=i/N*TAU,x=Math.cos(u),y=Math.sin(u),len=Math.hypot(x/rx,y/ry);for(const q of [-1,1]){p.push(rx*x+offset*x/rx/len,ry*y+offset*y/ry/len,z+q*width/2);uv.push(i/N,(q+1)/2);}}for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}return mesh(geom(p,uv,idx),material,false);}
 export function orbital(rx,ry,width,depth,M,bevel=.018,emitterWidth=.016){
- const g=new T.Group(),N=compactGPU?224:384,w=width/2,d=depth/2,channel=Math.min(.034,width*.22),core=Math.min(channel*.65,Math.max(.008,emitterWidth)),ledZ=w-Math.min(.037,width*.22),cut=Math.min(.012,d*.55);
- g.add(ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel));
- const inner=band(rx,ry,.014,.010,.003,M.metal,-d-.002,N);inner.position.z=w-.027;g.add(inner);
+ const g=new T.Group(),N=compactGPU?320:384,w=width/2,d=depth/2,channel=Math.min(.034,width*.22),core=Math.min(channel*.65,Math.max(compactGPU?.021:.008,emitterWidth)),ledZ=w-Math.min(.037,width*.22),cut=Math.min(.012,d*.55);
+ const body=ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel);if(compactGPU)body.receiveShadow=false;g.add(body);
+ const inner=band(rx,ry,.014,.010,.003,M.metal,-d-(compactGPU?.006:.002),N);inner.position.z=w-.027;if(compactGPU){inner.castShadow=false;inner.receiveShadow=false;}g.add(inner);
  const led=ribbonStrip(rx,ry,ledZ,core,-d+cut-.004,N,M.lightBright);led.castShadow=false;led.receiveShadow=false;led.name='Recessed HDR LED core';g.add(led);
  for(const side of [-1,1]){const shoulder=(channel-core)/2-.001;const diffuser=ribbonStrip(rx,ry,ledZ+side*(core/2+shoulder/2+.0005),shoulder,-d+cut-.005,N,M.diffuser);diffuser.castShadow=false;diffuser.receiveShadow=false;g.add(diffuser);}
- const outer=band(rx,ry,.016,.011,.004,M.silver,d+.004,N);outer.position.z=w-.018;g.add(outer);return g;
+ const outer=band(rx,ry,.016,.011,.004,M.silver,d+(compactGPU?.008:.004),N);outer.position.z=w-.018;if(compactGPU){outer.castShadow=false;outer.receiveShadow=false;}g.add(outer);return g;
 }
 function lathe(profile,m){const p=[],uv=[],idx=[],N=typeof innerWidth!=='undefined'&&innerWidth<850?96:256,K=profile.length;for(let i=0;i<=N;i++){const a=i/N*TAU;for(let j=0;j<K;j++){const [r,y]=profile[j];p.push(r*Math.cos(a),y,r*Math.sin(a));uv.push(i/N,j/(K-1));}}for(let i=0;i<N;i++)for(let j=0;j<K-1;j++){const a=i*K+j,b=a+K;idx.push(a,a+1,b,b,a+1,b+1);}return mesh(geom(p,uv,idx),m);}
 export function pedestal(radius,height,M,lit=true){
