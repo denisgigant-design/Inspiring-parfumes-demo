@@ -1,0 +1,83 @@
+
+/* V43 — visible editorial design refinements. Each numbered rule targets a distinct visual element. */
+[hidden].ip-opening-banner,[hidden].ip-feature,[hidden].ip-detail-film,[hidden].ip-finale,[hidden].ip-season,[hidden].ip-finder-art{display:none!important}
+/* 01–06: new photographic opening, architectural frame, typography, captions, CTA and parallax. */
+.ip-opening-banner{position:relative;isolation:isolate;min-height:clamp(530px,72vw,900px);display:flex;align-items:end;overflow:hidden;background:#22170f;color:#fff4e4;border-radius:0 6vw 0 0}
+.ip-opening-banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 48%;z-index:-3;transform:translate3d(0,var(--opening-y,0px),0) scale(1.055)}
+.opening-shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#21140eea,#21140e70 47%,transparent 80%),linear-gradient(0deg,#1c110bbf,transparent 55%);pointer-events:none}
+.opening-copy{padding:clamp(35px,8vw,125px) clamp(24px,7vw,110px) clamp(95px,10vw,145px);max-width:660px}
+.opening-copy h2{font:400 clamp(70px,12vw,170px)/.79 Italiana,Georgia,serif;letter-spacing:-.055em;margin:0 0 26px}.opening-copy h2 em{font-weight:400;color:#f0d7b4}
+.opening-copy .ip-kicker{display:flex;align-items:center;gap:8px;color:#e3c19b;font-size:10px}.opening-copy .ip-kicker i{width:7px;height:7px;border-radius:50%;background:#dfad70;box-shadow:0 0 10px #dfad70}
+.opening-copy p{font-size:clamp(14px,1.4vw,18px);max-width:30ch;color:#f0ddc8;margin:0 0 24px}
+.opening-top,.opening-bottom{position:absolute;left:clamp(24px,7vw,110px);right:clamp(24px,7vw,110px);display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:9px;letter-spacing:.2em;color:#e4c8a9}.opening-top{top:26px;padding-bottom:15px;border-bottom:1px solid #e4c8a94d}.opening-bottom{bottom:24px;padding-top:15px;border-top:1px solid #e4c8a94d}
+.opening-link{display:inline-flex;align-items:center;gap:30px;padding:12px 17px;border-radius:30px;border:1px solid #f1dbc582;background:#30201655;color:#fff4e4;font-size:12px;backdrop-filter:blur(8px);transition:background .25s,transform .25s}.opening-link:hover{background:#ffffff24}.opening-link:active{transform:scale(.97)}
+/* 07: strip becomes a slim, warm metallic divider. */
+.strip{background:#e8dfd1!important;border-color:#ad987b50!important;color:#6b5945!important;letter-spacing:.17em!important;padding-block:12px!important}
+/* 08: refined editorial introduction. */
+.ip-intro{background:linear-gradient(120deg,#f7f1e7,#e9e0d1);padding-top:clamp(48px,8vw,120px);padding-bottom:clamp(35px,5vw,75px)}
+/* 09: contrasting italic display type. */
+.ip-intro h2 em,.ip-season-head h2 em{font-weight:400;font-style:italic;color:#927653}
+/* 10: editorial chapter marker. */
+.ip-intro .ip-kicker,.ip-season .ip-season-head .ip-kicker{color:#8f7353;display:flex;align-items:center;gap:10px}.ip-intro .ip-kicker:before,.ip-season-head .ip-kicker:before{content:"";height:1px;width:25px;background:#a88760}
+/* 11: article links as separate outlined pills. */
+.ip-story-links a{border:1px solid currentColor!important;border-radius:22px;padding:8px 12px!important;font-size:10px!important;opacity:.85;transition:opacity .2s,transform .2s}.ip-story-links a:hover{opacity:1;transform:translateY(-2px)}
+/* 12: photography carousel frame. */
+.ip-feature{border-radius:0 7vw 0 0;min-height:clamp(570px,61vw,850px)}
+/* 13: carousel series label. */
+.ip-editorial-tag{font-size:8px;letter-spacing:.25em;color:#e7c7a6;display:block;margin-bottom:12px}
+/* 14: photograph title hierarchy. */
+.ip-feature-inner h2{font-size:clamp(46px,6.6vw,102px);letter-spacing:-.055em;text-shadow:0 2px 22px #12090045}
+/* 15: thumbnail filmstrip treatment. */
+.ip-thumbs{gap:7px}.ip-thumb{border-radius:6px;border-color:#e4c8a366}.ip-thumb span{font-size:9px;letter-spacing:.01em}
+/* 16: unified round carousel arrows. */
+.ip-controls .ip-arrow{background:#ffffff15;border-color:currentColor;box-shadow:0 4px 12px #1e130a12;min-width:44px;min-height:44px}.ip-controls .ip-arrow:hover{background:#ffffff32}
+/* 17: counter typography. */
+.ip-count,#ip-season-count{font-variant-numeric:tabular-nums;letter-spacing:.2em;font-size:10px}
+/* 18: continuous ribbon text. */
+.ip-ribbon{background:#2c1d15;padding-block:19px;border-top:1px solid #b08a5b44;border-bottom:1px solid #b08a5b44}.ip-ribbon-track{gap:52px;font-size:10px;animation-duration:44s}
+/* 19: dark editorial photo framing. */
+.ip-split:not(.ip-light){background:#211710}.ip-split:not(.ip-light) .ip-split-media{border-radius:0 16% 0 0;border-right:1px solid #c6a37842}
+/* 20: dark editorial gold accents. */
+.ip-split:not(.ip-light) .ip-split-copy h3 em{font-weight:400;color:#ddba91}.ip-split:not(.ip-light) .ip-split-copy .ip-kicker{color:#e2bb8c;opacity:1}
+/* 21: article body contrast. */
+.ip-split:not(.ip-light) .ip-split-copy p{color:#e0cdb9}.ip-split-copy .ip-link{letter-spacing:.1em}
+/* 22: light editorial surface. */
+.ip-split.ip-light{background:linear-gradient(145deg,#f6efe3,#dfd2bd)}.ip-light .ip-split-media{border-radius:15% 0 0 0}
+/* 23: light editorial accent punctuation. */
+.ip-title-dot{color:#ae875e}.ip-light .ip-split-copy .ip-kicker{color:#866b4d;opacity:1}
+/* 24: 3D selection title contrast and colour. */
+#collection .floating-detail #detail-name{letter-spacing:-.055em;text-shadow:0 1px 2px #fff,0 0 16px color-mix(in srgb,var(--selected-glow,#e9a44c) 72%,transparent),0 0 34px color-mix(in srgb,var(--selected-glow,#e9a44c) 42%,transparent)}
+/* 25: individually glowing 3D control edges. */
+#collection .floating-detail .sizes button,#collection .floating-detail .detail-expand,#collection .floating-detail .purchase #add{border-color:color-mix(in srgb,var(--selected-glow,#e9a44c) 22%,white)!important}
+/* 26: reset button and gallery label. */
+#collection-stage .reset{letter-spacing:.08em;padding:9px 13px}.collection-stage .stage-label .dot{box-shadow:0 0 7px #cba777;background:#cba777}
+/* 27: winter section paper and spacing. */
+.ip-season{background:linear-gradient(135deg,#faf5ec,#eae0d2);padding-top:clamp(55px,8vw,115px)}
+/* 28: actual winter photographs receive elegant curved upper corners. */
+.ip-card{border:1px solid #bda58b4d;background:#f8f2e8;border-radius:0 38px 5px 5px;box-shadow:0 9px 20px #5c412014}.ip-card-media{border-radius:0 38px 0 0}
+/* 29: winter card typography. */
+.ip-card-body{padding:21px 19px 24px;gap:11px}.ip-card-body .ip-kicker{letter-spacing:.19em;color:#937653}.ip-card-body p{color:#665545}
+/* 30: carousel track indicator. */
+.ip-season-progress{height:3px;border-radius:5px;width:min(210px,60%)}.ip-season-progress i{border-radius:5px;background:linear-gradient(90deg,#927452,#c6a57d)}
+/* 31: gift banner typography and button arrangement. */
+.ip-gift-copy h2{letter-spacing:-.055em;text-shadow:0 2px 24px #1d100d38}.ip-gift-actions{gap:9px}.ip-gift-actions .ip-cta,.ip-gift-buy{border-radius:26px;min-height:44px;font-size:11px}
+/* 32: mood picker options. */
+.ip-finder-options button{border-radius:11px;padding:14px 15px;min-height:64px}.ip-finder-options button[aria-pressed=true]{border-color:var(--mood-tone);background:#fffaf0;box-shadow:0 3px 14px #80674a18}.ip-finder-options button[aria-pressed=true] i{box-shadow:0 0 11px var(--mood-tone)}
+/* 33: remove the empty mood panel instead of showing an artificial gradient card. */
+.ip-finder.ip-no-photo{grid-template-columns:1fr;min-height:0}.ip-finder.ip-no-photo .ip-finder-copy{width:min(900px,100%);margin:auto}.ip-finder.ip-no-photo .ip-finder-art{display:none!important}.ip-finder-direct{display:none}.ip-finder.ip-no-photo .ip-finder-direct{display:inline-flex;margin-top:22px;align-self:start;color:#59432e;border-bottom:1px solid currentColor;padding-bottom:5px;font-size:12px}
+/* 34: macro photography frame and control. */
+.ip-detail-film{padding:clamp(12px,3vw,42px);background:#241910}.ip-detail-stage{border:1px solid #cfae8740;border-radius:0 14% 0 0}.ip-detail-control button{box-shadow:0 4px 16px #0003}
+/* 35: finale typography and chapter edge. */
+.ip-finale{border-radius:0 7vw 0 0}.ip-finale-copy h2{font:400 clamp(58px,10vw,148px)/.86 Italiana,Georgia,serif;letter-spacing:-.05em}.ip-finale-copy h2 em{color:#e7c9a7}
+/* 36: ending navigation visual hierarchy. */
+.ip-endnav{background:linear-gradient(125deg,#f8f2e7,#e7dac7)}.ip-endnav a{font-size:clamp(30px,4.4vw,60px);padding-block:20px}.ip-endnav a span{border:1px solid #b89a7655;border-radius:50%;width:43px;height:43px;display:grid;place-items:center}
+/* 37: polished footer. */
+.ip-footer{background:#2b2017;color:#e5d4bd;padding-block:28px;border-top:1px solid #b99a7244}.ip-footer small{color:#c3ab8d}.ip-footer .wordmark{color:#f4e3cc}
+/* 38: bag dialog and cart rows. */
+#bag{border:1px solid #bca78d66;border-radius:16px;background:#f7f0e5;color:#34291f;box-shadow:0 24px 80px #23190f55}#bag .bag-row{border-color:#bca78d55}#bag .primary{border-radius:25px}
+/* 39: visual touch response and focus. */
+.ip-campaign .ip-link:active,.ip-endnav a:active,.opening-link:active{opacity:.7}.ip-campaign a:focus-visible,.ip-opening-banner a:focus-visible,.ip-finder button:focus-visible{outline:2px solid #caa16d;outline-offset:3px}
+/* 40: mobile first banner, readable headings, less empty vertical space. */
+@media(max-width:760px){.ip-opening-banner{min-height:clamp(510px,81dvh,730px);border-radius:0 46px 0 0}.ip-opening-banner>img{object-position:center 30%}.opening-shade{background:linear-gradient(0deg,#21150ff5 0%,#21150f85 35%,transparent 78%)}.opening-copy{padding:24px 23px 85px;max-width:100%}.opening-copy h2{font-size:clamp(63px,16vw,100px)}.opening-top,.opening-bottom{left:23px;right:23px;font-size:7px}.opening-copy .ip-kicker{font-size:8px}.ip-intro h2{font-size:clamp(51px,12vw,70px)}.ip-feature{min-height:clamp(600px,90dvh,730px);border-radius:0 34px 0 0}.ip-feature-inner h2{font-size:clamp(43px,11vw,61px)}.ip-editorial-tag{margin-bottom:0}.ip-split:not(.ip-light) .ip-split-media,.ip-light .ip-split-media{border-radius:0 0 15% 0;border-right:0}.ip-season-head h2{font-size:clamp(37px,9vw,54px)}.ip-card-media{height:clamp(300px,92vw,430px)}.ip-finale{border-radius:0 40px 0 0}.ip-endnav a{font-size:35px}.ip-footer{padding-block:25px}}
+@media(prefers-reduced-motion:reduce){.ip-opening-banner>img{transform:none}.opening-link,.ip-story-links a{transition:none}}
+body.architecture-only .ip-opening-banner{display:none!important}
