@@ -60,6 +60,8 @@ if(product&&scene==='hero'&&!desktopTouch){
    });
  });
  const before=await inspect();
+ report.stableOptics=await page.evaluate(()=>{const scene=window.__inspiredTemples.hero.scene;let liquids=0,transmitting=0;scene.traverse(o=>{if(o.isMesh&&o.userData.liquid){liquids++;if(o.material.transmission>0)transmitting++;}});return {liquids,transmitting};});
+ if(!report.stableOptics.liquids||report.stableOptics.transmitting)throw Error('Live glass still uses screen-space transmission');
  for(let i=0;i<3;i++){
    const frame=await page.evaluate(()=>window.__templeLastFrame.hero.frames);
    await page.locator('#hero-pips button').first().click();
@@ -68,12 +70,15 @@ if(product&&scene==='hero'&&!desktopTouch){
  const after=await inspect();
  report.curtainTravel=after.map((v,i)=>Math.hypot(...v.map((a,j)=>a-before[i][j])));
  if(report.curtainTravel.some(distance=>distance<.035))throw Error('Curtain hem did not move between rendered frames');
+ const oldFrame=await page.evaluate(()=>window.__templeLastFrame.hero.frames);
+ await page.locator('#hero-pips button').nth(1).click();
+ await page.waitForFunction(f=>{const s=window.__inspiredTemples.hero.scene;let visible=false;s.traverse(o=>{if(!o.isMesh||!o.userData.liquid)return;let p=o;while(p&&p.visible)p=p.parent;if(!p)visible=true;});return visible&&window.__templeLastFrame.hero.frames>f+1;},oldFrame);
  const finalImage=await page.evaluate(()=>window.__templeCapturedFrame.hero);
  await fs.writeFile(dir+'/'+name+'-wind.png',Buffer.from(finalImage.split(',')[1],'base64'));
 }
 if(name==='product-mobile'&&process.env.GITHUB_ACTIONS){
  const base='https://denisgigant-design.github.io/Inspiring-parfumes-demo/';
- const files=['index.html','white-gallery.js','sculpted-gallery.js','temple-architecture-v4.js'];
+ const files=['index.html','white-gallery.js','sculpted-gallery.js','temple-architecture-v4.js','glass-volume.js','inspired-products.js'];
  const source=await Promise.all(files.map(path=>fs.readFile(path,'utf8')));
  for(let attempt=0;attempt<7;attempt++){
    const live=await Promise.all(files.map(async path=>{
