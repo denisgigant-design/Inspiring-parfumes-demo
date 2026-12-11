@@ -72,10 +72,16 @@ export function finishMaterials(bottle, product, THREE, maxAnisotropy) {
     const material = mesh.material;
     if (material.map) {
       material.map.anisotropy = Math.min(16, maxAnisotropy);
+      material.map.generateMipmaps = true;
+      material.map.minFilter = 1008;
+      material.map.magFilter = 1006;
+      material.map.needsUpdate = true;
       mesh.material = new THREE.MeshBasicMaterial({
         name: material.name, map: material.map, side:material.side, toneMapped: false,
         alphaTest: material.alphaTest, polygonOffset: true, polygonOffsetFactor: -1
       });
+      mesh.material.onBeforeCompile = shader => { shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb=pow(max(diffuseColor.rgb,vec3(0.)),vec3(1.13));'); };
+      mesh.material.customProgramCacheKey=()=> 'label-contrast-v25';
     }
     if (mesh.userData.volumeProxy) mesh.visible = false;
     if (mesh.userData.liquid) {
