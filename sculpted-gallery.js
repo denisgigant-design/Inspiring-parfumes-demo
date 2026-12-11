@@ -1,5 +1,5 @@
 import * as T from './three-showroom.js?v=9.1';
-import {compactGPU,appleGPU,appleTouch} from './temple-quality-v5.js?v=26';
+import {compactGPU} from './temple-quality-v5.js?v=16';
 import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=31';
 import {marbleMaps} from './temple-textures.js?v=13.1';
 const PI=Math.PI,TAU=PI*2;
@@ -211,7 +211,7 @@ function windowMaterial(){const m=new T.MeshBasicMaterial({color:'#ffffff',toneM
 export function room(scene,M,hero=true){return hero?heroArchitecture(scene,M):collectionArchitecture(scene,M);}
 export function floor(scene,M,mobile){
  const plane=new T.PlaneGeometry(90,90),base=mesh(plane,M.floor);base.rotation.x=-PI/2;base.position.y=0;scene.add(base);
- const r=new T.Reflector(new T.PlaneGeometry(90,90),{textureWidth:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?512:appleTouch?320:appleGPU?512:mobile?512:1536,textureHeight:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?512:appleTouch?320:appleGPU?512:mobile?512:1536,multisample:0,color:0xffffff,clipBias:.002});
+ const r=new T.Reflector(new T.PlaneGeometry(90,90),{textureWidth:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?512:mobile?512:1536,textureHeight:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?512:mobile?512:1536,multisample:0,color:0xffffff,clipBias:.002});
  r.rotation.x=-PI/2;r.position.y=.0001;r.material.colorWrite=false;r.material.depthWrite=false;r.renderOrder=-10;
  const controls={strength:uniform(.9),blur:uniform(.0016),fresnel:uniform(3),tile:uniform(2.4),frequency:uniform(mobile?7:15),ledReflection:uniform(1)};
  r.userData.controls=controls;
@@ -220,7 +220,7 @@ export function floor(scene,M,mobile){
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec4 galleryProject; uniform mat4 galleryMatrix;').replace('#include <begin_vertex>','#include <begin_vertex>\ngalleryProject=galleryMatrix*vec4(position,1.);');
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 galleryProject;uniform sampler2D galleryReflection;uniform float galleryStrength,galleryBlur,galleryFresnel,galleryTile,galleryLedReflection;').replace('#include <opaque_fragment>','vec2 refUV=galleryProject.xy/galleryProject.w; vec2 distort=vec2(gn(gw*9.),gn(gw*9.+vec3(3.)))-.5; refUV+=distort*.0015; vec2 off=vec2(galleryBlur*(.75+roughnessFactor*4.5)); vec3 ref=texture2D(galleryReflection,refUV).rgb*.40; ref+=(texture2D(galleryReflection,refUV+vec2(off.x,0.)).rgb+texture2D(galleryReflection,refUV-vec2(off.x,0.)).rgb+texture2D(galleryReflection,refUV+vec2(0.,off.y)).rgb+texture2D(galleryReflection,refUV-vec2(0.,off.y)).rgb)*.15; ref*=mix(1.,galleryLedReflection,smoothstep(1.,4.,max(max(ref.r,ref.g),ref.b)));float cosine=clamp(abs(normalize(cameraPosition-gw).y),0.,1.); float f=.095+.905*pow(1.-cosine,galleryFresnel); float inFrame=step(0.,refUV.x)*step(refUV.x,1.)*step(0.,refUV.y)*step(refUV.y,1.); outgoingLight=mix(outgoingLight,ref,clamp(f*galleryStrength*inFrame,0.,.85)); vec2 tile=abs(fract(gw.xz/galleryTile+.5)-.5); float seam=smoothstep(.495,.499,max(tile.x,tile.y)); outgoingLight*=1.-seam*.14;float baseContact=exp(-pow((length(gw.xz-gallerySpillCenter.xz)-gallerySpillRadius)*6.,2.));outgoingLight*=1.-.25*baseContact*galleryContact;\n#include <opaque_fragment>');
  };
- const original=r.onBeforeRender;let last=-Infinity,active=false;r.onBeforeRender=function(renderer,scene,camera,...rest){const now=performance.now();if((appleGPU&&now-last<1000/(this.userData.productMoving?8:Math.max(1,controls.frequency.value)))||active||renderer.getRenderTarget()!==(this.userData.mainTarget||null)||(this.userData.presentationCamera&&camera!==this.userData.presentationCamera)||(!this.userData.productMoving && now-last<1000/Math.max(1,controls.frequency.value)))return;last=now;active=true;base.visible=false;try{original.call(this,renderer,scene,camera,...rest);}finally{base.visible=true;active=false;}};
+ const original=r.onBeforeRender;let last=-Infinity,active=false;r.onBeforeRender=function(renderer,scene,camera,...rest){const now=performance.now();if(active||renderer.getRenderTarget()!==(this.userData.mainTarget||null)||(this.userData.presentationCamera&&camera!==this.userData.presentationCamera)||(!this.userData.productMoving && now-last<1000/Math.max(1,controls.frequency.value)))return;last=now;active=true;base.visible=false;try{original.call(this,renderer,scene,camera,...rest);}finally{base.visible=true;active=false;}};
  scene.add(r);return r;
 }
 
