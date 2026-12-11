@@ -1,6 +1,6 @@
 import * as T from './three-showroom.js?v=9.1';
 import {compactGPU} from './temple-quality-v5.js?v=16';
-import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=25';
+import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=26';
 import {marbleMaps} from './temple-textures.js?v=13.1';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
@@ -50,7 +50,7 @@ function surface(kind,c,r,metal=0,family='calacatta'){
   const m=physical(c,r,metal);const stone=kind==='marble'||kind==='floor'||kind==='fin';const maps=stone?marbleMaps(family):null;if(maps){m.map=maps.color;m.roughnessMap=maps.roughness;m.normalMap=maps.normal;m.normalScale.set(.10,.10);}const u={galleryVeins:uniform(1),galleryTexture:uniform(1),galleryAtmosphere:uniform(.006),galleryClothMotion:uniform(1),galleryClothSpeed:uniform(1),galleryEnv:uniform(1),galleryMineral:uniform(1),galleryRoughnessVariation:uniform(.045),gallerySilkBack:uniform(1),gallerySpill:uniform(1),gallerySpillRadius:uniform(2.3),gallerySpillDistance:uniform(.17),galleryLedPower:uniform(1),galleryIndirect:uniform(1),galleryVeinContrast:uniform(1),galleryAlbedo:uniform(0),gallerySpillCenter:uniform(new T.Vector3()),gallerySpillColor:uniform(new T.Color('#ffe4bd')),galleryContact:uniform(1),galleryDaylight:uniform(1),gallerySide:uniform(0),galleryOcclusionPoints:uniform(Array.from({length:5},()=>new T.Vector3(100,100,0)))};m.userData.calibration=u;m.customProgramCacheKey=()=> 'inspired-materials-v13-'+kind+(compactGPU?'-mobile':'-desktop');
   const bump=microTexture(kind==='metal'?'metal':kind==='fabric'?'fabric':'stone');
   if(bump&&!compactGPU){bump.generateMipmaps=true;bump.minFilter=1008;bump.magFilter=1006;m.bumpMap=bump;m.bumpScale=kind==='metal'?.001:kind==='fabric'?.0036:kind==='satin'?.0014:.003;}
-  if(kind==='fabric'){m.map=m.bumpMap=silkWeave();m.bumpScale=compactGPU?.0008:.0018;m.transparent=true;m.opacity=.68;m.depthWrite=false;m.forceSinglePass=true;m.sheen=.85;m.sheenColor.set('#fff7ee');m.sheenRoughness=.68;m.ior=1.46;m.anisotropy=.15;}
+  if(kind==='fabric'){m.map=silkWeave();m.bumpMap=null;m.bumpScale=0;m.transparent=true;m.opacity=.79;m.depthWrite=false;m.forceSinglePass=true;m.sheen=.85;m.sheenColor.set('#fff7ee');m.sheenRoughness=.68;m.ior=1.46;m.anisotropy=.15;}
   const optical={color:uniform(new T.Color('#f36c01')),strength:uniform(1)};
   m.userData.bottleReflection=optical;
   m.onBeforeCompile=s=>{
@@ -69,7 +69,7 @@ function surface(kind,c,r,metal=0,family='calacatta'){
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat brushR=gn(vec3(gu.x*7.,gu.y*640.,0.)); roughnessFactor=clamp(roughnessFactor+(brushR-.5)*.085*exp(-640.*fwidth(gu.y)),.11,.34);');
     }else if(kind==='satin'||kind==='fin'){s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat mineral=gn(gw*9.); diffuseColor.rgb*=.985+.025*mineral;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(gn(gw*14.)-.5)*galleryRoughnessVariation*2.,.09,.5);');
     }else if(kind==='fabric'){
-      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec2 weaveUV=gu*vec2(1100.,1150.);float weave=sin(weaveUV.x)*sin(weaveUV.y)*exp(-length(fwidth(weaveUV))); float folds=.5+.5*sin(gu.x*36.+gu.y*.5); float feather=smoothstep(0.,.065,gu.x)*smoothstep(0.,.065,1.-gu.x)*smoothstep(0.,.045,1.-gu.y); diffuseColor.rgb*=(.95+.05*folds)+.003*weave+.006*gn(gw*5.); diffuseColor.a*=feather*(.92+folds*.08);');
+      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec2 weaveUV=gu*vec2(1100.,1150.);float weave=sin(weaveUV.x)*sin(weaveUV.y)*exp(-length(fwidth(weaveUV))); float feather=smoothstep(0.,.09,gu.x)*smoothstep(0.,.09,1.-gu.x)*smoothstep(0.,.06,1.-gu.y); diffuseColor.rgb*=.99+.006*gn(gw*3.); diffuseColor.a*=feather;');
     }else{
       s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat fineGrain=gn(gw*39.); float broadGrain=gf(gw*.9); diffuseColor.rgb*=.965+.022*fineGrain+.025*broadGrain;');
     }
@@ -206,7 +206,7 @@ export function displayBay(w,height,M){
  const g=new T.Group();const rear=roundedBlock(w,height,.24,.025,M.pale);rear.position.set(0,height/2,-.89);g.add(rear);
  const inner=roundedBlock(w*.84,height*.77,.09,.024,M.wall);inner.position.set(0,height*.44,-.735);g.add(inner);
  const top=roundedBlock(w*.88,.034,.14,.012,M.lightBright);top.position.set(0,height*.83,-.67);top.castShadow=false;g.add(top);
- const cap=curvedWall(1.38,.95,height*.91,.15,M,0,.12);cap.position.z=.19;g.add(cap);return g;
+ const cap=curvedWall(1.38,.95,height*.91,.15,M,0,.12);cap.position.z=.19;g.add(cap);g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});return g;
 }
 export function rearOpening(M){const o=arch(1.96,2.1,.20,.23,M);o.scale.y=.98;return o;}
 function windowMaterial(){const m=new T.MeshBasicMaterial({color:'#ffffff',toneMapped:true});m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nskyUv=uv;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 skyUv;').replace('#include <color_fragment>','#include <color_fragment>\nfloat fade=smoothstep(0.,1.,skyUv.y);float cloud=.08*sin(skyUv.y*8.+skyUv.x*3.);diffuseColor.rgb*=mix(vec3(1.8,1.72,1.59),vec3(.77,.94,1.30),fade)+cloud;');};m.customProgramCacheKey=()=> 'temple-sky-v10';return m;}
