@@ -1,4 +1,4 @@
-import {defaults} from './temple-config.js?v=32';
+import {defaults} from './temple-config.js?v=35';
 const records=new Map(),mode=()=>innerWidth<850?'mobile':'desktop',key=(scene)=>'inspired-temple-v13.1-'+scene+'-'+mode();
 const clone=x=>JSON.parse(JSON.stringify(x));
 function safeRead(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}
