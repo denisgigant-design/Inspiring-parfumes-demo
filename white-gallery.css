@@ -177,3 +177,24 @@ html,body{overflow-x:hidden}.reference-tools{position:fixed;left:12px;top:82px;z
  .vial-links button{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.collection .detail:not([hidden]){animation:none}}
+
+.detail-expand{display:none}
+@media(max-width:849px){
+ .collection #bottle-detail:not([hidden]){
+   position:absolute;bottom:max(76px,calc(70px + env(safe-area-inset-bottom)));
+   left:12px;right:12px;padding:8px 10px 8px 14px;min-height:0;
+   border-radius:16px;border:1px solid #fff9;
+   background:linear-gradient(112deg,#fffaf396,#ece2d27d);
+   backdrop-filter:blur(14px) saturate(115%)!important;
+   -webkit-backdrop-filter:blur(14px) saturate(115%)!important;
+ }
+ .collection #bottle-detail:not(.expanded):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto auto 32px;align-items:center;gap:8px;max-height:none}
+ #bottle-detail:not(.expanded)>:is(.eyebrow,img,p,.profile,.sizes,a){display:none}
+ .collection #bottle-detail:not(.expanded) h3{grid-area:1/1;font-size:clamp(16px,4.4vw,22px);margin:0;line-height:1.15}
+ #bottle-detail:not(.expanded) .purchase{grid-area:1/2;display:block;padding:0;margin:0;border:0}
+ #bottle-detail:not(.expanded) .purchase button{display:none}
+ #bottle-detail .detail-expand{display:block;grid-area:1/3;min-height:36px;border:1px solid #fff8;background:#fffcf780;padding:4px 10px;border-radius:20px;font-size:12px}
+ #bottle-detail:not(.expanded) .detail-close{grid-area:1/4;position:static;width:32px;height:36px;background:transparent;border:0}
+ .collection #bottle-detail.expanded{max-height:42dvh;background:#f8f2e9cf}
+ #bottle-detail.expanded .detail-expand{grid-area:auto;justify-self:start}
+}

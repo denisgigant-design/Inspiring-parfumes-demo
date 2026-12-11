@@ -11,10 +11,28 @@ if(product && scene==='collection'){
 }
 await page.waitForFunction(s=>!!window.__templeLastFrame?.[s]&&!!window.__templeCapturedFrame?.[s],scene,{timeout:85000});console.log('First real frame rendered');report.frame=await page.evaluate(s=>window.__templeLastFrame[s],scene);report.clearance=await page.evaluate(()=>window.__templeClearance||null);report.motion=await page.evaluate(()=>window.__templeRingMotion||null);if(scene==='hero'&&(!report.motion||report.motion.angles.length!==3||report.motion.maxAngle<=0))errors.push('Ring animation configuration missing');report.clearanceVerified=report.clearance?.clear??null;report.gl=await page.evaluate(s=>{const r=window.__inspiredTemples[s]?.renderer;return r?.getContext().getError()??-1;},scene);const data=await page.evaluate(s=>window.__templeCapturedFrame[s],scene);if(!data.startsWith('data:image/png;base64,'))throw Error('Invalid captured frame');await fs.writeFile(dir+'/'+name+'-canvas.png',Buffer.from(data.split(',')[1],'base64'));report.capture='actual WebGL canvas from completed frame';report.materials=await page.evaluate(s=>Object.fromEntries(Object.entries(window.__inspiredTemples[s].materials).filter(([k,m])=>m.isMeshPhysicalMaterial).map(([k,m])=>[k,{map:m.map?.image?.width||null,normal:m.normalMap?.image?.width||null,roughness:m.roughness,metalness:m.metalness,emission:m.emissiveIntensity}])),scene);if(!report.frame.hdr)errors.push('HDR pipeline unavailable in verification browser');if(desktopTouch&&!report.frame.compactGPU)errors.push('Desktop-mode touch device did not receive mobile GPU budget');await page.evaluate(async s=>{const r=window.__inspiredTemples[s].renderer,canvas=r.domElement,img=new Image();img.src=window.__templeCapturedFrame[s];await img.decode();img.style.cssText='display:block;width:100%;height:100%;object-fit:fill';canvas.replaceWith(img);},scene);await page.screenshot({path:dir+'/'+name+'.png',timeout:60000,animations:'disabled'});if(product&&scene==='collection'){
  const panel=page.locator('#bottle-detail');
+ await page.evaluate(()=>{
+   const {renderer}=window.__inspiredTemples.collection;
+   document.querySelector('#collection-canvas img').replaceWith(renderer.domElement);
+ });
+ const initialFrame=await page.evaluate(()=>window.__templeLastFrame.collection.frames);
  if(await panel.isVisible())throw Error('Product details were open on entry');
  await page.getByRole('button',{name:'Select Layton',exact:true}).click();
  await panel.waitFor({state:'visible'});
  if((await panel.locator('h3').innerText())!=='Layton')throw Error('Wrong fragrance details');
+ await page.waitForFunction(count=>window.__templeLastFrame.collection.frames>count,initialFrame);
+ if(mobile){
+   const strip=await panel.boundingBox();
+   const bottle=await page.locator('#hotspots button[data-key="terre"]').boundingBox();
+   if(strip.height>88||strip.y<bottle.y+bottle.height-2)throw Error('Collapsed detail strip covers the selected bottle');
+ }
+ await page.evaluate(async()=>{
+   const r=window.__inspiredTemples.collection.renderer,img=new Image();
+   img.src=window.__templeCapturedFrame.collection;await img.decode();
+   img.style.cssText='display:block;width:100%;height:100%;object-fit:fill';r.domElement.replaceWith(img);
+ });
+ await page.screenshot({path:dir+'/'+name+'-selected.png',animations:'disabled'});
+ if(mobile)await panel.getByRole('button',{name:'Details',exact:true}).click();
  await panel.getByRole('button',{name:'50 ml'}).click();
  await panel.locator('#add').click();
  if((await page.locator('#bag-count').innerText())!=='1')throw Error('Bag did not update');

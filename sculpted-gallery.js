@@ -28,17 +28,35 @@ function microTexture(kind){
   }
   ctx.putImageData(im,0,0);const tex=new T.CanvasTexture(c);tex.anisotropy=8;texCache.set(kind,tex);return tex;
 }
+// Seamless plain weave. Each crossing alternates which yarn passes over the other.
+function silkWeave(){
+ if(texCache.has('silk-weave'))return texCache.get('silk-weave');
+ const tile=document.createElement('canvas');tile.width=tile.height=128;
+ const ctx=tile.getContext('2d'),im=ctx.createImageData(128,128);
+ for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+   const warp=Math.cos((x%16+.5)/16*Math.PI*2);
+   const weft=Math.cos((y%16+.5)/16*Math.PI*2);
+   const over=((x>>4)+(y>>4))%2;
+   const relief=over?.72*warp+.28*weft:.26*warp+.74*weft;
+   const value=Math.round(228+21*relief);
+   im.data.set([value,value,value,255],4*(128*y+x));
+ }
+ ctx.putImageData(im,0,0);
+ const tex=new T.CanvasTexture(tile);
+ tex.wrapS=tex.wrapT=1000;tex.repeat.set(18,34);tex.anisotropy=4;
+ texCache.set('silk-weave',tex);return tex;
+}
 function surface(kind,c,r,metal=0,family='calacatta'){
   const m=physical(c,r,metal);const stone=kind==='marble'||kind==='floor'||kind==='fin';const maps=stone?marbleMaps(family):null;if(maps){m.map=maps.color;m.roughnessMap=maps.roughness;m.normalMap=maps.normal;m.normalScale.set(.10,.10);}const u={galleryVeins:uniform(1),galleryTexture:uniform(1),galleryAtmosphere:uniform(.006),galleryClothMotion:uniform(1),galleryClothSpeed:uniform(1),galleryEnv:uniform(1),galleryMineral:uniform(1),galleryRoughnessVariation:uniform(.045),gallerySilkBack:uniform(1),gallerySpill:uniform(1),gallerySpillRadius:uniform(2.3),gallerySpillDistance:uniform(.17),galleryLedPower:uniform(1),galleryIndirect:uniform(1),galleryVeinContrast:uniform(1),galleryAlbedo:uniform(0),gallerySpillCenter:uniform(new T.Vector3()),gallerySpillColor:uniform(new T.Color('#ffe4bd')),galleryContact:uniform(1),galleryDaylight:uniform(1),gallerySide:uniform(0),galleryOcclusionPoints:uniform(Array.from({length:5},()=>new T.Vector3(100,100,0)))};m.userData.calibration=u;m.customProgramCacheKey=()=> 'inspired-materials-v13-'+kind+(compactGPU?'-mobile':'-desktop');
   const bump=microTexture(kind==='metal'?'metal':kind==='fabric'?'fabric':'stone');
   if(bump&&!compactGPU){m.bumpMap=bump;m.bumpScale=kind==='metal'?.0025:kind==='fabric'?.012:kind==='satin'?.0035:.004;}
-  if(kind==='fabric'){m.transparent=true;m.opacity=.72;m.depthWrite=false;m.forceSinglePass=true;m.sheen=.95;m.sheenColor.set('#fff5e7');m.sheenRoughness=.50;m.ior=1.46;m.anisotropy=.35;}
+  if(kind==='fabric'){m.map=m.bumpMap=silkWeave();m.bumpScale=.009;m.transparent=true;m.opacity=.72;m.depthWrite=false;m.forceSinglePass=true;m.sheen=.95;m.sheenColor.set('#fff5e7');m.sheenRoughness=.50;m.ior=1.46;m.anisotropy=.35;}
   const optical={color:uniform(new T.Color('#f36c01')),strength:uniform(1)};
   m.userData.bottleReflection=optical;
   m.onBeforeCompile=s=>{
     s.uniforms.galleryClock=timeUniform;Object.assign(s.uniforms,u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 gw; varying vec2 gu; uniform float galleryClock; uniform float galleryClothMotion; uniform float galleryClothSpeed;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+(kind==='fabric'?'transformed.z+=sin(position.x*1.9+galleryClock*.503*galleryClothSpeed)*uv.y*uv.y*.025*galleryClothMotion; transformed.x+=cos(position.x*.83+galleryClock*1.068*galleryClothSpeed)*uv.y*uv.y*.008*galleryClothMotion; ':'')+'gw=(modelMatrix*vec4(transformed,1.)).xyz; gu=uv;');
-    if(kind==='fabric')s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=normalize(objectNormal+vec3(-cos(position.x*1.9+galleryClock*.503*galleryClothSpeed)*1.9*uv.y*uv.y*.025*galleryClothMotion*objectNormal.z,0.,0.));');
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 gw; varying vec2 gu; uniform float galleryClock; uniform float galleryClothMotion; uniform float galleryClothSpeed;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+(kind==='fabric'?'transformed.z+=sin(position.x*1.45-uv.y*3.1+galleryClock*.64*galleryClothSpeed)*uv.y*uv.y*.095*galleryClothMotion; transformed.x+=cos(position.x*.83-uv.y*2.+galleryClock*.45*galleryClothSpeed)*uv.y*uv.y*.045*galleryClothMotion; ':'')+'gw=(modelMatrix*vec4(transformed,1.)).xyz; gu=uv;');
+    if(kind==='fabric')s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=normalize(objectNormal+vec3(-cos(position.x*1.45-uv.y*3.1+galleryClock*.64*galleryClothSpeed)*1.45*uv.y*uv.y*.095*galleryClothMotion*objectNormal.z,0.,0.));');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+noise+'\nuniform float galleryClock; uniform float galleryVeins; uniform float galleryTexture; uniform float galleryAtmosphere; uniform float galleryEnv,galleryMineral,galleryRoughnessVariation,gallerySilkBack,gallerySpill,gallerySpillRadius; uniform vec3 gallerySpillCenter,gallerySpillColor; uniform float galleryContact,galleryDaylight,gallerySide,gallerySpillDistance,galleryLedPower,galleryIndirect,galleryVeinContrast,galleryAlbedo; uniform vec3 galleryOcclusionPoints[5];');
     if(stone){
       if(maps){s.uniforms.galleryStoneColor={value:maps.color};s.uniforms.galleryStoneRough={value:maps.roughness};s.uniforms.galleryStoneNormal={value:maps.normal};
