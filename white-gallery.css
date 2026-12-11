@@ -56,3 +56,31 @@ html,body{overflow-x:hidden}.reference-tools{position:fixed;left:12px;top:82px;z
 /* V5: avoid expensive backdrop compositing on touch GPUs, including desktop mode. */
 @media(pointer:coarse){.collection .detail,.collection .product-tabs,.hotspots button,.nav{backdrop-filter:none!important}.collection .detail{background:linear-gradient(135deg,#faf7f1ed,#eee8dfed)}.collection .product-tabs{background:#faf7f1e8}.canvas-host{transition:none}.hero-stage canvas,.collection-stage canvas{image-rendering:auto}}
 @media(max-width:849px){.hero-art{height:clamp(360px,60svh,570px)}.hero h1{font-size:clamp(44px,11vw,72px)}.collection .section-head{padding:24px 20px 12px}.collection-stage{height:clamp(420px,67svh,640px)}.collection .detail{margin-top:12px}}
+
+/* Collection refinement v15. Scope to the second scene; the hero is unchanged. */
+.collection .detail{
+ color:#302b24;
+ background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(245,238,226,.23) 55%,rgba(255,253,247,.28));
+ border:1px solid rgba(255,255,255,.68);
+ border-radius:19px;
+ -webkit-backdrop-filter:blur(20px) saturate(112%) !important;
+ backdrop-filter:blur(20px) saturate(112%) !important;
+ box-shadow:0 10px 32px rgba(82,67,49,.11),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.32);
+}
+.collection .detail h3,.collection .detail p,.collection .detail .profile{
+ text-shadow:0 1px 5px rgba(255,255,255,.75);
+}
+.collection .detail .profile i{
+ background:linear-gradient(135deg,rgba(220,204,182,.42),rgba(255,250,241,.34));
+ border:1px solid rgba(255,255,255,.54);
+}
+@media(min-width:850px){
+ .collection-stage{height:clamp(560px,56.25vw,1050px);min-height:560px}
+ .collection .detail{width:clamp(225px,19.5vw,322px);right:2%;top:48%;padding:clamp(16px,1.35vw,23px)}
+}
+@media(max-width:849px){
+ .collection .detail{background:linear-gradient(145deg,rgba(255,255,255,.32),rgba(245,238,226,.23));border-radius:17px}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .collection .detail{background:rgba(251,247,239,.68)}
+}
