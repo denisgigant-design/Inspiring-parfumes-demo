@@ -1,4 +1,4 @@
-export const defaults={"hero":{"exposure":0.83,"environment":0.64,"ambient":0.045,"whiteBalance":5400,"reflection":0.98,"blur":0.0010,"atmosphere":0.002,"resolution":1,"contact":1.3,"clothMotion":1,"clothSpeed":1,"vein":1.05,"texture":1},"collection":{"exposure":0.83,"environment":0.64,"ambient":0.045,"whiteBalance":5400,"reflection":0.98,"blur":0.0010,"atmosphere":0.002,"resolution":1,"contact":1.3,"clothMotion":1,"clothSpeed":1,"vein":1.05,"texture":1}};
+export const defaults={"hero":{"exposure":0.83,"environment":0.64,"ambient":0.045,"whiteBalance":5400,"reflection":0.98,"blur":0.0010,"atmosphere":0.002,"resolution":1,contact":1.5,"clothMotion":1,"clothSpeed":1,"vein":1.05,"texture":1},"collection":{"exposure":0.83,"environment":0.64,"ambient":0.045,"whiteBalance":5400,"reflection":0.98,"blur":0.0010,"atmosphere":0.002,"resolution":1,contact":1.5,"clothMotion":1,"clothSpeed":1,"vein":1.05,"texture":1}};
 // Rigid ellipses, checked at -0.10, 0, +0.10 radian against a conservative product envelope.
 export const ribbonSpecs=[
 {rx:2.72,ry:2.0,width:.43,thickness:.080,bevel:.025,rotation:[-.22,-.38,.52],position:[0,2.52,-2.14]},
