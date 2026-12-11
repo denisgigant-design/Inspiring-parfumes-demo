@@ -141,3 +141,5 @@ html,body{overflow-x:hidden}.reference-tools{position:fixed;left:12px;top:82px;z
  .hero-copy .actions{bottom:103px}.hero-copy .actions>a{height:56px;width:65px}
  .hero-stage .drag-hint{display:none}
 }
+
+@media(max-width:849px){.hero-stage .prev,.hero-stage .next{color:var(--scent-ink,#795f43);border-color:color-mix(in srgb,var(--scent-tone,#dbc3a5) 25%,#fff);background:linear-gradient(145deg,#fff9,color-mix(in srgb,var(--scent-tone,#dbc3a5) 14%,#f6efe773));}.hero-caption .eyebrow{display:block}.hero-copy .actions>a:active,.hero-stage .prev:active,.hero-stage .next:active{transform:scale(.96)}.collection .hotspots button:focus-visible{opacity:1!important;outline:2px solid #9a714d;background:#fff9;color:#332d26;}}
