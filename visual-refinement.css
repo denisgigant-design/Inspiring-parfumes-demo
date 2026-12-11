@@ -81,3 +81,18 @@
 @media(max-width:760px){.ip-opening-banner{min-height:clamp(510px,81dvh,730px);border-radius:0 46px 0 0}.ip-opening-banner>img{object-position:center 30%}.opening-shade{background:linear-gradient(0deg,#21150ff5 0%,#21150f85 35%,transparent 78%)}.opening-copy{padding:24px 23px 85px;max-width:100%}.opening-copy h2{font-size:clamp(63px,16vw,100px)}.opening-top,.opening-bottom{left:23px;right:23px;font-size:7px}.opening-copy .ip-kicker{font-size:8px}.ip-intro h2{font-size:clamp(51px,12vw,70px)}.ip-feature{min-height:clamp(600px,90dvh,730px);border-radius:0 34px 0 0}.ip-feature-inner h2{font-size:clamp(43px,11vw,61px)}.ip-editorial-tag{margin-bottom:0}.ip-split:not(.ip-light) .ip-split-media,.ip-light .ip-split-media{border-radius:0 0 15% 0;border-right:0}.ip-season-head h2{font-size:clamp(37px,9vw,54px)}.ip-card-media{height:clamp(300px,92vw,430px)}.ip-finale{border-radius:0 40px 0 0}.ip-endnav a{font-size:35px}.ip-footer{padding-block:25px}}
 @media(prefers-reduced-motion:reduce){.ip-opening-banner>img{transform:none}.opening-link,.ip-story-links a{transition:none}}
 body.architecture-only .ip-opening-banner{display:none!important}
+
+/* 41: stronger separation between individual glass showroom selectors. */
+#collection .product-tabs button[aria-pressed=true]{background:linear-gradient(145deg,#fff9,#fff2)!important;box-shadow:0 0 16px color-mix(in srgb,var(--pip-tone,#e9a44c) 55%,transparent),inset 0 1px 0 #fff!important}
+/* 42: opening-banner link has an independent illuminated arrow. */
+.opening-link span{display:grid;place-items:center;width:26px;height:26px;border:1px solid #e8c29a66;border-radius:50%;background:#fff1;transition:transform .28s}.opening-link:hover span{transform:translate(2px,2px)}
+/* 43: add a fine photographic inset frame and airy chapter typography. */
+.ip-opening-banner:after{content:"";position:absolute;inset:12px;border:1px solid #e9cfa123;border-radius:inherit;pointer-events:none;z-index:-1}
+.ip-finder-note{letter-spacing:.045em}
+/* 44: visually distinct focus and disabled states on all editorial carousels. */
+.ip-feature .ip-arrow:disabled,.ip-season .ip-arrow:disabled{opacity:.25;cursor:default}.ip-feature .ip-thumb:focus-visible{outline:2px solid #e5bc89;outline-offset:3px}
+.ip-thumbs:empty{display:none}.ip-thumb-unavailable{display:none!important}
+/* 45: the new navigation chapter uses an active warm accent and softer horizontal rules. */
+.ip-endnav a:hover{color:#987044}.ip-endnav a span{background:#ffffff38}.ip-endnav a:hover span{background:#e8d4b8}
+@media(max-width:760px){.opening-link{padding:9px 13px;gap:18px}.ip-opening-banner:after{inset:8px}.ip-endnav a span{width:37px;height:37px}.ip-feature .ip-thumb{min-width:64px}}
+@media(prefers-reduced-motion:reduce){.opening-link span{transition:none}}
