@@ -71,7 +71,7 @@ export function addLiquidRefraction(mesh, definition, product) {
     fillHeight:{value:definition.level},cylindrical:{value:definition.cylinder?1:0}
   };
   mesh.userData.liquidEye=eye;
-  mesh.material.customProgramCacheKey=()=>'gradient-frost-v9';
+  mesh.material.customProgramCacheKey=()=>'gradient-frost-v10';
   mesh.material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms,{frost:finish.frost, blur:finish.blur, whiteness:finish.whiteness, opacityControl:finish.opacity});
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 bottlePoint, glassNormal;')
@@ -86,7 +86,7 @@ export function addLiquidRefraction(mesh, definition, product) {
       float heelHaze=1.-smoothstep(-1.16,-.64,coord.y);
       float gradient=clamp(.24+.54*heelHaze+.28*sideHaze+.12*smoothstep(.78,1.05,coord.y),0.,1.);
       float satin=frost*gradient*finishDensity;
-      roughnessFactor=clamp(.075+blur*finishDensity*(.29+.50*gradient)+satin*.13,.075,.95);`)
+      roughnessFactor=clamp(.12+blur*finishDensity*(.29+.50*gradient)+satin*.13,.12,.95);`)
       .replace('#include <transmission_fragment>',`#include <transmission_fragment>
       float pathDepth, waterline;
       sampleFragrance(pathDepth,waterline);
@@ -104,7 +104,7 @@ export function addLiquidRefraction(mesh, definition, product) {
           material.diffuseColor,material.specularColor,material.specularF90,pos,
           modelMatrix,viewMatrix,projectionMatrix,material.dispersion,1.36,
           material.thickness+liquidThickness*.65,vec3(1.),10000.);
-        totalDiffuse=mix(totalDiffuse,min(throughFluid.rgb,vec3(3.2)),wet*.72);
+        totalDiffuse=mix(min(totalDiffuse,vec3(1.65)),min(throughFluid.rgb,vec3(1.65)),wet*.58);
       }
       totalDiffuse=totalDiffuse*pass+fluidTint*wet*(.13+.085*min(fluidLight,2.))*mix(1.,.24,reverseView);
       // Diffuse scattering is strongest in the thick heel, with softer shoulders.
@@ -120,7 +120,7 @@ export function addLiquidRefraction(mesh, definition, product) {
       totalDiffuse *= 1.-clearFinish*(.34*heelBand+.32*bevelBand);
       vec2 uv=(bottlePoint.xz-(fluidMax.xz+fluidMin.xz)*.5)/(fluidMax.xz-fluidMin.xz);
       float crest=.5+.5*cos(8.*uv.x+3.*uv.y-fluidMotion.z*.95*idleMotion);
-      totalSpecular=min(totalSpecular,vec3(3.0));totalSpecular+=mix(vec3(.42,.51,.60),vec3(.98,.94,.82),crest)*waterline*(.05+.14*pow(crest,3.));
+      totalSpecular=min(totalSpecular,vec3(1.55));totalSpecular+=mix(vec3(.42,.51,.60),vec3(.98,.94,.82),crest)*waterline*(.05+.14*pow(crest,3.));
       material.transmissionAlpha=max(material.transmissionAlpha,opacityControl*finishDensity*gradient);
       material.transmissionAlpha=max(material.transmissionAlpha,wet*.78+waterline*.12);`);
   };
