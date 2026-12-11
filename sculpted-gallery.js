@@ -1,6 +1,6 @@
 import * as T from './three-showroom.js?v=9.1';
 import {compactGPU} from './temple-quality-v5.js?v=16';
-import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=23';
+import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=25';
 import {marbleMaps} from './temple-textures.js?v=13.1';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
@@ -38,19 +38,19 @@ function silkWeave(){
    const weft=Math.cos((y%16+.5)/16*Math.PI*2);
    const over=((x>>4)+(y>>4))%2;
    const relief=over?.72*warp+.28*weft:.26*warp+.74*weft;
-   const value=Math.round(228+21*relief);
+   const value=Math.round(240+6*relief);
    im.data.set([value,value,value,255],4*(128*y+x));
  }
  ctx.putImageData(im,0,0);
  const tex=new T.CanvasTexture(tile);
- tex.wrapS=tex.wrapT=1000;tex.repeat.set(18,34);tex.anisotropy=4;
+ tex.wrapS=tex.wrapT=1000;tex.repeat.set(12,21);tex.generateMipmaps=true;tex.minFilter=1008;tex.magFilter=1006;tex.anisotropy=4;
  texCache.set('silk-weave',tex);return tex;
 }
 function surface(kind,c,r,metal=0,family='calacatta'){
   const m=physical(c,r,metal);const stone=kind==='marble'||kind==='floor'||kind==='fin';const maps=stone?marbleMaps(family):null;if(maps){m.map=maps.color;m.roughnessMap=maps.roughness;m.normalMap=maps.normal;m.normalScale.set(.10,.10);}const u={galleryVeins:uniform(1),galleryTexture:uniform(1),galleryAtmosphere:uniform(.006),galleryClothMotion:uniform(1),galleryClothSpeed:uniform(1),galleryEnv:uniform(1),galleryMineral:uniform(1),galleryRoughnessVariation:uniform(.045),gallerySilkBack:uniform(1),gallerySpill:uniform(1),gallerySpillRadius:uniform(2.3),gallerySpillDistance:uniform(.17),galleryLedPower:uniform(1),galleryIndirect:uniform(1),galleryVeinContrast:uniform(1),galleryAlbedo:uniform(0),gallerySpillCenter:uniform(new T.Vector3()),gallerySpillColor:uniform(new T.Color('#ffe4bd')),galleryContact:uniform(1),galleryDaylight:uniform(1),gallerySide:uniform(0),galleryOcclusionPoints:uniform(Array.from({length:5},()=>new T.Vector3(100,100,0)))};m.userData.calibration=u;m.customProgramCacheKey=()=> 'inspired-materials-v13-'+kind+(compactGPU?'-mobile':'-desktop');
   const bump=microTexture(kind==='metal'?'metal':kind==='fabric'?'fabric':'stone');
-  if(bump&&!compactGPU){m.bumpMap=bump;m.bumpScale=kind==='metal'?.0025:kind==='fabric'?.012:kind==='satin'?.0035:.004;}
-  if(kind==='fabric'){m.map=m.bumpMap=silkWeave();m.bumpScale=.009;m.transparent=true;m.opacity=.72;m.depthWrite=false;m.forceSinglePass=true;m.sheen=.95;m.sheenColor.set('#fff5e7');m.sheenRoughness=.50;m.ior=1.46;m.anisotropy=.35;}
+  if(bump&&!compactGPU){bump.generateMipmaps=true;bump.minFilter=1008;bump.magFilter=1006;m.bumpMap=bump;m.bumpScale=kind==='metal'?.001:kind==='fabric'?.0036:kind==='satin'?.0014:.003;}
+  if(kind==='fabric'){m.map=m.bumpMap=silkWeave();m.bumpScale=compactGPU?.0008:.0018;m.transparent=true;m.opacity=.68;m.depthWrite=false;m.forceSinglePass=true;m.sheen=.85;m.sheenColor.set('#fff7ee');m.sheenRoughness=.68;m.ior=1.46;m.anisotropy=.15;}
   const optical={color:uniform(new T.Color('#f36c01')),strength:uniform(1)};
   m.userData.bottleReflection=optical;
   m.onBeforeCompile=s=>{
@@ -69,7 +69,7 @@ function surface(kind,c,r,metal=0,family='calacatta'){
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat brushR=gn(vec3(gu.x*7.,gu.y*640.,0.)); roughnessFactor=clamp(roughnessFactor+(brushR-.5)*.085*exp(-640.*fwidth(gu.y)),.11,.34);');
     }else if(kind==='satin'||kind==='fin'){s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat mineral=gn(gw*9.); diffuseColor.rgb*=.985+.025*mineral;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(gn(gw*14.)-.5)*galleryRoughnessVariation*2.,.09,.5);');
     }else if(kind==='fabric'){
-      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec2 weaveUV=gu*vec2(1100.,1150.);float weave=sin(weaveUV.x)*sin(weaveUV.y)*exp(-length(fwidth(weaveUV))); float folds=.5+.5*sin(gu.x*50.+gu.y*.65); diffuseColor.rgb*=(.76+.24*folds)+.022*weave+.018*gn(gw*23.); diffuseColor.a*=.84+folds*.15;');
+      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec2 weaveUV=gu*vec2(1100.,1150.);float weave=sin(weaveUV.x)*sin(weaveUV.y)*exp(-length(fwidth(weaveUV))); float folds=.5+.5*sin(gu.x*36.+gu.y*.5); float feather=smoothstep(0.,.065,gu.x)*smoothstep(0.,.065,1.-gu.x)*smoothstep(0.,.045,1.-gu.y); diffuseColor.rgb*=(.95+.05*folds)+.003*weave+.006*gn(gw*5.); diffuseColor.a*=feather*(.92+folds*.08);');
     }else{
       s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat fineGrain=gn(gw*39.); float broadGrain=gf(gw*.9); diffuseColor.rgb*=.965+.022*fineGrain+.025*broadGrain;');
     }
@@ -102,7 +102,7 @@ function surface(kind,c,r,metal=0,family='calacatta'){
         float blur=.12+roughnessFactor*length(toBottle)*.65;
         vec3 q=max(abs(miss)-vec3(.48,1.,.28),vec3(0.))/blur;
         float reflection=exp(-dot(q,q))*smoothstep(.0,.55,along)/(1.+.13*dot(toBottle,toBottle));
-        outgoingLight+=flaconVisible*reflection*(flaconTint*.72+vec3(.11,.065,.028));`;
+        outgoingLight+=flaconVisible*reflection*(flaconTint*1.08+vec3(.11,.065,.028));`;
     }
     s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',finish+'outgoingLight=mix(outgoingLight,diffuseColor.rgb,clamp(galleryAlbedo,0.,1.));'+'\n#include <opaque_fragment>');
   };return m;
@@ -160,7 +160,7 @@ function ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel){
 function ribbonStrip(rx,ry,z,width,offset,N,material){const p=[],uv=[],idx=[];for(let i=0;i<=N;i++){const u=i/N*TAU,x=Math.cos(u),y=Math.sin(u),len=Math.hypot(x/rx,y/ry);for(const q of [-1,1]){p.push(rx*x+offset*x/rx/len,ry*y+offset*y/ry/len,z+q*width/2);uv.push(i/N,(q+1)/2);}}for(let i=0;i<N;i++){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}return mesh(geom(p,uv,idx),material,false);}
 export function orbital(rx,ry,width,depth,M,bevel=.018,emitterWidth=.016){
  const g=new T.Group(),N=compactGPU?320:384,w=width/2,d=depth/2,channel=Math.min(.034,width*.22),core=Math.min(channel*.65,Math.max(compactGPU?.021:.008,emitterWidth)),ledZ=w-Math.min(.037,width*.22),cut=Math.min(.012,d*.55);
- const body=ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel);if(compactGPU)body.receiveShadow=false;g.add(body);
+ const body=ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel);body.receiveShadow=false;g.add(body);
  const inner=band(rx,ry,.014,.010,.003,M.metal,-d-(compactGPU?.006:.002),N);inner.position.z=-w+.022;inner.castShadow=false;inner.receiveShadow=false;g.add(inner);
  const led=ribbonStrip(rx,ry,ledZ,core,-d+cut-.004,N,M.lightBright);led.castShadow=false;led.receiveShadow=false;led.name='Recessed HDR LED core';g.add(led);
  for(const side of [-1,1]){const shoulder=(channel-core)/2-.001;const diffuser=ribbonStrip(rx,ry,ledZ+side*(core/2+shoulder/2+.0005),shoulder,-d+cut-.005,N,M.diffuser);diffuser.castShadow=false;diffuser.receiveShadow=false;g.add(diffuser);}
