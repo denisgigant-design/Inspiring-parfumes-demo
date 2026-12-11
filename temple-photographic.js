@@ -45,9 +45,9 @@ export function createPhotographicPipeline(renderer,floor,settings){
  if(diagnostic>1.5)c=texture2D(planar,qUV).rgb;else if(diagnostic>.5){float clip=max(max(c.r,c.g),c.b);c=mix(c*.35,vec3(2.,0.,.05),smoothstep(.85,1.25,clip));}gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- }`,uniforms:{image:{value:main.texture},bloom:{value:bright.texture},pixel:{value:[1,1]},edgeAA:{value:main.samples>0?.82:1},strength:{value:.30},warmth:{value:.035},highlightWarmth:{value:.12},contrast:{value:1.06},saturation:{value:.96},diagnostic:{value:0},planar:{value:sample.texture}},depthTest:false,depthWrite:false,toneMapped:true});
+ }`,uniforms:{image:{value:main.texture},bloom:{value:bright.texture},pixel:{value:[1,1]},edgeAA:{value:main.samples>0?.60:.92},strength:{value:.30},warmth:{value:.035},highlightWarmth:{value:.12},contrast:{value:1.06},saturation:{value:.96},diagnostic:{value:0},planar:{value:sample.texture}},depthTest:false,depthWrite:false,toneMapped:true});
  let w=0,h=0;return {supported:true,render(scene,cam){
-  const W=renderer.domElement.width,H=renderer.domElement.height;if(W!==w||H!==h){w=W;h=H;main.setSize(w,h);output.uniforms.pixel.value=[1/Math.max(1,w),1/Math.max(1,h)];bright.setSize(Math.max(1,Math.floor(w/(compact?5:4))),Math.max(1,Math.floor(h/(compact?5:4))));soft.setSize(bright.width,bright.height);extract.uniforms.footprint.value=[1/bright.width,1/bright.height];}
+  const W=renderer.domElement.width,H=renderer.domElement.height;if(W!==w||H!==h){w=W;h=H;main.setSize(w,h);output.uniforms.pixel.value=[1/Math.max(1,w),1/Math.max(1,h)];bright.setSize(Math.max(1,Math.floor(w/(compact?4:3))),Math.max(1,Math.floor(h/(compact?4:3))));soft.setSize(bright.width,bright.height);extract.uniforms.footprint.value=[1/bright.width,1/bright.height];}
   const before=renderer.getRenderTarget();let counts;floor.userData.mainTarget=main;
   try{renderer.setRenderTarget(main);renderer.render(scene,cam);counts={...renderer.info.render};extract.uniforms.threshold.value=Math.max(.01,settings.bloomThreshold);quad.material=extract;renderer.setRenderTarget(bright);renderer.render(screen,camera);
   const reach=.65+settings.bloomRadius;
