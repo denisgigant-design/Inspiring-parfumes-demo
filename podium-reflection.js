@@ -1,11 +1,12 @@
 import * as T from './three-showroom.js?v=9.1';
+import {appleGPU,appleTouch} from './temple-quality-v5.js?v=26';
 
 // Only product meshes and their lights enter this pass. The architecture already
 // contributes to the stone through its environment and the main floor reflector.
 export const productReflectionLayer = 1;
 
 export function podiumReflection(radius, camera, floor, compact) {
-  const size = compact ? 384 : 640;
+  const size = appleTouch?256:appleGPU?320:compact?384:640;
   const mirror = new T.Reflector(new T.PlaneGeometry(radius * 2, radius * 2), {
     textureWidth: size, textureHeight: size, multisample: 0, clipBias: .001
   });
@@ -38,6 +39,7 @@ export function podiumReflection(radius, camera, floor, compact) {
   mirror.onBeforeRender = function (renderer, scene, view) {
     if (view !== camera || renderer.getRenderTarget() !== (floor.userData.mainTarget || null)) return;
     const now = performance.now();
+    if (appleGPU && now-last < 1000/(floor.userData.productMoving?8:floor.userData.controls.frequency.value)) return;
     if (!floor.userData.productMoving && now - last < 1000 / floor.userData.controls.frequency.value) return;
     last = now;
     const background = scene.background;
