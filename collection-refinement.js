@@ -14,7 +14,7 @@ function sample(a,t){
  const s=clamp(t)*(a.length-1),i=Math.min(a.length-2,Math.floor(s)),f=s-i;
  return a[0].map((_,k)=>{const A=a[Math.max(0,i-1)][k],B=a[i][k],C=a[i+1][k],D=a[Math.min(a.length-1,i+2)][k];return .5*(2*B+(-A+C)*f+(2*A-5*B+4*C-D)*f*f+(-A+3*B-3*C+D)*f*f*f);});
 }
-function tube(points,r,mat,name,segments=8){
+function tube(points,r,mat,name,segments=12){
  const p=[],idx=[];
  for(let i=0;i<points.length;i++){
   const c=points[i],t=points[Math.min(i+1,points.length-1)].clone().sub(points[Math.max(0,i-1)]).normalize();
@@ -27,7 +27,7 @@ function tube(points,r,mat,name,segments=8){
 }
 export function collectionRibbons(compact){
  const root=new T.Group();root.name='Open asymmetrical architectural ribbons';
- const ivory=new T.MeshPhysicalMaterial({color:'#f4ede2',roughness:.25,metalness:.15,clearcoat:.50,clearcoatRoughness:.19,side:T.DoubleSide});
+ const ivory=new T.MeshPhysicalMaterial({color:'#f4ede2',roughness:.32,metalness:.15,clearcoat:.40,clearcoatRoughness:.26,side:T.DoubleSide});
  const champagne=new T.MeshPhysicalMaterial({color:'#d8c6aa',metalness:.65,roughness:.27,side:T.DoubleSide});
  const led=new T.MeshPhysicalMaterial({color:'#fff4e3',emissive:'#ffe4b9',emissiveIntensity:3.3,roughness:.45,side:T.DoubleSide});
  const lights=[];
@@ -43,7 +43,7 @@ export function collectionRibbons(compact){
   // The paths start off-axis. Place each foot on its own annular ledge.
   ribbon.position.set(j?.025:-.65,0,-path[0][2]);
   mount.add(ribbon);root.add(mount);
-  const side=j?1:-1,H=j?3.12:4.36,N=compact?62:112,S=12,p=[],idx=[],inner=[],outer=[];
+  const side=j?1:-1,H=j?3.12:4.36,N=compact?96:144,S=16,p=[],idx=[],inner=[],outer=[];
   const point=t=>{const a=sample(path,t);return V(a[0],a[1]*H,a[2]);};
   for(let i=0;i<=N;i++){
    const t=i/N,a=sample(path,t),c=point(t),tangent=point(Math.min(1,t+.002)).sub(point(Math.max(0,t-.002))).normalize();
@@ -57,7 +57,7 @@ export function collectionRibbons(compact){
    if(i)for(let k=0;k<S;k++){const A=(i-1)*S+k,B=(i-1)*S+(k+1)%S,C=i*S+k,D=i*S+(k+1)%S;idx.push(A,B,C,B,D,C);}
   }
   for(let k=1;k<S-1;k++){idx.push(0,k+1,k,N*S,N*S+k,N*S+k+1);}
-  ribbon.add(mesh(p,idx,ivory,j?'Short satin ribbon':'Tall satin ribbon'),tube(outer,.014,champagne,'Champagne outer seam'),tube(inner,.018,champagne,'Champagne inner seam'),tube(inner.map(q=>q.clone().add(V(0,0,.015))),.010,led,'Continuous warm-white luminous seam'));
+  ribbon.add(mesh(p,idx,ivory,j?'Short satin ribbon':'Tall satin ribbon'),tube(outer,.014,champagne,'Champagne outer seam'),tube(inner,.016,led,'Continuous warm-white luminous seam'));
   for(const t of compact?[.13,.52]:[.08,.32,.61,.85]){const q=inner[Math.round(t*N)],l=new T.PointLight('#ffe4bd',compact?.32:.43,2.4,2);l.position.copy(q).add(V(0,0,.16));l.name='Ribbon indirect warm spill';ribbon.add(l);lights.push(l);}
  });
  return {root,lights};
