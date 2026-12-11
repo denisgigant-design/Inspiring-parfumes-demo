@@ -1,6 +1,6 @@
 import * as T from './three-showroom.js?v=9.1';
 import {compactGPU} from './temple-quality-v5.js?v=16';
-import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=28';
+import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=29';
 import {marbleMaps} from './temple-textures.js?v=13.1';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
@@ -148,28 +148,33 @@ function band(rx,ry,width,depth,bevel,material,offset=0,steps=320){
  const g=geom(p,uv,idx);if(Array.isArray(material)){const buckets=[[],[],[]];for(let i=0;i<N;i++)for(let j=0;j<K;j++){const c=Math.cos(TAU*(j+1)/K),group=Math.abs(c)>.66?(c>0?0:1):2;const a=(i*K+j)*6;buckets[group].push(...idx.slice(a,a+6));}g.clearGroups();let start=0;for(let i=0;i<3;i++){g.addGroup(start,buckets[i].length,i);start+=buckets[i].length;}g.setIndex(buckets.flat());}return mesh(g,material);
 }
 // One closed ribbon surface. The light is a face of the solid, not a second overlapping mesh.
+// One material and one closed surface. The soft LED is a continuous UV band.
 function ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel){
  const w=width/2,d=depth/2,b=Math.min(bevel,.017,d*.45,w*.22),lo=ledZ-channel/2,hi=ledZ+channel/2;
- const profile=[[d-b,-w],[d,-w+b],[d,w-b],[d-b,w],[-d+b,w],[-d,w-b],[-d,hi],[-d,lo],[-d,-w+b],[-d+b,-w]];
- const K=profile.length,p=[],uv=[],groups=[[],[],[],[]];
- for(let i=0;i<=N;i++){const u=i/N*TAU,x=Math.cos(u),y=Math.sin(u),len=Math.hypot(x/rx,y/ry);for(const [r,z] of profile){p.push(rx*x+r*x/rx/len,ry*y+r*y/ry/len,z);uv.push(i/N,Math.hypot(z-ledZ,Math.max(0,r+d)*.35));}}
- for(let i=0;i<N;i++)for(let k=0;k<K;k++){const a=i*K+k,b=i*K+(k+1)%K,c=a+K,d=b+K;groups[k===6?3:k===1?0:k>=5&&k<=7?1:2].push(a,c,b,c,d,b);}
- const geometry=geom(p,uv,groups.flat());let offset=0;groups.forEach((g,i)=>{geometry.addGroup(offset,g.length,i);offset+=g.length;});
- const emitter=M.diffuser.clone();emitter.emissiveIntensity=2.8;emitter.roughness=.85;emitter.specularIntensity=0;emitter.clearcoat=0;
- const solid=mesh(geometry,[M.ring,M.ringInner,M.ringEdge,emitter],false);solid.name='Seamless illuminated orbital ribbon';return solid;
+ const profile=[[d-b,-w],[d,-w+b],[d,w-b],[d-b,w],[-d+b,w],[-d,w-b],[-d,hi],[-d,ledZ],[-d,lo],[-d,-w+b],[-d+b,-w]];
+ const K=profile.length,p=[],uv=[],idx=[];
+ for(let i=0;i<=N;i++){const u=i/N*TAU,x=Math.cos(u),y=Math.sin(u),len=Math.hypot(x/rx,y/ry);for(const [r,z] of profile){p.push(rx*x+r*x/rx/len,ry*y+r*y/ry/len,z);uv.push(i/N,Math.hypot(z-ledZ,Math.max(0,r+d)*2));}}
+ for(let i=0;i<N;i++)for(let k=0;k<K;k++){const a=i*K+k,b=i*K+(k+1)%K,c=a+K,d=b+K;idx.push(a,c,b,c,d,b);}
+ const geometry=geom(p,uv,idx);
+ const mat=M.ring.clone(),base=M.ring.onBeforeCompile;
+ mat.userData=M.ring.userData;mat.roughness=.29;mat.clearcoatRoughness=.23;mat.clearcoat=.32;
+ mat.onBeforeCompile=s=>{base(s);s.uniforms.stripWidth={value:channel*.5};s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float stripWidth;').replace('#include <opaque_fragment>', 'float ledAA=max(fwidth(gu.y),.004); float ledBand=1.-smoothstep(max(.001,stripWidth*.30-ledAA),stripWidth+ledAA,gu.y); outgoingLight=mix(min(outgoingLight,vec3(2.2)),vec3(1.75,1.38,.96),ledBand);\n#include <opaque_fragment>');};
+ mat.customProgramCacheKey=()=> 'single-ribbon-band-v29';
+ const solid=mesh(geometry,mat,false);solid.name='Seamless illuminated orbital ribbon';return solid;
 }
 export function orbital(rx,ry,width,depth,M,bevel=.018,emitterWidth=.016){
- const g=new T.Group(),N=compactGPU?384:512,w=width/2,channel=Math.min(.040,width*.22,Math.max(.026,emitterWidth*1.6)),ledZ=w-Math.min(.042,width*.22);
+ const g=new T.Group(),N=compactGPU?320:448,w=width/2,channel=Math.min(.034,width*.18,Math.max(.02,emitterWidth*1.4)),ledZ=w-Math.min(.038,width*.18);
  g.add(ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel));return g;
 }
 function lathe(profile,m){const p=[],uv=[],idx=[],N=typeof innerWidth!=='undefined'&&innerWidth<850?96:256,K=profile.length;for(let i=0;i<=N;i++){const a=i/N*TAU;for(let j=0;j<K;j++){const [r,y]=profile[j];p.push(r*Math.cos(a),y,r*Math.sin(a));uv.push(i/N,j/(K-1));}}for(let i=0;i<N;i++)for(let j=0;j<K-1;j++){const a=i*K+j,b=a+K;idx.push(a,a+1,b,b,a+1,b+1);}return mesh(geom(p,uv,idx),m);}
 export function pedestal(radius,height,M,lit=true){
  const g=new T.Group(),b=Math.min(.025,height*.16),low=Math.min(.027,height*.22),high=Math.min(.055,height*.48);
- const profile=lit?[[0,0],[radius-b,0],[radius,low*.58],[radius,low],[radius,high],[radius,height-b],[radius-b,height],[0,height]]:[[0,0],[radius-b,0],[radius,b],[radius,height-b],[radius-b,height],[0,height]];
- const N=compactGPU?192:320,K=profile.length,p=[],uv=[],groups=[[],[],[]];
- for(let i=0;i<=N;i++){const t=i/N*TAU;for(let j=0;j<K;j++){const [r,y]=profile[j];p.push(r*Math.cos(t),y,r*Math.sin(t));uv.push(i/N,j/(K-1));}}
- for(let i=0;i<N;i++)for(let j=0;j<K-1;j++){const a=i*K+j,b=a+K;groups[lit&&j===3?1:j===K-2?2:0].push(a,a+1,b,b,a+1,b+1);}
- const geo=geom(p,uv,groups.flat());let start=0;groups.forEach((items,i)=>{geo.addGroup(start,items.length,i);start+=items.length;});const lamp=M.diffuser.clone();lamp.emissiveIntensity=2.2;lamp.specularIntensity=0;g.add(mesh(geo,[M.stoneSide,lamp,M.stone]));return g;
+ const profile=lit?[[0,0],[radius-b,0],[radius,low*.58],[radius,low],[radius,(low+high)*.5],[radius,high],[radius,height-b],[radius-b,height],[0,height]]:[[0,0],[radius-b,0],[radius,b],[radius,height-b],[radius-b,height],[0,height]];
+ const N=compactGPU?192:320,K=profile.length,p=[],uv=[],idx=[];
+ for(let i=0;i<=N;i++){const t=i/N*TAU;for(let j=0;j<K;j++){const [r,y]=profile[j];p.push(r*Math.cos(t),y,r*Math.sin(t));uv.push(i/N,y/height);}}
+ for(let i=0;i<N;i++)for(let j=0;j<K-1;j++){const a=i*K+j,b=a+K;idx.push(a,a+1,b,b,a+1,b+1);}
+ const geo=geom(p,uv,idx),mat=M.stoneSide.clone(),base=M.stoneSide.onBeforeCompile;
+ mat.userData=M.stoneSide.userData;mat.onBeforeCompile=s=>{base(s);s.uniforms.pedestalBand={value:[low/height,high/height,lit?1:0]};s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 pedestalBand;').replace('#include <opaque_fragment>','float bandAA=max(fwidth(gu.y),.005); float bandLight=smoothstep(pedestalBand.x-bandAA,pedestalBand.x+bandAA,gu.y)*(1.-smoothstep(pedestalBand.y-bandAA,pedestalBand.y+bandAA,gu.y))*pedestalBand.z; outgoingLight=mix(min(outgoingLight,vec3(2.2)),vec3(1.45,1.18,.85),bandLight);\n#include <opaque_fragment>');};mat.customProgramCacheKey=()=> 'single-pedestal-band-v29';const solid=mesh(geo,mat);solid.name='Seamless illuminated pedestal';g.add(solid);return g;
 }
 export function centralFin(height,width,side,M){return loftFin(height,width,side,M);}
 export function blade(radius,height,span,M,flip=false){const g=new T.Group(),p=[],uv=[],idx=[],lp=[],lu=[],li=[],N=68;for(let i=0;i<=N;i++){const f=i/N,t=(f-.5)*span,s=Math.sin(t),c=Math.cos(t),v=flip?1-f:f,top=height*(.73+.27*Math.sin(v*PI*.72));for(const [r,y] of [[radius,0],[radius,top],[radius+.15,top],[radius+.15,0]]){p.push(r*s,y,-r*c);uv.push(f,y/height);}for(let j=0;j<2;j++){const r=radius-.007;lp.push(r*s,top-.042+j*.025,-r*c);lu.push(f,j);}}for(let i=0;i<N;i++){for(let j=0;j<4;j++){const a=i*4+j,b=i*4+(j+1)%4;idx.push(a,a+4,b,b,a+4,b+4);}const a=i*2;li.push(a,a+2,a+1,a+2,a+3,a+1);}idx.push(0,1,2,0,2,3);const q=N*4;idx.push(q,q+2,q+1,q,q+3,q+2);g.add(mesh(geom(p,uv,idx),M.ivory),mesh(geom(lp,lu,li),M.lightBright,false));return g;}
