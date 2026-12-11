@@ -1,0 +1,440 @@
+/* V46 — unified visual system: 200 labeled adjustments; no scene geometry changes. */
+/* Unified surface system */
+/* 001: Warm porcelain base */
+:root{--bg:#f4efe7;--ink:#302821;--muted:#66594c;--line:#c9bba8;--accent:#916d48;--curve:clamp(22px,3vw,48px);--small-curve:18px;--glass-fill:linear-gradient(155deg,#fffaf1b0,#f0e2d03d);--glass-line:#fff8;--glass-shadow:0 6px 20px #49351e1a,inset 0 1px 0 #fff8}
+/* 002: Warm body background */
+body{background:#f4efe7;color:#302821}
+/* 003: Consistent photo corners */
+.ip-opening-banner,.ip-feature,.ip-gift,.ip-finale{border-radius:var(--curve)!important;overflow:hidden;isolation:isolate}
+/* 004: Single aligned photo edge */
+.ip-opening-banner>img,.ip-feature>.ip-feature-back,.ip-gift>img,.ip-finale>img{border-radius:inherit}
+/* 005: Rounded tonal masks */
+.opening-shade,.ip-feature:after,.ip-gift:before,.ip-finale:after{border-radius:inherit}
+/* 006: Eliminate nested opening outline */
+.ip-opening-banner:after{content:none!important}
+/* 007: Photo gutter rhythm */
+.ip-opening-banner,.ip-feature,.ip-gift,.ip-finale{margin-inline:clamp(10px,2.2vw,34px)}
+/* 008: Neutral gutter background */
+.ip-campaign,.ip-campaign-continuation,.scroll-overlap-run>.scroll-overlap-in{background:#f4efe7}
+/* 009: Smooth selection color */
+::selection{background:#d9bd98;color:#30251a}
+/* 010: Unified focus ring */
+body :is(a,button):focus-visible{outline:2px solid #a47749;outline-offset:3px}
+
+/* Header and opening brand */
+/* 011: Header alignment */
+@media(min-width:850px){.nav{padding-inline:6.7%;height:72px}}
+/* 012: Single header surface */
+@media(min-width:850px){.nav{background:linear-gradient(#fbf7f0d9,#fbf7f000);border:0;box-shadow:none;backdrop-filter:none}}
+/* 013: Balanced wordmark */
+.nav .wordmark{font-weight:600;letter-spacing:.24em;line-height:1.16}
+/* 014: Secondary wordmark line */
+.nav .wordmark span{font-size:.52em;letter-spacing:.46em;color:#79614b}
+/* 015: Navigation link rhythm */
+.nav nav{gap:clamp(12px,3vw,38px)}
+/* 016: Navigation hover color */
+.nav nav a:hover{color:#94663e}
+/* 017: Clean navigation underline */
+.nav nav a:after{height:1px;background:#a58058;bottom:0}
+/* 018: Remove outer bag frame */
+.nav .bag-trigger{background:none;border:0;box-shadow:none;padding:5px 0 5px 8px}
+/* 019: One bag count circle */
+.nav .bag-trigger span{background:#fffc;border:1px solid #b39c7c75;box-shadow:0 3px 10px #50351b10;border-radius:50%}
+/* 020: Bag count alignment */
+.nav .bag-trigger{gap:7px;letter-spacing:.035em}
+
+/* Opening 3D glass controls */
+/* 021: One rounded hero action surface */
+.hero .hero-copy .actions>a:is(.primary,.quiet){border-radius:22px!important;background:var(--glass-fill)!important;border:1px solid var(--glass-line)!important;box-shadow:var(--glass-shadow)!important;overflow:hidden;background-clip:padding-box!important;color:#49382a!important}
+/* 022: Remove hero action duplicate layers */
+.hero .hero-copy .actions>a:before,.hero .hero-copy .actions>a:after{content:none!important}
+/* 023: Clean inner action arrows */
+.hero .hero-copy .actions>a span{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;color:inherit}
+/* 024: Distinct primary hover */
+.hero .hero-copy .actions>a.primary:hover{background:#fffadcb8!important}
+/* 025: Distinct discovery hover */
+.hero .hero-copy .actions>a.quiet:hover{background:#fffcf0ab!important}
+/* 026: Press response */
+.hero .hero-copy .actions>a:active{scale:.97;translate:0 0}
+/* 027: Round navigation arrows */
+.hero-stage .round:is(.prev,.next){border-radius:50%!important;aspect-ratio:1;overflow:hidden;background:var(--glass-fill)!important;background-clip:padding-box!important;border:1px solid var(--glass-line)!important;box-shadow:var(--glass-shadow)!important}
+/* 028: Remove square arrow backing */
+.hero-stage .round:before,.hero-stage .round:after{content:none!important}
+/* 029: Arrow SVG sizing */
+.hero-stage .round svg{width:20px;height:20px;stroke-width:1.6}
+/* 030: Arrow focus glow */
+.hero-stage .round:focus-visible{outline-color:var(--scent-tone,#ad885a)}
+
+/* Hero typography and product indicators */
+/* 031: Hero heading balance */
+.hero-copy h1{letter-spacing:-.043em;color:#342a21}
+/* 032: Hero subtitle color */
+.hero-copy>p{color:#665747;letter-spacing:.12em}
+/* 033: Hero title glow tuning */
+#hero-name{text-shadow:0 1px 4px #fff9,0 0 15px color-mix(in srgb,var(--scent-tone,#b99366) 36%,transparent)}
+/* 034: Hero name contrast */
+.hero-caption h2{color:var(--scent-ink,#6b4c32);font-weight:400}
+/* 035: In focus caption */
+.hero-caption .eyebrow{letter-spacing:.18em;color:#6b5945}
+/* 036: One pip capsule */
+.hero-pips{background:var(--glass-fill)!important;border:1px solid var(--glass-line)!important;border-radius:999px!important;overflow:hidden;background-clip:padding-box;box-shadow:var(--glass-shadow)!important}
+/* 037: Pip buttons no extra backing */
+.hero-pips button{border:0!important;background:none!important;box-shadow:none!important}
+/* 038: Pip dot contrast */
+.hero-pips button:before{border-color:color-mix(in srgb,var(--pip-tone,#b89875) 65%,#8d775c);box-shadow:none}
+/* 039: Selected pip glow */
+.hero-pips button[aria-pressed=true]:before{box-shadow:0 0 9px var(--pip-tone,#bd9668);border:1px solid #fff9}
+/* 040: Scroll cue minimalism */
+.ip-hero-cue{color:#76604a;letter-spacing:.15em}.ip-hero-cue i{opacity:.82}
+
+/* 3D collection clean glass controls */
+/* 041: Clear wrapper */
+#collection #bottle-detail.floating-detail:not([hidden]){background:transparent!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* 042: Clear action wrapper */
+#collection .floating-detail .floating-actions,#collection .floating-detail .sizes{background:none!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* 043: Single control face */
+#collection .floating-detail :is(.sizes button,.detail-expand,.detail-close,#add){background:var(--glass-fill)!important;background-clip:padding-box!important;border:1px solid var(--glass-line)!important;box-shadow:var(--glass-shadow)!important;overflow:hidden;border-radius:999px!important}
+/* 044: Remove extra control overlays */
+#collection .floating-detail :is(.sizes button,.detail-expand,.detail-close,#add):before,#collection .floating-detail :is(.sizes button,.detail-expand,.detail-close,#add):after{content:none!important}
+/* 045: Active size color */
+#collection .floating-detail .sizes button[aria-pressed=true]{background:color-mix(in srgb,var(--selected-glow,#e9a44c) 16%,#fff9)!important;border-color:color-mix(in srgb,var(--selected-glow,#e9a44c) 50%,#fff)!important}
+/* 046: Active size glow */
+#collection .floating-detail .sizes button[aria-pressed=true]{box-shadow:0 0 14px color-mix(in srgb,var(--selected-glow,#e9a44c) 45%,transparent),inset 0 1px 0 #fff9!important}
+/* 047: Cart wrapper no rectangle */
+#collection .floating-detail .purchase{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* 048: Cart icon balance */
+#collection .floating-detail #add svg{stroke-width:1.45;flex-shrink:0}
+/* 049: Close truly circular */
+#collection .floating-detail .detail-close{aspect-ratio:1;border-radius:50%!important;padding:0!important}
+/* 050: Info expander rhythm */
+#collection .floating-detail .detail-expand{letter-spacing:.035em;gap:6px}
+
+/* Collection selectors and labels */
+/* 051: Remove shared selector backing */
+#collection .product-tabs{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important}
+/* 052: One selector silhouette */
+#collection .product-tabs button{border-radius:20px!important;background:var(--glass-fill)!important;background-clip:padding-box!important;overflow:hidden;border:1px solid var(--glass-line)!important;box-shadow:var(--glass-shadow)!important}
+/* 053: Selected selector tint */
+#collection .product-tabs button[aria-pressed=true]{background:color-mix(in srgb,var(--pip-tone,#d0aa7a) 12%,#fff9)!important;border-color:color-mix(in srgb,var(--pip-tone,#d0aa7a) 52%,white)!important}
+/* 054: Selected selector edge glow */
+#collection .product-tabs button[aria-pressed=true]{box-shadow:0 0 12px color-mix(in srgb,var(--pip-tone,#d0aa7a) 40%,transparent),inset 0 1px 0 #fff8!important}
+/* 055: Scent dot refined */
+#collection .product-tabs button:before{border-color:#fff9;border-radius:50%}
+/* 056: Floating title luminous outline */
+#collection .floating-detail #detail-name{text-shadow:0 1px 3px #fff9,0 0 16px color-mix(in srgb,var(--selected-glow,#e9a44c) 60%,transparent)}
+/* 057: Price color contrast */
+#collection .floating-detail .purchase strong{color:#513d2b;text-shadow:0 1px 4px #fff9}
+/* 058: Profile surface shape */
+#collection .floating-detail .floating-profile:not([hidden]){border-radius:24px;background:#faf3e6e8;border:1px solid #fff9;box-shadow:0 12px 30px #4b321d29}
+/* 059: Profile divider */
+#collection .floating-profile .profile{border-top:1px solid #bb9e7b5c}
+/* 060: Profile link */
+#collection .floating-profile .quiet{color:#765332;border-color:#a98c65;font-size:11px}
+
+/* Showroom overlays and headings */
+/* 061: Gallery stage label */
+#collection-stage .stage-label,.hero-stage .stage-label{background:#fff9;border:1px solid #fff9;border-radius:999px;background-clip:padding-box;box-shadow:none}
+/* 062: Live status dot */
+.stage-label .dot{background:#ae8d65;box-shadow:0 0 7px #cba777}
+/* 063: Reset control single edge */
+#reset-gallery{border-radius:999px!important;background:var(--glass-fill)!important;border:1px solid var(--glass-line)!important;box-shadow:var(--glass-shadow)!important;background-clip:padding-box}
+/* 064: Reset control lettering */
+#reset-gallery{letter-spacing:.055em;color:#654c34}
+/* 065: Gallery heading weight */
+#collection .section-head h2{color:#332a22;font-weight:400;line-height:1.02}
+/* 066: Gallery chapter label */
+#collection .section-head .eyebrow{color:#8b6c4a;letter-spacing:.16em}
+/* 067: Gallery explanatory line */
+#collection .section-head>p{color:#574a3b;line-height:1.5}
+/* 068: Gallery interaction hint */
+.collection-stage .drag-hint{color:#675442;letter-spacing:.12em}
+/* 069: Hero interaction hint */
+.hero-stage .drag-hint{color:#655340;letter-spacing:.12em}
+/* 070: Fallback photo consistency */
+.collection-fallback img,.hero-fallback img{filter:drop-shadow(0 15px 14px #35261728)}
+
+/* Opening banner composition */
+/* 071: Photographic height */
+.ip-opening-banner{min-height:clamp(530px,65vw,850px)}
+/* 072: Photo position */
+.ip-opening-banner>img{object-position:67% 44%}
+/* 073: Photography grade */
+.ip-opening-banner>img{filter:saturate(.96) contrast(1.015)}
+/* 074: Soft opening light veil */
+.opening-shade{background:linear-gradient(90deg,#1d130ecf,#2c1e125c 45%,transparent 80%),linear-gradient(0deg,#1c130dc2,transparent 58%)}
+/* 075: Remove distracting vertical rule */
+.opening-copy:before{content:none}
+/* 076: Opening headline scale */
+.opening-copy h2{font-size:clamp(68px,10.3vw,148px);line-height:.88;letter-spacing:-.045em}
+/* 077: Opening italic treatment */
+.opening-copy h2 em{font-size:.89em;color:#eed7b8}
+/* 078: Opening copy hierarchy */
+.opening-copy p{color:#f2e5d4;font-weight:400;line-height:1.6}
+/* 079: Opening top caption */
+.opening-top{border-bottom-color:#f0d6b455;letter-spacing:.16em}
+/* 080: Opening bottom caption */
+.opening-bottom{border-top-color:#f0d6b455;color:#edcfad}
+
+/* Opening CTA and editorial introduction */
+/* 081: Single opening CTA */
+.opening-link{border-radius:999px;background:#30221973;border:1px solid #f6e2c47a;box-shadow:inset 0 1px 0 #fff2;overflow:hidden}
+/* 082: Remove nested arrow circle */
+.opening-link span{width:auto;height:auto;background:none;border:0;border-radius:0;box-shadow:none}
+/* 083: Opening CTA hover */
+.opening-link:hover{background:#ffffff27}
+/* 084: Opening CTA press */
+.opening-link:active{transform:scale(.97)}
+/* 085: Intro warm field */
+.ip-intro{background:radial-gradient(ellipse at 15% 0%,#fffaf1,#f0e8da 90%)}
+/* 086: Intro type scale */
+.ip-intro h2{font-size:clamp(55px,7.8vw,116px);letter-spacing:-.045em;line-height:.88}
+/* 087: Intro italic contrast */
+.ip-intro h2 em{color:#936f4a}
+/* 088: Intro paragraph measure */
+.ip-intro p{max-width:37ch;color:#5e4d3c;line-height:1.7}
+/* 089: Intro label ornament */
+.ip-intro .ip-kicker:before{width:32px;background:#b18c62}
+/* 090: Intro index line */
+.ip-intro-index{letter-spacing:.13em;color:#816749}
+
+/* Editorial carousel */
+/* 091: Carousel height */
+.ip-feature{min-height:clamp(550px,59vw,790px)}
+/* 092: Carousel photo grade */
+.ip-feature .ip-feature-back{filter:contrast(1.015) saturate(.98)}
+/* 093: Carousel wide tonal mask */
+.ip-feature:after{background:linear-gradient(90deg,#21150de3,#21150d99 38%,#21150d26 67%,transparent 100%)}
+/* 094: Carousel content spacing */
+.ip-feature-inner{gap:16px;padding-inline:clamp(26px,5vw,80px)}
+/* 095: Carousel heading balance */
+.ip-feature-inner h2{font-size:clamp(46px,6.6vw,99px);line-height:.91;letter-spacing:-.045em}
+/* 096: Carousel copy contrast */
+.ip-feature-inner p{color:#f3e5d5;line-height:1.65}
+/* 097: Series label understated */
+.ip-editorial-tag{color:#d8b891;letter-spacing:.18em}
+/* 098: Counter clean frame */
+.ip-feature .ip-count{border:0;padding:0 9px;color:#edcfa9}
+/* 099: Carousel action typography */
+.ip-feature .ip-link{letter-spacing:.09em;border-color:#e4c5a079}
+/* 100: Carousel action hover */
+.ip-feature .ip-link:hover{color:#f7d8ac;border-color:currentColor}
+
+/* Carousel controls and thumbnails */
+/* 101: Thumbnail shape */
+.ip-feature .ip-thumb{border-radius:16px;overflow:hidden;background:#3c2a20;border:1px solid #f3d9b84d}
+/* 102: Thumbnail photograph edge */
+.ip-feature .ip-thumb img{border-radius:inherit;object-fit:cover}
+/* 103: Thumbnail caption mask */
+.ip-feature .ip-thumb span{border-radius:0 0 15px 15px;background:linear-gradient(transparent,#1a100bdf);padding-bottom:8px}
+/* 104: Thumbnail active border */
+.ip-feature .ip-thumb[aria-pressed=true]{border:1px solid #f0c894;box-shadow:0 0 0 1px #e8c08a4d,0 7px 17px #10090540;translate:0 -1px}
+/* 105: Thumbnail spacing */
+.ip-thumbs{gap:10px;padding-block:9px}
+/* 106: Carousel arrows one circle */
+.ip-controls .ip-arrow{border-radius:50%;aspect-ratio:1;overflow:hidden;background-clip:padding-box;box-shadow:none}
+/* 107: Dark carousel arrows */
+.ip-feature .ip-arrow{background:#fff2;border:1px solid #f6dcb27a;color:#fff4e1}
+/* 108: Arrow hover contrast */
+.ip-feature .ip-arrow:hover{background:#fff3}
+/* 109: Arrow disabled state */
+.ip-feature .ip-arrow:disabled,.ip-season .ip-arrow:disabled{opacity:.28;box-shadow:none}
+/* 110: Carousel CTA pill */
+.ip-feature .ip-link{border:1px solid #e8c89b85;border-radius:999px;padding:11px 15px;display:inline-flex;gap:14px;background:#281a1140}
+
+/* Editorial ribbon and dark article */
+/* 111: Ribbon background */
+.ip-ribbon{background:#33241a;border:0;color:#e5c9a8}
+/* 112: Ribbon scale */
+.ip-ribbon-track{font-size:10px;letter-spacing:.18em;gap:50px}
+/* 113: Ribbon motion */
+.ip-ribbon-track{animation-duration:48s}
+/* 114: Dark article field */
+.ip-split:not(.ip-light){background:#271c15;color:#f4e5d3}
+/* 115: Dark spread frame */
+.ip-split:not(.ip-light){border-radius:var(--curve);overflow:hidden;margin:clamp(12px,2vw,30px) clamp(10px,2.2vw,34px)}
+/* 116: Dark photo unified corners */
+.ip-split:not(.ip-light) .ip-split-media{border-radius:0;border:0}
+/* 117: Dark image grade */
+.ip-split:not(.ip-light) .ip-split-media>img:not(.ip-fallback){filter:contrast(1.025) saturate(.96)}
+/* 118: Dark heading */
+ .ip-split:not(.ip-light) .ip-split-copy h3{letter-spacing:-.042em;line-height:.9}
+/* 119: Dark italic color */
+.ip-split:not(.ip-light) .ip-split-copy h3 em{color:#e8c4a0}
+/* 120: Dark copy contrast */
+.ip-split:not(.ip-light) .ip-split-copy p{color:#e7d5c1}
+
+/* Light editorial and story actions */
+/* 121: Dark link unified surface */
+.ip-split:not(.ip-light) .ip-link{border-radius:999px;background:#fff1;border:1px solid #e3c09670;padding:11px 16px}
+/* 122: Dark divider color */
+.ip-split:not(.ip-light) .ip-split-copy:before{background:#e2bd91;width:38px}
+/* 123: Light spread backdrop */
+.ip-split.ip-light{background:linear-gradient(135deg,#f8f2e7,#e9ddca);color:#372a20}
+/* 124: Light spread outer shape */
+.ip-split.ip-light{border-radius:var(--curve);overflow:hidden;margin:clamp(12px,2vw,30px) clamp(10px,2.2vw,34px)}
+/* 125: Light photo matched edge */
+.ip-light .ip-split-media{border-radius:0;border:0}
+/* 126: Light photo grade */
+.ip-light .ip-split-media>img:not(.ip-fallback){filter:saturate(.95) contrast(1.015)}
+/* 127: Light heading line */
+.ip-light .ip-split-copy h3{letter-spacing:-.045em;line-height:.9}
+/* 128: Light copy color */
+.ip-light .ip-split-copy p{color:#665342}
+/* 129: Light action unified surface */
+.ip-light .ip-link{border-radius:999px;border:1px solid #ac8f6c95;background:#fff5;padding:11px 16px}
+/* 130: Story navigation capsules */
+.ip-story-links a{border-radius:999px;letter-spacing:.015em;background:#fff3}
+
+/* Winter photo cards */
+/* 131: Winter section base */
+.ip-season{background:linear-gradient(145deg,#fbf6ed,#f0e6d7)}
+/* 132: Winter section title */
+.ip-season-head h2{letter-spacing:-.047em;line-height:.91}
+/* 133: Winter italic accent */
+.ip-season-head h2 em{color:#99734d}
+/* 134: Winter section description */
+.ip-season-head p{color:#655240}
+/* 135: Card outer silhouette */
+.ip-card{border-radius:26px!important;border:1px solid #cbb79c70;overflow:hidden;background:#fbf6ec;box-shadow:0 8px 26px #49351c12}
+/* 136: Remove nested image corners */
+.ip-card-media{border-radius:0!important;overflow:hidden}
+/* 137: Card image follows clip */
+.ip-card-media img{border-radius:0!important;filter:saturate(.98) contrast(1.01)}
+/* 138: Card body clean surface */
+.ip-card-body{background:transparent;padding:23px 21px 25px;gap:12px}
+/* 139: Card title readability */
+.ip-card-body h3{letter-spacing:-.035em;color:#473426;line-height:1}
+/* 140: Card copy readability */
+.ip-card-body p{color:#655342;line-height:1.55}
+
+/* Winter controls and gift banner */
+/* 141: Card link shape */
+.ip-card-body .ip-link{border-radius:999px;border:1px solid #b69a79a0;padding:9px 13px;background:#fff5}
+/* 142: Card chapter accent */
+.ip-card-body .ip-kicker{color:#8b6744;letter-spacing:.14em}
+/* 143: Winter track air */
+.ip-season .ip-track{gap:18px;padding-bottom:24px}
+/* 144: Winter arrows single surface */
+.ip-season .ip-arrow{background:#fffc;border:1px solid #b2977580;color:#715135;box-shadow:none}
+/* 145: Winter counter typography */
+#ip-season-count{letter-spacing:.13em;color:#7a5a39}
+/* 146: Progress track softness */
+.ip-season-progress{height:3px;background:#bba28244;border-radius:999px}
+/* 147: Progress thumb tone */
+.ip-season-progress i{background:linear-gradient(90deg,#9c754c,#c5a37b);border-radius:999px}
+/* 148: Gift photo grading */
+.ip-gift>img:not(.ip-fallback){filter:saturate(.95) contrast(1.015)}
+/* 149: Gift fade edge */
+.ip-gift:before{background:linear-gradient(90deg,#20140dd9,transparent 84%),linear-gradient(0deg,#1c100cbf,transparent 62%)}
+/* 150: Gift title scale */
+.ip-gift-copy h2{letter-spacing:-.042em;line-height:.91}
+
+/* Gift actions and finale */
+/* 151: Gift copy contrast */
+.ip-gift-copy p{color:#f2dfcb;line-height:1.6}
+/* 152: Gift label tone */
+.ip-gift-copy .ip-kicker{color:#f0cc9e}
+/* 153: Gift glass CTA */
+.ip-gift-actions .ip-cta{border-radius:999px;background:#2c1e1473;border:1px solid #f3dcb98a;box-shadow:none;overflow:hidden}
+/* 154: Gift purchase CTA */
+.ip-gift-buy{border-radius:999px;background:#fff0d9;border:1px solid #f5dfbd;box-shadow:0 4px 12px #160c0829}
+/* 155: Gift CTA icon spacing */
+.ip-gift-actions .ip-cta,.ip-gift-buy{gap:10px;letter-spacing:.015em}
+/* 156: Gift editorial link */
+.ip-gift-copy .ip-story-links a{background:#2c1e1440;border-color:#efd3b283!important;color:#fff0dc}
+/* 157: Finale photo grade */
+.ip-finale>img{filter:saturate(.93) contrast(1.02)}
+/* 158: Finale tonal fade */
+.ip-finale:after{background:linear-gradient(90deg,#24150ec9,#24150e38 68%,transparent),linear-gradient(0deg,#24150e9e,transparent 60%)}
+/* 159: Finale heading width */
+.ip-finale-copy h2{max-width:10ch;line-height:.88;letter-spacing:-.046em}
+/* 160: Finale italic color */
+.ip-finale-copy h2 em{color:#f0cfad}
+
+/* Ending navigation and footer */
+/* 161: Finale action unified shape */
+.ip-finale-copy .ip-link{background:#2c1e145e;border:1px solid #f4d9b581;border-radius:999px}
+/* 162: Finale index type */
+.ip-finale-index{border-top-color:#e9ceb45c;letter-spacing:.14em;color:#f0d7b8}
+/* 163: Finale kicker tone */
+.ip-finale .ip-kicker{color:#f0cfaa}
+/* 164: End navigation field */
+.ip-endnav{background:radial-gradient(ellipse at 15% 0%,#fff9ee,#e9ddca)}
+/* 165: End navigation chapter label */
+.ip-endnav>.ip-kicker{color:#8a6743;letter-spacing:.16em}
+/* 166: End navigation rows */
+.ip-endnav a{border-color:#b9a1846b;letter-spacing:-.035em;padding-block:18px}
+/* 167: End navigation arrows */
+.ip-endnav a span{border-radius:50%;border:1px solid #bfa78a;background:#fff5;box-shadow:none}
+/* 168: End navigation hover */
+.ip-endnav a:hover span{background:#e8d2b5;border-color:#ad855a}
+/* 169: Footer background */
+.ip-footer{background:#2b2119;color:#e7d5bd;border:0}
+/* 170: Footer wordmark finish */
+.ip-footer .wordmark{letter-spacing:.24em;color:#f1ddc2}
+
+/* Basket and utility surfaces */
+/* 171: Basket dialog rounded */
+#bag{border-radius:28px;border:1px solid #d5c3aa;background:#fbf5eb;box-shadow:0 22px 65px #24160d55;overflow:auto}
+/* 172: Basket backdrop */
+#bag::backdrop{background:#21160db0;backdrop-filter:blur(4px)}
+/* 173: Basket close circle */
+#bag .bag-head .round{border-radius:50%;background:#fff8;border:1px solid #c1a68588;box-shadow:none;aspect-ratio:1}
+/* 174: Basket heading color */
+#bag-title{color:#39291d;letter-spacing:-.04em}
+/* 175: Basket row divider */
+#bag .bag-row{border-bottom:1px solid #c8b49b77}
+/* 176: Basket thumbnails */
+#bag .bag-row img{background:#eee3d345;border-radius:12px;padding:4px}
+/* 177: Quantity buttons one shape */
+#bag .qty button{border-radius:50%;background:#fff9;border:1px solid #c0a789;box-shadow:none}
+/* 178: Basket total typography */
+#bag-total{font-variant-numeric:tabular-nums;font-weight:600;color:#6f4a2d}
+/* 179: Basket continue button */
+#bag-continue{border-radius:999px;background:#493222;color:#fff2dc;border:1px solid #8a6745}
+/* 180: Toast rounded */
+.toast{border-radius:999px;background:#3b2b20e8;color:#fff2de;border:1px solid #d0ad805c;box-shadow:0 5px 18px #24160d33}
+
+/* Mobile spacing and touch finish */
+/* 181: Mobile editorial rounded */
+@media(max-width:760px){.ip-opening-banner,.ip-feature,.ip-gift,.ip-finale,.ip-split{border-radius:28px!important;margin-inline:10px!important}}
+/* 182: Mobile opening framing */
+@media(max-width:760px){.ip-opening-banner{min-height:clamp(490px,76dvh,670px)}.ip-opening-banner>img{object-position:center 25%}.opening-shade{background:linear-gradient(0deg,#20140eed,#20140e85 40%,transparent 80%)}}
+/* 183: Mobile opening title */
+@media(max-width:760px){.opening-copy h2{font-size:clamp(57px,14vw,92px);line-height:.9}.opening-copy{padding:24px 23px 82px}}
+/* 184: Mobile hero control shape */
+@media(max-width:849px){.hero .hero-copy .actions>a:is(.primary,.quiet){border-radius:18px!important;padding:8px 5px!important}.hero-stage .round svg{width:18px;height:18px}}
+/* 185: Mobile product selectors */
+@media(max-width:849px){#collection .product-tabs button{border-radius:15px!important;min-height:45px;padding:5px 2px}#collection .product-tabs{gap:4px!important}}
+/* 186: Mobile collection info control */
+@media(max-width:849px){#collection .floating-detail .floating-profile:not([hidden]){border-radius:18px}#collection .floating-detail .sizes button{min-width:37px;padding-inline:6px}}
+/* 187: Mobile article edge continuity */
+@media(max-width:760px){.ip-split .ip-split-media,.ip-light .ip-split-media{border-radius:0!important;border:0!important}.ip-split-copy{padding:36px 25px 44px}}
+/* 188: Mobile winter cards */
+@media(max-width:760px){.ip-card{border-radius:22px!important}.ip-card-body{padding:20px 17px 23px}.ip-season .ip-track{gap:12px;grid-auto-columns:77vw}}
+/* 189: Mobile carousel mask */
+@media(max-width:760px){.ip-feature:after{background:linear-gradient(0deg,#21150df5,#21150daa 38%,transparent 82%)}.ip-feature-inner{padding:24px 23px 30px}.ip-feature .ip-thumb{border-radius:12px}}
+/* 190: Mobile finale and footer */
+@media(max-width:760px){.ip-finale{height:clamp(470px,74dvh,620px);padding:28px 24px 61px}.ip-finale-copy h2{font-size:clamp(57px,14vw,89px)}.ip-footer{padding-block:26px}}
+
+/* Editorial routes and motion polish */
+/* 191: Shared route header */
+.story-header{background:#2b2119eb;border:0;box-shadow:0 4px 18px #1a100b22}
+/* 192: Shared route active state */
+.story-nav a[aria-current=page]{color:#efd0a5;border-color:#cba87c}
+/* 193: Story hero color grade */
+.story-hero>img{filter:saturate(.96) contrast(1.015)}
+/* 194: Story hero display type */
+.story-hero h1{letter-spacing:-.043em;line-height:.9}
+/* 195: Story hero single action */
+.story-button{border-radius:999px;background:#ffffff10;border:1px solid currentColor;box-shadow:none}
+/* 196: Story article outer rounding */
+.story-split{margin:12px clamp(10px,2vw,28px);border-radius:var(--curve);overflow:hidden}
+/* 197: Story article image matching */
+.story-split figure,.story-split.light figure{border-radius:0!important}
+/* 198: Story cards matched corners */
+.story-track article{border-radius:24px;overflow:hidden;border:1px solid #c2aa8c70}.story-track img{border-radius:0}
+/* 199: Layered scroll edge softness */
+.scroll-overlap-run>.scroll-overlap-in{box-shadow:0 -8px 24px #24180e19;border-radius:22px 22px 0 0}
+/* 200: Motion and touch respect */
+@media(prefers-reduced-motion:reduce){.opening-link,.ip-thumb,.ip-card-media img,.ip-endnav a span,.hero .actions>a,.hero-pips button:before{transition:none!important}.ip-hero-cue i:after{animation:none!important}}@media(hover:none){.ip-card:hover .ip-card-media img,.ip-split-media:hover>img{transform:none}}
