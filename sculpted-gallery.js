@@ -1,6 +1,6 @@
 import * as T from './three-showroom.js?v=9.1';
 import {compactGPU} from './temple-quality-v5.js?v=16';
-import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=16';
+import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=23';
 import {marbleMaps} from './temple-textures.js?v=13.1';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
@@ -55,8 +55,7 @@ function surface(kind,c,r,metal=0,family='calacatta'){
   m.userData.bottleReflection=optical;
   m.onBeforeCompile=s=>{
     s.uniforms.galleryClock=timeUniform;Object.assign(s.uniforms,u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 gw; varying vec2 gu; uniform float galleryClock; uniform float galleryClothMotion; uniform float galleryClothSpeed;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+(kind==='fabric'?'transformed.z+=sin(position.x*1.45-uv.y*3.1+galleryClock*.64*galleryClothSpeed)*uv.y*uv.y*.095*galleryClothMotion; transformed.x+=cos(position.x*.83-uv.y*2.+galleryClock*.45*galleryClothSpeed)*uv.y*uv.y*.045*galleryClothMotion; ':'')+'gw=(modelMatrix*vec4(transformed,1.)).xyz; gu=uv;');
-    if(kind==='fabric')s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=normalize(objectNormal+vec3(-cos(position.x*1.45-uv.y*3.1+galleryClock*.64*galleryClothSpeed)*1.45*uv.y*uv.y*.095*galleryClothMotion*objectNormal.z,0.,0.));');
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 gw; varying vec2 gu;').replace('#include <project_vertex>','gw=(modelMatrix*vec4(transformed,1.)).xyz; gu=uv;\n#include <project_vertex>');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+noise+'\nuniform float galleryClock; uniform float galleryVeins; uniform float galleryTexture; uniform float galleryAtmosphere; uniform float galleryEnv,galleryMineral,galleryRoughnessVariation,gallerySilkBack,gallerySpill,gallerySpillRadius; uniform vec3 gallerySpillCenter,gallerySpillColor; uniform float galleryContact,galleryDaylight,gallerySide,gallerySpillDistance,galleryLedPower,galleryIndirect,galleryVeinContrast,galleryAlbedo; uniform vec3 galleryOcclusionPoints[5];');
     if(stone){
       if(maps){s.uniforms.galleryStoneColor={value:maps.color};s.uniforms.galleryStoneRough={value:maps.roughness};s.uniforms.galleryStoneNormal={value:maps.normal};

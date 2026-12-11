@@ -44,4 +44,45 @@ await page.waitForFunction(s=>!!window.__templeLastFrame?.[s]&&!!window.__temple
  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))throw Error('Horizontal page overflow');
  report.interaction='Bottle selection, sizing, add to bag, close button and Escape passed';
 }
+if(product&&scene==='hero'&&!desktopTouch){
+ // Restore the live canvas after the deterministic capture and advance the
+ // regular animation loop through repeated renders of the same bottle.
+ await page.evaluate(()=>{
+   const {renderer}=window.__inspiredTemples.hero;
+   document.querySelector('#hero-canvas img').replaceWith(renderer.domElement);
+ });
+ const inspect=()=>page.evaluate(()=>{
+   const {scene}=window.__inspiredTemples.hero;
+   return ['Left draped silk','Right draped silk'].map(name=>{
+     const mesh=scene.getObjectByName(name),v=mesh.geometry.attributes.position.count-1;
+     const point=mesh.position.clone();mesh.getVertexPosition(v,point);mesh.localToWorld(point);
+     return point.toArray();
+   });
+ });
+ const before=await inspect();
+ for(let i=0;i<3;i++){
+   const frame=await page.evaluate(()=>window.__templeLastFrame.hero.frames);
+   await page.locator('#hero-pips button').first().click();
+   await page.waitForFunction(f=>window.__templeLastFrame.hero.frames>f,frame);
+ }
+ const after=await inspect();
+ report.curtainTravel=after.map((v,i)=>Math.hypot(...v.map((a,j)=>a-before[i][j])));
+ if(report.curtainTravel.some(distance=>distance<.035))throw Error('Curtain hem did not move between rendered frames');
+ const finalImage=await page.evaluate(()=>window.__templeCapturedFrame.hero);
+ await fs.writeFile(dir+'/'+name+'-wind.png',Buffer.from(finalImage.split(',')[1],'base64'));
+}
+if(name==='product-mobile'&&process.env.GITHUB_ACTIONS){
+ const base='https://denisgigant-design.github.io/Inspiring-parfumes-demo/';
+ const files=['index.html','white-gallery.js','sculpted-gallery.js','temple-architecture-v4.js'];
+ const source=await Promise.all(files.map(path=>fs.readFile(path,'utf8')));
+ for(let attempt=0;attempt<7;attempt++){
+   const live=await Promise.all(files.map(async path=>{
+     try{return await (await fetch(base+path+'?revision='+process.env.GITHUB_SHA+'&attempt='+attempt,{signal:AbortSignal.timeout(6000)})).text();}catch{return '';}
+   }));
+   report.publishedFiles=files.filter((_,i)=>live[i].trimEnd()===source[i].trimEnd());
+   if(report.publishedFiles.length===files.length)break;
+   if(attempt<6)await new Promise(r=>setTimeout(r,4500));
+ }
+ console.log('Verified published files',report.publishedFiles);
+}
 console.log('Saved screenshot',name,JSON.stringify(report.frame));}catch(e){errors.push(String(e));console.error('Render check failed',e);await page.screenshot({path:dir+'/'+name+'-failure.png',timeout:15000}).catch(()=>{});}finally{await fs.writeFile(dir+'/report.json',JSON.stringify(report,null,2));await browser.close();}if(errors.length||!report.frame?.calls||report.gl!==0)process.exitCode=1;
