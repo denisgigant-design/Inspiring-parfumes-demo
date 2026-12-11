@@ -57,3 +57,7 @@ html.has-scroll-overlap main#top{overflow:visible!important;background:#211910}
 body.architecture-only .scroll-overlap-run{display:contents}
 body.architecture-only .scroll-overlap-run>.scroll-overlap-out{position:relative!important;transform:none!important;filter:none!important}
 @media(prefers-reduced-motion:reduce){.scroll-overlap-run>.scroll-overlap-out{position:relative!important;transform:none!important;filter:none!important;will-change:auto}.scroll-overlap-run>.scroll-overlap-in{box-shadow:none}}
+
+/* Keep the floating HUD below the main bottle on short mobile viewports. */
+@media(max-width:849px){#collection .floating-detail .floating-identity{max-width:58%;bottom:125px}#collection .floating-detail .floating-actions{bottom:76px}#collection .floating-detail .purchase{bottom:76px}#collection .floating-detail #detail-name{font-size:clamp(23px,6.1vw,38px)}#collection .floating-detail .purchase #add{min-width:40px}}
+@media(max-width:390px){#collection .floating-detail .purchase #add span:not([aria-hidden]){display:none}#collection .floating-detail .purchase #add{width:42px;padding:8px}#collection .floating-detail .floating-actions{gap:4px}}
