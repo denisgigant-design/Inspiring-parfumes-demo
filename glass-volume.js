@@ -30,9 +30,9 @@ void sampleFragrance(out float depth, out float rim) {
   depth=0.; rim=0.;
   if(farT<=nearT)return;
   vec3 halfSize=(fluidMax-fluidMin)*.5, center=(fluidMax+fluidMin)*.5;
-  float stepLength=(farT-nearT)/24.;
-  float slopeWidth=max(.005,stepLength*(1.0+abs(ray.y-dot(ray.xz,fluidMotion.xy))));
-  for(int i=0;i<24;i++){
+  float stepLength=(farT-nearT)/32.;
+  float slopeWidth=max(.003,stepLength*(.7+abs(ray.y-dot(ray.xz,fluidMotion.xy))));
+  for(int i=0;i<32;i++){
     vec3 p=bottlePoint+ray*(nearT+(float(i)+.5)*stepLength);
     vec2 pos=(p.xz-center.xz)/halfSize.xz;
     float h=clamp((p.y-fluidMin.y)/max(heel.x,.0001),0.,1.);
@@ -43,7 +43,7 @@ void sampleFragrance(out float depth, out float rim) {
     float wallGap=min(min(sideGap.x,sideGap.y),diagonalGap);
     // The short bevel above the heavy heel meets straight inner walls.
     float heelInset=max(0.,heelBevel-(p.y-fluidMin.y));
-    float edgeWidth=max(.007,stepLength*1.15);float flatEdge=smoothstep(-edgeWidth,edgeWidth,wallGap-heelInset);
+    float edgeWidth=max(.004,stepLength*.85);float flatEdge=smoothstep(-edgeWidth,edgeWidth,wallGap-heelInset);
     float radial=length(pos);
     float edge=mix(flatEdge,1.-smoothstep(.94,1.02,radial),cylindrical);
     float level=mix(fluidMin.y,fluidMax.y,fillHeight)+dot(p.xz-center.xz,fluidMotion.xy);
@@ -71,13 +71,7 @@ export function addLiquidRefraction(mesh, definition, product) {
     fillHeight:{value:definition.level},cylindrical:{value:definition.cylinder?1:0}
   };
   mesh.userData.liquidEye=eye;
-  // Use alpha-composited tinted glass, never the framebuffer transmission sampler.
-  mesh.material.transmission=0;
-  mesh.material.transparent=true;
-  mesh.material.depthWrite=false;
-  mesh.material.side=0;
-  mesh.material.forceSinglePass=true;
-  mesh.material.customProgramCacheKey=()=>'stable-optical-glass-v29';
+  mesh.material.customProgramCacheKey=()=>'gradient-frost-v10';
   mesh.material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms,{frost:finish.frost, blur:finish.blur, whiteness:finish.whiteness, opacityControl:finish.opacity});
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 bottlePoint, glassNormal;')
@@ -92,31 +86,43 @@ export function addLiquidRefraction(mesh, definition, product) {
       float heelHaze=1.-smoothstep(-1.16,-.64,coord.y);
       float gradient=clamp(.24+.54*heelHaze+.28*sideHaze+.12*smoothstep(.78,1.05,coord.y),0.,1.);
       float satin=frost*gradient*finishDensity;
-      roughnessFactor=clamp(.18+blur*finishDensity*(.29+.50*gradient)+satin*.13,.18,.95);`)
-      .replace('#include <opaque_fragment>',`
-      // Stable absorption and scattering in bottle coordinates. No screen-space
-      // samples, no transmission framebuffer and no view-dependent ray offsets.
+      roughnessFactor=clamp(.12+blur*finishDensity*(.29+.50*gradient)+satin*.13,.12,.95);`)
+      .replace('#include <transmission_fragment>',`#include <transmission_fragment>
       float pathDepth, waterline;
       sampleFragrance(pathDepth,waterline);
-      float wet=1.-exp(-pathDepth*2.15);
       vec3 pass=exp(log(max(fluidTint,vec3(.008)))*pathDepth*.72);
+      float wet=1.-exp(-pathDepth*2.);
+      // Preserve transmitted rock/label detail. The broad studio highlights
+      // belong to the air/glass surface; the narrow highlight follows the fill.
       float reverseView=(1.-cylindrical)*smoothstep(.15,.85,-normalize(bottleEye-bottlePoint).z);
-      float rim=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.5);
-      float heelGlow=1.-smoothstep(-1.08,-.58,coord.y);
-      float bevelBand=smoothstep(.83,.96,across)*(1.-smoothstep(1.02,1.20,across));
-      float heelBand=exp(-pow((coord.y+1.015)/.075,2.));
-      vec3 studio=min(outgoingLight,vec3(.95));
-      vec3 amber=mix(fluidTint*.22,fluidTint,.64+.16*heelGlow);
-      amber*=.70+.18*min(fluidLight,2.);
-      amber=mix(amber,amber*pass,.18);
-      vec3 optics=mix(studio*.48+vec3(.13,.12,.11),amber,wet*.90);
-      optics+=vec3(.76,.70,.60)*(.11*rim+.055*bevelBand)+fluidTint*waterline*.035;
-      optics*=1.-(1.-finishDensity)*(.18*heelBand+.13*bevelBand);
-      optics=mix(optics,vec3(.86,.84,.80),clamp(satin*whiteness*.8,0.,.70));
-      outgoingLight=clamp(optics,vec3(0.),vec3(1.35));
-      diffuseColor.a=clamp(.12+wet*.59+.24*rim+.12*heelBand+opacityControl*finishDensity*gradient*.46,0.,.92);
-      diffuseColor.a*=mix(1.,.86,reverseView);
-      #include <opaque_fragment>`);
+      if(pathDepth>.0001){
+        // Re-sample the scene behind the wet part at the liquid's IOR. Thicker
+        // paths and grazing angles bend the background more than the headspace.
+        float liquidThickness=min(pathDepth,2.)*(fluidMax.z-fluidMin.z);
+        vec3 surfaceNormal=normalize(n+waterline*.035*vec3(fluidMotion.x,1.,fluidMotion.y));
+        vec4 throughFluid=getIBLVolumeRefraction(surfaceNormal,v,material.roughness,
+          material.diffuseColor,material.specularColor,material.specularF90,pos,
+          modelMatrix,viewMatrix,projectionMatrix,material.dispersion,1.36,
+          material.thickness+liquidThickness*.65,vec3(1.),10000.);
+        totalDiffuse=mix(min(totalDiffuse,vec3(1.65)),min(throughFluid.rgb,vec3(1.65)),wet*.58);
+      }
+      totalDiffuse=totalDiffuse*pass+fluidTint*wet*(.13+.085*min(fluidLight,2.))*mix(1.,.24,reverseView);
+      // Diffuse scattering is strongest in the thick heel, with softer shoulders.
+      vec3 scatter=mix(totalDiffuse*.73,vec3(.91,.88,.84),whiteness);
+      totalDiffuse=mix(totalDiffuse,scatter,satin);
+      totalDiffuse=mix(totalDiffuse,mix(fluidTint*.22,vec3(.86,.84,.82),whiteness),
+                       opacityControl*finishDensity*gradient*.65);
+      // Thick glass returns the dark side of the studio at its inner heel and
+      // along the bevel. Leave the broad front face clear for the liquid.
+      float bevelBand = smoothstep(.83,.96,across)*(1.-smoothstep(1.02,1.20,across));
+      float heelBand = exp(-pow((coord.y+1.015)/.075,2.));
+      float clearFinish = 1.-finishDensity;
+      totalDiffuse *= 1.-clearFinish*(.34*heelBand+.32*bevelBand);
+      vec2 uv=(bottlePoint.xz-(fluidMax.xz+fluidMin.xz)*.5)/(fluidMax.xz-fluidMin.xz);
+      float crest=.5+.5*cos(8.*uv.x+3.*uv.y-fluidMotion.z*.95*idleMotion);
+      totalSpecular=min(totalSpecular,vec3(1.55));totalSpecular+=mix(vec3(.42,.51,.60),vec3(.98,.94,.82),crest)*waterline*(.05+.14*pow(crest,3.));
+      material.transmissionAlpha=max(material.transmissionAlpha,opacityControl*finishDensity*gradient);
+      material.transmissionAlpha=max(material.transmissionAlpha,wet*.78+waterline*.12);`);
   };
 }
 export function bindLiquidCamera(bottle){
