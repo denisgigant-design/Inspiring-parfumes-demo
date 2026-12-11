@@ -66,8 +66,8 @@ function surface(kind,c,r,metal=0,family='calacatta'){
       .replace('#include <normal_fragment_maps>','vec3 nn=vec3(0.);if(tw.x>tw.y&&tw.x>tw.z){vec2 n=texture2D(galleryStoneNormal,wp.yz).rg*2.-1.;nn=vec3(0.,n.x,n.y);}else if(tw.y>tw.z){vec2 n=texture2D(galleryStoneNormal,wp.xz+vec2(.31,.17)).rg*2.-1.;nn=vec3(n.x,0.,n.y);}else{vec2 n=texture2D(galleryStoneNormal,wp.xy+vec2(.62,.42)).rg*2.-1.;nn=vec3(n.x,n.y,0.);}vec3 nv=mat3(viewMatrix)*nn;normal=normalize(normal+(nv-normal*dot(normal,nv))*normalScale.x);');
       }
     }else if(kind==='metal'){
-      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat brush=gn(vec3(gu.x*14.,gu.y*890.,1.)); float band=gn(vec3(gu.x*4.,gu.y*180.,1.)); diffuseColor.rgb*=.91+brush*.11+band*.055;')
-      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat brushR=gn(vec3(gu.x*7.,gu.y*640.,0.)); roughnessFactor=clamp(roughnessFactor+(brushR-.5)*.105,.075,.32);');
+      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat footprint=fwidth(gu.y);float brush=mix(.5,gn(vec3(gu.x*14.,gu.y*890.,1.)),exp(-890.*footprint)); float band=mix(.5,gn(vec3(gu.x*4.,gu.y*180.,1.)),exp(-180.*footprint)); diffuseColor.rgb*=.91+brush*.11+band*.055;')
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat brushR=gn(vec3(gu.x*7.,gu.y*640.,0.)); roughnessFactor=clamp(roughnessFactor+(brushR-.5)*.085*exp(-640.*fwidth(gu.y)),.11,.34);');
     }else if(kind==='satin'||kind==='fin'){s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat mineral=gn(gw*9.); diffuseColor.rgb*=.985+.025*mineral;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(gn(gw*14.)-.5)*galleryRoughnessVariation*2.,.09,.5);');
     }else if(kind==='fabric'){
       s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec2 weaveUV=gu*vec2(1100.,1150.);float weave=sin(weaveUV.x)*sin(weaveUV.y)*exp(-length(fwidth(weaveUV))); float folds=.5+.5*sin(gu.x*50.+gu.y*.65); diffuseColor.rgb*=(.76+.24*folds)+.022*weave+.018*gn(gw*23.); diffuseColor.a*=.84+folds*.15;');
@@ -162,10 +162,10 @@ function ribbonStrip(rx,ry,z,width,offset,N,material){const p=[],uv=[],idx=[];fo
 export function orbital(rx,ry,width,depth,M,bevel=.018,emitterWidth=.016){
  const g=new T.Group(),N=compactGPU?320:384,w=width/2,d=depth/2,channel=Math.min(.034,width*.22),core=Math.min(channel*.65,Math.max(compactGPU?.021:.008,emitterWidth)),ledZ=w-Math.min(.037,width*.22),cut=Math.min(.012,d*.55);
  const body=ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel);if(compactGPU)body.receiveShadow=false;g.add(body);
- const inner=band(rx,ry,.014,.010,.003,M.metal,-d-(compactGPU?.006:.002),N);inner.position.z=w-.027;if(compactGPU){inner.castShadow=false;inner.receiveShadow=false;}g.add(inner);
+ const inner=band(rx,ry,.014,.010,.003,M.metal,-d-(compactGPU?.006:.002),N);inner.position.z=-w+.022;inner.castShadow=false;inner.receiveShadow=false;g.add(inner);
  const led=ribbonStrip(rx,ry,ledZ,core,-d+cut-.004,N,M.lightBright);led.castShadow=false;led.receiveShadow=false;led.name='Recessed HDR LED core';g.add(led);
  for(const side of [-1,1]){const shoulder=(channel-core)/2-.001;const diffuser=ribbonStrip(rx,ry,ledZ+side*(core/2+shoulder/2+.0005),shoulder,-d+cut-.005,N,M.diffuser);diffuser.castShadow=false;diffuser.receiveShadow=false;g.add(diffuser);}
- const outer=band(rx,ry,.016,.011,.004,M.silver,d+(compactGPU?.008:.004),N);outer.position.z=w-.018;if(compactGPU){outer.castShadow=false;outer.receiveShadow=false;}g.add(outer);return g;
+ const outer=band(rx,ry,.016,.011,.004,M.silver,d+(compactGPU?.008:.004),N);outer.position.z=w-.018;outer.castShadow=false;outer.receiveShadow=false;g.add(outer);return g;
 }
 function lathe(profile,m){const p=[],uv=[],idx=[],N=typeof innerWidth!=='undefined'&&innerWidth<850?96:256,K=profile.length;for(let i=0;i<=N;i++){const a=i/N*TAU;for(let j=0;j<K;j++){const [r,y]=profile[j];p.push(r*Math.cos(a),y,r*Math.sin(a));uv.push(i/N,j/(K-1));}}for(let i=0;i<N;i++)for(let j=0;j<K-1;j++){const a=i*K+j,b=a+K;idx.push(a,a+1,b,b,a+1,b+1);}return mesh(geom(p,uv,idx),m);}
 export function pedestal(radius,height,M,lit=true){

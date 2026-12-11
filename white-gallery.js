@@ -8,7 +8,7 @@ if(architectureOnly){document.body.classList.add('architecture-only');document.b
 import {createPhotographicPipeline} from './temple-photographic.js?v=21';
 import {compactGPU,budgetRatio} from './temple-quality-v5.js?v=16';
 import {referenceTools,captureReference,updateReferenceFrame} from './temple-reference-v4.js?v=11.1';
-import * as sculpture from './sculpted-gallery.js?v=21';
+import * as sculpture from './sculpted-gallery.js?v=22';
 import {entries,finishMaterials} from './inspired-products.js?v=frost-7';
 import {addLiquidRefraction,bindLiquidCamera,updateSurface} from './glass-volume.js?v=14';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
