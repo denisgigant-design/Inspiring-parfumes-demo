@@ -143,3 +143,28 @@ html,body{overflow-x:hidden}.reference-tools{position:fixed;left:12px;top:82px;z
 }
 
 @media(max-width:849px){.hero-stage .prev,.hero-stage .next{color:var(--scent-ink,#795f43);border-color:color-mix(in srgb,var(--scent-tone,#dbc3a5) 25%,#fff);background:linear-gradient(145deg,#fff9,color-mix(in srgb,var(--scent-tone,#dbc3a5) 14%,#f6efe773));}.hero-caption .eyebrow{display:block}.hero-copy .actions>a:active,.hero-stage .prev:active,.hero-stage .next:active{transform:scale(.96)}.collection .hotspots button:focus-visible{opacity:1!important;outline:2px solid #9a714d;background:#fff9;color:#332d26;}}
+
+
+/* Edge-to-edge stages with controls anchored inside each scene. */
+.hero.wrap,.collection .collection-stage{height:100svh;height:100dvh;min-height:0;max-height:none}
+.hero .hero-art,.hero .hero-stage{inset:0;width:100%;height:100%;max-height:none}
+#detail-name,#detail-number,#essence-title,.sizes button[aria-pressed=true]{color:var(--selected-ink,#864415)}
+.hero-stage .round{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #fff9;border-radius:50%;color:var(--scent-ink);background:#faf6efce;box-shadow:0 3px 14px #51443126}
+.hero-stage .round svg{display:block}
+@media(min-width:850px){
+ .hero-copy .actions{display:flex;flex-flow:row wrap;gap:8px;width:min(34vw,480px)}
+ .hero-copy .actions>a{width:auto;min-width:0;padding:12px 16px}
+ .hero-stage .prev{left:auto;right:82px}
+ .hero-stage .next{left:auto;right:26px}
+ .hero-caption{opacity:1}
+ .collection .product-tabs button[aria-pressed=true]{color:var(--pip-ink);background:#fff9;box-shadow:inset 0 0 0 1px var(--pip-tone)}
+}
+@media(max-width:849px){
+ .collection .collection-layout>div:first-child{position:relative}
+ .collection .section-head{position:absolute;inset:0 0 auto;z-index:2;pointer-events:none;background:linear-gradient(#faf7f0cc,transparent)}
+ .collection .section-head>p{max-width:29ch}
+ .collection .product-tabs{position:absolute;inset:auto 10px max(14px,env(safe-area-inset-bottom));width:auto;margin:0;z-index:3}
+ .collection-stage .drag-hint{bottom:82px}
+ .collection-stage .reset{top:128px}
+ .hero-copy .actions>a{border-radius:8px}
+}

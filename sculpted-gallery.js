@@ -32,7 +32,9 @@ function surface(kind,c,r,metal=0,family='calacatta'){
   const m=physical(c,r,metal);const stone=kind==='marble'||kind==='floor'||kind==='fin';const maps=stone?marbleMaps(family):null;if(maps){m.map=maps.color;m.roughnessMap=maps.roughness;m.normalMap=maps.normal;m.normalScale.set(.10,.10);}const u={galleryVeins:uniform(1),galleryTexture:uniform(1),galleryAtmosphere:uniform(.006),galleryClothMotion:uniform(1),galleryClothSpeed:uniform(1),galleryEnv:uniform(1),galleryMineral:uniform(1),galleryRoughnessVariation:uniform(.045),gallerySilkBack:uniform(1),gallerySpill:uniform(1),gallerySpillRadius:uniform(2.3),gallerySpillDistance:uniform(.17),galleryLedPower:uniform(1),galleryIndirect:uniform(1),galleryVeinContrast:uniform(1),galleryAlbedo:uniform(0),gallerySpillCenter:uniform(new T.Vector3()),gallerySpillColor:uniform(new T.Color('#ffe4bd')),galleryContact:uniform(1),galleryDaylight:uniform(1),gallerySide:uniform(0),galleryOcclusionPoints:uniform(Array.from({length:5},()=>new T.Vector3(100,100,0)))};m.userData.calibration=u;m.customProgramCacheKey=()=> 'inspired-materials-v13-'+kind+(compactGPU?'-mobile':'-desktop');
   const bump=microTexture(kind==='metal'?'metal':kind==='fabric'?'fabric':'stone');
   if(bump&&!compactGPU){m.bumpMap=bump;m.bumpScale=kind==='metal'?.0025:kind==='fabric'?.012:kind==='satin'?.0035:.004;}
-  if(kind==='fabric'){m.transparent=true;m.opacity=.86;m.depthWrite=false;m.forceSinglePass=true;m.sheen=.95;m.sheenColor.set('#fff5e7');m.sheenRoughness=.38;m.ior=1.46;m.anisotropy=.35;}
+  if(kind==='fabric'){m.transparent=true;m.opacity=.72;m.depthWrite=false;m.forceSinglePass=true;m.sheen=.95;m.sheenColor.set('#fff5e7');m.sheenRoughness=.50;m.ior=1.46;m.anisotropy=.35;}
+  const optical={color:uniform(new T.Color('#f36c01')),strength:uniform(1)};
+  m.userData.bottleReflection=optical;
   m.onBeforeCompile=s=>{
     s.uniforms.galleryClock=timeUniform;Object.assign(s.uniforms,u);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 gw; varying vec2 gu; uniform float galleryClock; uniform float galleryClothMotion; uniform float galleryClothSpeed;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+(kind==='fabric'?'transformed.z+=sin(position.x*1.9+galleryClock*.503*galleryClothSpeed)*uv.y*uv.y*.025*galleryClothMotion; transformed.x+=cos(position.x*.83+galleryClock*1.068*galleryClothSpeed)*uv.y*uv.y*.008*galleryClothMotion; ':'')+'gw=(modelMatrix*vec4(transformed,1.)).xyz; gu=uv;');
@@ -50,7 +52,7 @@ function surface(kind,c,r,metal=0,family='calacatta'){
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat brushR=gn(vec3(gu.x*7.,gu.y*640.,0.)); roughnessFactor=clamp(roughnessFactor+(brushR-.5)*.105,.075,.32);');
     }else if(kind==='satin'||kind==='fin'){s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat mineral=gn(gw*9.); diffuseColor.rgb*=.985+.025*mineral;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(gn(gw*14.)-.5)*galleryRoughnessVariation*2.,.09,.5);');
     }else if(kind==='fabric'){
-      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat weave=sin(gu.x*1100.)*sin(gu.y*1150.); float folds=.5+.5*sin(gu.x*50.+gu.y*.65); diffuseColor.rgb*=(.76+.24*folds)+.022*weave+.018*gn(gw*23.); diffuseColor.a*=.84+folds*.15;');
+      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec2 weaveUV=gu*vec2(1100.,1150.);float weave=sin(weaveUV.x)*sin(weaveUV.y)*exp(-length(fwidth(weaveUV))); float folds=.5+.5*sin(gu.x*50.+gu.y*.65); diffuseColor.rgb*=(.76+.24*folds)+.022*weave+.018*gn(gw*23.); diffuseColor.a*=.84+folds*.15;');
     }else{
       s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat fineGrain=gn(gw*39.); float broadGrain=gf(gw*.9); diffuseColor.rgb*=.965+.022*fineGrain+.025*broadGrain;');
     }
@@ -68,6 +70,22 @@ function surface(kind,c,r,metal=0,family='calacatta'){
       if(kind==='satin')finish+='float edgeDist=abs(gu.y);float edgeGlow=.65*exp(-edgeDist/max(.015,gallerySpillDistance*.28))+.35*exp(-edgeDist/max(.025,gallerySpillDistance));outgoingLight+=gallerySpill*galleryLedPower*gallerySpillColor*edgeGlow*.38*diffuseColor.rgb;';
       if(kind==='fin')finish+='float innerGlow=pow(max(0.,cos(gu.x*12.56636)),8.)*(.25+.75*exp(-gu.y*2.1));outgoingLight+=gallerySpill*galleryLedPower*gallerySpillColor*.48*innerGlow;';
       if(kind==='floor'||kind==='marble')finish+='float ringDistance=abs(length(gw.xz-gallerySpillCenter.xz)-gallerySpillRadius); float stripFalloff=exp(-ringDistance/max(.03,gallerySpillDistance*1.8))*exp(-abs(gw.y-gallerySpillCenter.y)/max(.03,gallerySpillDistance));outgoingLight+=gallerySpillColor*stripFalloff*gallerySpill*galleryLedPower*.68*diffuseColor.rgb;';
+    }
+    if(kind==='satin'||stone||kind==='metal'){
+      s.uniforms.flaconTint=optical.color;
+      s.uniforms.flaconVisible=optical.strength;
+      s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 flaconTint; uniform float flaconVisible;');
+      // A soft local reflection of the illuminated fill, projected along the
+      // reflected view ray. The planar floor pass supplies its own reflection.
+      if(kind!=='floor')finish+=`
+        vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+        vec3 toBottle=gallerySpillCenter+vec3(0.,1.75,0.)-gw;
+        float along=dot(toBottle,ray);
+        vec3 miss=toBottle-ray*along;
+        float blur=.12+roughnessFactor*length(toBottle)*.65;
+        vec3 q=max(abs(miss)-vec3(.48,1.,.28),vec3(0.))/blur;
+        float reflection=exp(-dot(q,q))*smoothstep(.0,.55,along)/(1.+.13*dot(toBottle,toBottle));
+        outgoingLight+=flaconVisible*reflection*(flaconTint*.72+vec3(.11,.065,.028));`;
     }
     s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',finish+'outgoingLight=mix(outgoingLight,diffuseColor.rgb,clamp(galleryAlbedo,0.,1.));'+'\n#include <opaque_fragment>');
   };return m;
@@ -98,6 +116,10 @@ export function materials(){
        #include <opaque_fragment>`);
  };
  M.stone.customProgramCacheKey=()=> 'polished-display-footprint';
+ for(const m of [M.wall,M.curvedWall,M.fluted]){
+   m.clearcoat=.54;m.clearcoatRoughness=.13;
+ }
+ M.ring.metalness=.42;M.ring.clearcoat=.72;M.ringEdge.metalness=.65;
  M.metal.anisotropy=.65;M.silver.anisotropy=.30;M.curvedWall.userData.calibration.galleryVeins.value=.38;M.fluted.userData.calibration.galleryVeins.value=.28;M.floor.normalScale.set(.055,.055);M.stone.normalScale.set(.075,.075);M.stoneSide.normalScale.set(.10,.10);M.fin.normalScale.set(.07,.07);M.wall.normalScale.set(.09,.09);M.fluted.normalScale.set(.08,.08);return M;
 }
 // Parallel frame for a planar ellipse: tangent, true ellipse normal and fixed binormal.
@@ -186,3 +208,4 @@ export function floor(scene,M,mobile){
  const original=r.onBeforeRender;let last=-Infinity,active=false;r.onBeforeRender=function(renderer,scene,camera,...rest){const now=performance.now();if(active||renderer.getRenderTarget()!==(this.userData.mainTarget||null)||(this.userData.presentationCamera&&camera!==this.userData.presentationCamera)||(!this.userData.productMoving && now-last<1000/Math.max(1,controls.frequency.value)))return;last=now;active=true;base.visible=false;try{original.call(this,renderer,scene,camera,...rest);}finally{base.visible=true;active=false;}};
  scene.add(r);return r;
 }
+
