@@ -91,15 +91,24 @@ export function finishMaterials(bottle, product, THREE, maxAnisotropy) {
       mesh.material.side = 0;
       mesh.material.transparent = false;
       mesh.material.depthWrite = true;
-      mesh.material.envMapIntensity = .91;
+      // Keep the original material tint and physical shell; only refine its optical finish.
+      mesh.material.envMapIntensity = 1.10;
       mesh.material.ior = 1.49;
       mesh.material.specularIntensity = 1;
+      if (mesh.material.isMeshPhysicalMaterial) {
+        mesh.material.clearcoat = 0;
+      }
       THREE.addLiquidRefraction(mesh, mesh.userData.liquid, product);
     }
     if (material.name === 'Polished black closure') {
-      material.roughness = .095;
+      material.roughness = .105;
       material.metalness = 0;
-      material.envMapIntensity = 1.3;
+      material.envMapIntensity = 1.38;
+      if (material.isMeshPhysicalMaterial) {
+        material.clearcoat = .30;
+        material.clearcoatRoughness = .065;
+        material.specularIntensity = 1;
+      }
     }
   });
 }
