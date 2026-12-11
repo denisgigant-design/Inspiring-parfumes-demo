@@ -112,7 +112,7 @@ export function materials(){
        float contact=exp(-dot(outside,outside)*65.);
        vec2 penumbra=(delta/size-vec2(.32,-.17))/vec2(.82,.43);
        float castShade=exp(-dot(penumbra,penumbra)*1.5);
-       outgoingLight*=1.-min(.66,galleryContact*(.30*contact+.18*castShade))*step(.01,bottleFoot.z);
+       outgoingLight*=1.-min(.66,galleryContact*(.36*contact+.22*castShade))*step(.01,bottleFoot.z);
        #include <opaque_fragment>`);
  };
  M.stone.customProgramCacheKey=()=> 'polished-display-footprint';
