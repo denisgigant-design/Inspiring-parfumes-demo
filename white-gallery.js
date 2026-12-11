@@ -1,8 +1,8 @@
 import {collectionRibbons, collectionBotanical} from './collection-refinement.js?v=21';
 import {podiumReflection, productReflectionLayer} from './podium-reflection.js?v=14';
 import * as T from './three-showroom.js?v=9.1';
-import {defaults,ribbonSpecs,podiumSpecs} from './temple-config.js?v=32';
-import {registerCalibration} from './temple-calibration.js?v=32';
+import {defaults,ribbonSpecs,podiumSpecs} from './temple-config.js?v=35';
+import {registerCalibration} from './temple-calibration.js?v=35';
 const params=new URLSearchParams(location.search),testing=params.has('verify'),architectureOnly=params.get('architecture')==='1',inspectionScene=params.get('scene')==='collection'?'collection':'hero';
 if(architectureOnly){document.body.classList.add('architecture-only');document.body.dataset.scene=inspectionScene;}
 import {createPhotographicPipeline} from './temple-photographic.js?v=25';
