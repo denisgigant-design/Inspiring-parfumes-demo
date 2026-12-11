@@ -61,3 +61,9 @@ body.architecture-only .scroll-overlap-run>.scroll-overlap-out{position:relative
 /* Keep the floating HUD below the main bottle on short mobile viewports. */
 @media(max-width:849px){#collection .floating-detail .floating-identity{max-width:58%;bottom:125px}#collection .floating-detail .floating-actions{bottom:76px}#collection .floating-detail .purchase{bottom:76px}#collection .floating-detail #detail-name{font-size:clamp(23px,6.1vw,38px)}#collection .floating-detail .purchase #add{min-width:40px}}
 @media(max-width:390px){#collection .floating-detail .purchase #add span:not([aria-hidden]){display:none}#collection .floating-detail .purchase #add{width:42px;padding:8px}#collection .floating-detail .floating-actions{gap:4px}}
+
+/* Use compositor-friendly opacity instead of filtering live WebGL canvases. */
+.scroll-overlap-run>.scroll-overlap-out{transform:translate3d(0,var(--overlap-y,0px),0) scale(var(--overlap-scale,1));filter:none;opacity:var(--overlap-alpha,1);will-change:auto}
+.scroll-overlap-run>.scroll-overlap-out.overlap-moving{will-change:transform,opacity}
+.scroll-overlap-run>.scroll-overlap-in{box-shadow:0 -10px 24px #21170d38}
+@media(prefers-reduced-motion:reduce){.scroll-overlap-run>.scroll-overlap-out{opacity:1!important;transform:none!important}}
