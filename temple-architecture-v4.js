@@ -70,7 +70,7 @@ export function heroArchitecture(scene,M){
  for(const [x,w,zz] of [[-5.7,1.5,-5.95],[-4.55,.8,-6.12],[-.65,1.05,-6.15],[3.85,1.5,-5.75],[7.3,1.6,-5.8]])flutes(g,M,x,w,zz,H);
  for(const side of [-1,1])add(g,patch(56,1,(u,v)=>{const a=lerp(0,PI/2,u);return[side*(10.3-2.0*Math.sin(a)),v*H,-6.9+13*(1-Math.cos(a))];},M.wall),'Curved side-wall return');
  ceiling(g,M);
- for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,8.15,M,side);c.position.set(side*(innerWidth<850?2.30:side>0?4.10:3.80),0,1.7);c.rotation.y=side*.19;add(g,c,side<0?'Left draped silk':'Right draped silk');}
+ for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,8.15,M,side);c.position.set(side*(innerWidth<850?2.30:side>0?4.10:3.80),0,3.55);c.rotation.y=side*.08;add(g,c,side<0?'Left draped silk':'Right draped silk');}
  return g;
 }
 function bayDepth(x,centres){let d=0;for(const c of centres){const t=Math.abs(x-c);d=Math.max(d,.30*(1-smooth((t-.38)/.52)));}return d;}
