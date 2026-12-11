@@ -77,7 +77,7 @@ if(product&&scene==='hero'&&!desktopTouch){
  }
  const oldFrame=await page.evaluate(()=>window.__templeLastFrame.hero.frames);
  await page.locator('#hero-pips button').nth(1).click();
- await page.waitForFunction(f=>{const s=window.__inspiredTemples.hero.scene;let visible=false;s.traverse(o=>{if(!o.isMesh||!o.userData.liquid)return;let p=o;while(p&&p.visible)p=p.parent;if(!p)visible=true;});return visible&&window.__templeLastFrame.hero.frames>f+1;},oldFrame);
+ await page.waitForFunction(f=>{const s=window.__inspiredTemples.hero.scene;let visible=false;s.traverse(o=>{if(!o.isMesh||!o.userData.liquid)return;let p=o;while(p&&p.visible)p=p.parent;if(!p)visible=true;});return visible&&window.__templeLastFrame.hero.renderedKey==='rose'&&window.__templeLastFrame.hero.frames>f;},oldFrame);
  const finalImage=await page.evaluate(()=>window.__templeCapturedFrame.hero);
  await fs.writeFile(dir+'/'+name+'-fragrance-change.png',Buffer.from(finalImage.split(',')[1],'base64'));
 }
