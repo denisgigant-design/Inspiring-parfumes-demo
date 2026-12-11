@@ -1,0 +1,33 @@
+name: Apple WebKit compatibility
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'index.html'
+      - 'white-gallery.js'
+      - 'showroom-overlap.js'
+      - 'verify-webkit.mjs'
+      - '.github/workflows/apple-webkit.yml'
+jobs:
+  webkit:
+    runs-on: macos-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [mac, iphone]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install webkit
+      - run: |
+          python3 -m http.server 8765 > /tmp/temple-server.log 2>&1 &
+          node verify-webkit.mjs ${{ matrix.profile }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: webkit-${{ matrix.profile }}
+          path: webkit-verification/
