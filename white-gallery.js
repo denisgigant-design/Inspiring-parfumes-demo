@@ -22,18 +22,18 @@ let selected=byKey('galet'), heroIndex=full.indexOf(selected), size=100, gallery
 const priceFor=(p,s)=>p.key==='iris'||s===100?p.price:Math.round(p.price*({30:.42,50:.62}[s]||1)/5)*5;
 function btn(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b;}
 function mark(){for(const b of $$('[data-product]'))b.setAttribute('aria-pressed',String(b.dataset.product===(b.closest('#hero-pips')?full[heroIndex].key:selected.key)));for(const b of $$('#hotspots button'))b.setAttribute('aria-pressed',String(b.dataset.key===galleryFocus));}
-function detail(p){document.documentElement.style.setProperty('--selected-ink',scentInk[p.key]);selected=p;size=100;$('#detail-number').textContent='SELECTED / 0'+(products.indexOf(p)+1);$('#profile-appearance').textContent=p.key==='iris'?'Four miniature fragrances':p.desc;$('#detail-name').textContent=p.name;$('#detail-image').src=p.img;$('#detail-desc').textContent=p.desc;$('#essence-title').textContent=p.name;$('#essence-image').src=p.img;$('#essence-image').alt=p.name;$('#essence-desc').textContent=p.desc;$('#sizes').replaceChildren();for(const n of p.key==='iris'?[100]:[30,50,100]){const b=btn(p.key==='iris'?'4 vials':n+' ml',()=>{size=n;for(const x of $$('#sizes button'))x.setAttribute('aria-pressed',String(x===b));$('#price').textContent=money(priceFor(p,size));});b.setAttribute('aria-pressed',String(n===size));$('#sizes').append(b);}$('#price').textContent=money(priceFor(p,size));$('#vial-status').textContent=p.key==='iris'?'Four fragrances in the original Discovery Set.':p.name+' — explore its matching discovery sample.';mark();}
+function detail(p){document.documentElement.style.setProperty('--selected-ink',scentInk[p.key]);document.documentElement.style.setProperty('--selected-glow',p.tone);selected=p;size=100;$('#detail-number').textContent='SELECTED / 0'+(products.indexOf(p)+1);$('#profile-appearance').textContent=p.key==='iris'?'Four miniature fragrances':p.desc;$('#detail-name').textContent=p.name;$('#detail-image').src=p.img;$('#detail-desc').textContent=p.desc;$('#essence-title').textContent=p.name;$('#essence-image').src=p.img;$('#essence-image').alt=p.name;$('#essence-desc').textContent=p.desc;$('#sizes').replaceChildren();for(const n of p.key==='iris'?[100]:[30,50,100]){const b=btn(p.key==='iris'?'4 vials':n+' ml',()=>{size=n;for(const x of $$('#sizes button'))x.setAttribute('aria-pressed',String(x===b));$('#price').textContent=money(priceFor(p,size));});b.setAttribute('aria-pressed',String(n===size));$('#sizes').append(b);}$('#price').textContent=money(priceFor(p,size));$('#vial-status').textContent=p.key==='iris'?'Four fragrances in the original Discovery Set.':p.name+' — explore its matching discovery sample.';mark();}
 const panel=$('#bottle-detail');
 const expand=panel.querySelector('.detail-expand');
 function expandDetail(open){
  panel.classList.toggle('expanded',open);
  expand.setAttribute('aria-expanded',String(open));
- expand.textContent=open?'Less':'Details';
+ expand.innerHTML=open?'Info <span aria-hidden="true">−</span>':'Info <span aria-hidden="true">+</span>';$('#floating-profile').hidden=!open;
 }
 expand.onclick=()=>expandDetail(!panel.classList.contains('expanded'));
 let panelTrigger;
 function closeDetail(){
-  panel.hidden=true;
+  panel.hidden=true;expandDetail(false);
   if(panel.contains(document.activeElement))panelTrigger?.focus({preventScroll:true});
 }
 $('.detail-close').onclick=closeDetail;
