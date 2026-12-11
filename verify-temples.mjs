@@ -22,9 +22,21 @@ await page.waitForFunction(s=>!!window.__templeLastFrame?.[s]&&!!window.__temple
  if((await panel.locator('h3').innerText())!=='Layton')throw Error('Wrong fragrance details');
  await page.waitForFunction(count=>window.__templeLastFrame.collection.frames>count,initialFrame);
  if(mobile){
-   const strip=await panel.boundingBox();
-   const bottle=await page.locator('#hotspots button[data-key="terre"]').boundingBox();
-   if(strip.height>88||strip.y<bottle.y+bottle.height-2)throw Error('Collapsed detail strip covers the selected bottle');
+   // The new overlay is a transparent, pointer-events:none positioning surface.
+   // Test actual controls and their hit areas instead of the full-viewport wrapper.
+   const hud=await page.evaluate(()=>{
+     const overlay=document.querySelector('#bottle-detail'),bottle=document.querySelector('#hotspots button[data-key="terre"]');
+     const b=bottle.getBoundingClientRect(),at=(x,y)=>document.elementFromPoint(x,y),blocked=[];
+     for(const fx of [.25,.5,.75])for(const fy of [.2,.45,.65]){
+       const hit=at(b.left+b.width*fx,b.top+b.height*fy);
+       if(hit?.closest('#bottle-detail'))blocked.push(hit.id||hit.className);
+     }
+     const controls=[...overlay.querySelectorAll('.floating-actions button,.purchase button,.detail-close')].map(e=>{const r=e.getBoundingClientRect();return {label:e.getAttribute('aria-label')||e.textContent.trim(),left:r.left,right:r.right,width:r.width,height:r.height}});
+     return {blocked,controls,background:getComputedStyle(overlay).backgroundColor,pointerEvents:getComputedStyle(overlay).pointerEvents};
+   });
+   if(hud.pointerEvents!=='none'||hud.background!=='rgba(0, 0, 0, 0)'||hud.blocked.length)throw Error('Floating controls obstruct the selected bottle: '+JSON.stringify(hud));
+   if(hud.controls.some(c=>c.left<0||c.right>390+1||c.width<30||c.height<30))throw Error('Floating controls outside mobile viewport: '+JSON.stringify(hud.controls));
+   report.floatingControls=hud;
  }
  await page.evaluate(async()=>{
    const r=window.__inspiredTemples.collection.renderer,img=new Image();
@@ -32,7 +44,10 @@ await page.waitForFunction(s=>!!window.__templeLastFrame?.[s]&&!!window.__temple
    img.style.cssText='display:block;width:100%;height:100%;object-fit:fill';r.domElement.replaceWith(img);
  });
  await page.screenshot({path:dir+'/'+name+'-selected.png',animations:'disabled'});
- if(mobile)await panel.getByRole('button',{name:'Details',exact:true}).click();
+ await panel.getByRole('button',{name:'Info',exact:true}).click();
+ await panel.locator('#floating-profile').waitFor({state:'visible'});
+ await panel.getByRole('button',{name:'Info',exact:true}).click();
+ await panel.locator('#floating-profile').waitFor({state:'hidden'});
  await panel.getByRole('button',{name:'50 ml'}).click();
  await panel.locator('#add').click();
  if((await page.locator('#bag-count').innerText())!=='1')throw Error('Bag did not update');
@@ -68,7 +83,7 @@ if(product&&scene==='hero'&&!desktopTouch){
 }
 if(name==='product-mobile'&&process.env.GITHUB_ACTIONS){
  const base='https://denisgigant-design.github.io/Inspiring-parfumes-demo/';
- const files=['index.html','white-gallery.js','sculpted-gallery.js','temple-architecture-v4.js','glass-volume.js','inspired-products.js'];
+ const files=['index.html','white-gallery.js','sculpted-gallery.js','temple-architecture-v4.js','glass-volume.js','inspired-products.js','showroom-overlap.css','showroom-overlap.js'];
  const source=await Promise.all(files.map(path=>fs.readFile(path,'utf8')));
  for(let attempt=0;attempt<7;attempt++){
    const live=await Promise.all(files.map(async path=>{
