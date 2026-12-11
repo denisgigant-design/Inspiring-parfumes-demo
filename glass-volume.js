@@ -64,14 +64,14 @@ export function addLiquidRefraction(mesh, definition, product) {
   const clearGlass = ['galet','rose'].includes(product.key) && !definition.cylinder;
   const eye=new Vector3();
   const uniforms={
-    finishDensity:{value:clearGlass ? .28 : .83},idleMotion:{value:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1},bottleEye:{value:eye},fluidMin:{value:new Vector3(...b.slice(0,3))},
+    finishDensity:{value:clearGlass ? .18 : .74},idleMotion:{value:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1},bottleEye:{value:eye},fluidMin:{value:new Vector3(...b.slice(0,3))},
     fluidMax:{value:new Vector3(...b.slice(3))},fluidTint:{value:new Color(definition.color)},
     fluidMotion:{value:product.fluidMotion},fluidLight:product.fluidLight,
     taper:{value:definition.taper??[0,0]},heel:{value:definition.heel??[0,0]},cornerCut:{value:definition.chamfer??0},heelBevel:{value:definition.heel ? 0 : (definition.chamfer ? .016 : 0)},
     fillHeight:{value:definition.level},cylindrical:{value:definition.cylinder?1:0}
   };
   mesh.userData.liquidEye=eye;
-  mesh.material.customProgramCacheKey=()=>'gradient-frost-v7';
+  mesh.material.customProgramCacheKey=()=>'gradient-frost-v8';
   mesh.material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms,{frost:finish.frost, blur:finish.blur, whiteness:finish.whiteness, opacityControl:finish.opacity});
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 bottlePoint, glassNormal;')
@@ -106,7 +106,7 @@ export function addLiquidRefraction(mesh, definition, product) {
           material.thickness+liquidThickness,vec3(1.),10000.);
         totalDiffuse=mix(totalDiffuse,throughFluid.rgb,wet*.87);
       }
-      totalDiffuse=totalDiffuse*pass+fluidTint*wet*(.13+.035*min(fluidLight,2.))*mix(1.,.24,reverseView);
+      totalDiffuse=totalDiffuse*pass+fluidTint*wet*(.13+.085*min(fluidLight,2.))*mix(1.,.24,reverseView);
       // Diffuse scattering is strongest in the thick heel, with softer shoulders.
       vec3 scatter=mix(totalDiffuse*.73,vec3(.91,.88,.84),whiteness);
       totalDiffuse=mix(totalDiffuse,scatter,satin);
