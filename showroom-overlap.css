@@ -1,0 +1,59 @@
+
+/* Independent glass controls, never a single opaque detail card. */
+#collection{--selected-glow:#e9a44c;isolation:isolate}
+#collection .collection-layout{position:relative}
+#collection #bottle-detail.floating-detail[hidden]{display:none!important}
+#collection #bottle-detail.floating-detail:not([hidden]){display:block!important;position:absolute!important;inset:0!important;transform:none!important;translate:none!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;pointer-events:none;z-index:7;animation:none!important}
+#collection .floating-detail .floating-identity{position:absolute;left:clamp(20px,4vw,70px);bottom:clamp(115px,15%,180px);max-width:38%;pointer-events:none;display:grid;gap:7px}
+#collection .floating-detail #detail-number{font-size:9px;letter-spacing:.22em;text-transform:uppercase;display:block!important;color:var(--selected-ink,#855a31);text-shadow:0 0 12px var(--selected-glow,#e9a44c)}
+#collection .floating-detail #detail-name{display:block!important;font-family:Italiana,Georgia,serif;font-size:clamp(34px,4.7vw,72px);line-height:.96;font-weight:400;letter-spacing:-.04em;margin:0;color:var(--selected-ink,#855a31);text-shadow:0 0 14px color-mix(in srgb,var(--selected-glow,#e9a44c) 72%,transparent),0 0 34px color-mix(in srgb,var(--selected-glow,#e9a44c) 36%,transparent),0 1px 2px #fff9}
+#collection .floating-detail .floating-actions{position:absolute;left:clamp(20px,4vw,70px);bottom:clamp(68px,8.5%,106px);display:flex;align-items:center;gap:7px;pointer-events:none}
+#collection .floating-detail .sizes{display:flex!important;gap:7px;margin:0!important;padding:0!important;border:0!important;flex-wrap:nowrap}
+#collection .floating-detail .sizes button,#collection .floating-detail .detail-expand,#collection .floating-detail .detail-close,#collection .floating-detail .purchase #add{pointer-events:auto;min-height:44px;min-width:44px;display:inline-flex!important;align-items:center;justify-content:center;gap:8px;margin:0!important;padding:9px 13px;border-radius:24px!important;border:1px solid #fff9!important;background:linear-gradient(145deg,#fff7,#f9f2e21a)!important;color:#493b2d!important;box-shadow:0 4px 16px #2c201516,inset 0 1px 0 #fff8,0 0 12px color-mix(in srgb,var(--selected-glow,#e9a44c) 18%,transparent)!important;backdrop-filter:blur(7px) saturate(115%)!important;-webkit-backdrop-filter:blur(7px) saturate(115%)!important;font:500 11px/1.1 "DM Sans",sans-serif;white-space:nowrap;transition:box-shadow .25s,transform .2s,background .25s}
+#collection .floating-detail .sizes button[aria-pressed=true]{color:var(--selected-ink,#855a31)!important;border-color:color-mix(in srgb,var(--selected-glow,#e9a44c) 54%,white)!important;box-shadow:0 0 13px color-mix(in srgb,var(--selected-glow,#e9a44c) 55%,transparent),inset 0 0 8px #fff9!important;background:#fff8!important}
+#collection .floating-detail .purchase{position:absolute!important;right:clamp(20px,4vw,70px);bottom:clamp(68px,8.5%,106px);display:flex!important;flex-direction:column;align-items:flex-end;gap:9px;pointer-events:none;border:0!important;padding:0!important;margin:0!important;background:none!important}
+#collection .floating-detail .purchase strong{font:400 clamp(18px,2.4vw,31px)/1 Italiana,Georgia,serif;color:#3e3024;text-shadow:0 0 12px #fff}
+#collection .floating-detail .purchase #add{min-height:48px;padding:12px 18px;font-size:12px}
+#collection .floating-detail .detail-close{position:absolute!important;inset:clamp(16px,4%,40px) clamp(20px,4vw,70px) auto auto!important;width:44px;height:44px;padding:0;font:25px/1 Georgia,serif}
+#collection .floating-detail .floating-profile[hidden]{display:none!important}
+#collection .floating-detail .floating-profile:not([hidden]){position:absolute;bottom:calc(clamp(115px,15%,180px) + 60px);left:clamp(20px,4vw,70px);width:min(270px,75vw);max-height:34dvh;overflow:auto;pointer-events:auto;padding:17px;border-radius:15px;background:#fff9;border:1px solid #fff9;box-shadow:0 10px 24px #291b1922;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#collection .floating-detail .floating-profile p{display:block!important;margin:0 0 8px;font-size:13px;line-height:1.4}
+#collection .floating-detail .floating-profile .profile{display:block!important;margin:10px 0;padding:0;font-size:11px}
+#collection .floating-detail .floating-profile .profile div{display:block}
+#collection .floating-detail .floating-profile img{display:none!important}
+#collection .floating-detail button:active{transform:scale(.94)}
+#collection .product-tabs{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;gap:6px!important}
+#collection .product-tabs button{border:1px solid #fff8!important;background:linear-gradient(145deg,#ffffff70,#e9e1d52b)!important;border-radius:15px!important;box-shadow:0 4px 15px #55463816,inset 0 1px 0 #fff9!important;-webkit-backdrop-filter:blur(7px)!important;backdrop-filter:blur(7px)!important}
+#collection .product-tabs button[aria-pressed=true]{color:var(--pip-ink,#805b34)!important;border-color:color-mix(in srgb,var(--pip-tone,#e9a44c) 57%,white)!important;box-shadow:0 0 13px color-mix(in srgb,var(--pip-tone,#e9a44c) 55%,transparent),inset 0 1px 0 #fff9!important}
+#collection .product-tabs button[aria-pressed=true]:before{box-shadow:0 0 10px var(--pip-tone,#e9a44c)}
+@media(max-width:849px){
+ #collection .floating-detail .floating-identity{left:13px;bottom:132px;max-width:65%;gap:3px}
+ #collection .floating-detail #detail-name{font-size:clamp(24px,6.6vw,42px)}
+ #collection .floating-detail #detail-number{font-size:8px}
+ #collection .floating-detail .floating-actions{left:12px;bottom:79px;gap:5px}
+ #collection .floating-detail .sizes{gap:4px}
+ #collection .floating-detail .sizes button,#collection .floating-detail .detail-expand{font-size:9px;min-width:39px;min-height:38px;padding:6px 7px}
+ #collection .floating-detail .purchase{right:12px;bottom:79px;gap:5px}
+ #collection .floating-detail .purchase strong{font-size:17px}
+ #collection .floating-detail .purchase #add{font-size:10px;min-height:40px;padding:7px 10px;gap:4px}
+ #collection .floating-detail .purchase #add svg{width:15px;height:15px}
+ #collection .floating-detail .purchase #add span[aria-hidden]{display:none}
+ #collection .floating-detail .detail-close{top:12px!important;right:12px!important;min-width:38px;min-height:38px;width:38px;height:38px}
+ #collection .floating-detail .floating-profile:not([hidden]){left:12px;bottom:187px;max-height:30dvh}
+ #collection .collection-stage .drag-hint{bottom:63px;font-size:7px}
+ #collection .product-tabs{gap:4px!important;bottom:12px}
+ #collection .product-tabs button{border-radius:11px!important;min-height:45px}
+}
+@media(max-width:360px){#collection .floating-detail .purchase #add span:not([aria-hidden]){display:none}#collection .floating-detail .purchase #add{width:44px}#collection .floating-detail .floating-actions{gap:4px}}
+/* Scroll-controlled overlap. Native scrolling, no scroll trapping, no duplicated live canvas. */
+html.has-scroll-overlap,html.has-scroll-overlap body{overflow-x:clip!important}
+html.has-scroll-overlap main#top{overflow:visible!important;background:#211910}
+.scroll-overlap-run{position:relative;isolation:isolate;background:#211910}
+.scroll-overlap-run>.scroll-overlap-out{position:sticky!important;top:var(--overlap-top,0px);z-index:1!important;transform-origin:50% 25%;transform:translateY(calc(-85px * var(--scroll-overlap,0))) scale(calc(1 - .045 * var(--scroll-overlap,0)));filter:brightness(calc(1 - .32 * var(--scroll-overlap,0)));will-change:transform;backface-visibility:hidden}
+.scroll-overlap-run>.scroll-overlap-in{position:relative;z-index:2;isolation:isolate;background:#f0e9dd;box-shadow:0 -16px 42px #21170d50}
+.scroll-overlap-run>.scroll-overlap-in>.ip-campaign:first-child{margin:0}
+.scroll-overlap-run>.scroll-overlap-in>.strip{background:#e8dfd3}
+.scroll-overlap-run>.scroll-overlap-in>.ip-campaign{overflow:hidden}
+body.architecture-only .scroll-overlap-run{display:contents}
+body.architecture-only .scroll-overlap-run>.scroll-overlap-out{position:relative!important;transform:none!important;filter:none!important}
+@media(prefers-reduced-motion:reduce){.scroll-overlap-run>.scroll-overlap-out{position:relative!important;transform:none!important;filter:none!important;will-change:auto}.scroll-overlap-run>.scroll-overlap-in{box-shadow:none}}
