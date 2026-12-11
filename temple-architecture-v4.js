@@ -62,7 +62,7 @@ function sweep(g,M,side,layer,centres){
 export function collectionArchitecture(scene,M){
  const g=new T.Group();scene.add(g);
  add(g,patch(120,1,(u,v)=>{const a=(u-.5)*2.1;return[11*Math.sin(a),v*11.5,-2.1-9*Math.cos(a)];},M.wall),'Curved continuous background');
- const centres=innerWidth<850?[-2.1,-.72,.72,2.1]:[-4.8,-2.7,2.7,4.8];
+ const centres=innerWidth<850?[-2.45,-1.30,1.30,2.45]:[-4.8,-2.7,2.7,4.8];
  for(const side of [-1,1])for(const layer of [1,0])sweep(g,M,side,layer,centres);
  // Central ivory alcove has a recessed horizontal ellipse integrated into a curved surface.
  const rx=2.15,ry=.64,cy=4.43,z=-2.7;
