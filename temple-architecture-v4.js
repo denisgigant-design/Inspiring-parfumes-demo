@@ -49,7 +49,10 @@ function silk(w,h,M,side){
    temp.computeVertexNormals();poses.push(pose);normals.push(temp.attributes.normal);temp.dispose();
  }
  geometry.morphAttributes.position=poses;geometry.morphAttributes.normal=normals;
- curtain.updateMorphTargets();curtain.frustumCulled=false;curtain.receiveShadow=false;
+ curtain.updateMorphTargets();curtain.frustumCulled=false;curtain.receiveShadow=false;curtain.castShadow=false;
+ // Render only the nearest fold: alpha-blending intersecting triangles in mesh order creates horizontal bands.
+ const depthMaterial=new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,opacity:1,colorWrite:false,depthWrite:true,depthTest:true});depthMaterial.forceSinglePass=true;
+ const depth=new T.Mesh(geometry,depthMaterial);depth.name='Silk nearest-fold depth pass';depth.frustumCulled=false;depth.castShadow=false;depth.receiveShadow=false;depth.renderOrder=30;depth.morphTargetInfluences=curtain.morphTargetInfluences;curtain.add(depth);curtain.renderOrder=31;
  curtain.userData.applyWind=(seconds,strength)=>{
    const gust=(.78+.22*Math.sin(seconds*.60+side*.35))*strength;
    for(let wave=0;wave<2;wave++){
@@ -72,18 +75,14 @@ export function heroArchitecture(scene,M){
  for(const side of [-1,1]){const c=silk(mobile()?2.35:3.3,8.15,M,side);c.position.set(side*(innerWidth<850?2.30:side>0?4.10:3.80),0,1.7);c.rotation.y=side*.19;add(g,c,side<0?'Left draped silk':'Right draped silk');}
  return g;
 }
-function bayDepth(x,centres){let d=0;for(const c of centres){const t=Math.abs(x-c);d=Math.max(d,.48*(1-smooth((t-.58)/.20)));}return d;}
+function bayDepth(x,centres){let d=0;for(const c of centres){const t=Math.abs(x-c);d=Math.max(d,.30*(1-smooth((t-.38)/.52)));}return d;}
 function sweep(g,M,side,layer,centres){
  const xfn=u=>side*(1.55+9.9*u),top=u=>layer===0?4.7-2.65*smooth(u)+(side>0?1.65*u*u:0):5.55-1.6*smooth(u)+(side>0?3.2*u*u:0),zf=u=>-2.38-.20*u*u+(layer?-1.20:0);
  const surface=(u,v)=>{const x=xfn(u),h=top(u),recess=layer?0:bayDepth(x,centres)*(1-smooth((v*h-2.55)/.27));return[x,v*h,zf(u)-recess];};
  add(g,patch(mobile()?160:320,mobile()?44:88,surface,M.curvedWall||M.wall,false),'Continuous sculpted '+(side<0?'left':'right')+' wall / '+layer);
  add(g,patch(240,8,(u,v)=>[xfn(u),top(u)+.045*Math.sin(v*PI),zf(u)-v*.32],M.ivory),'Rounded sweeping stone crest');
  add(g,patch(240,3,(u,v)=>[xfn(u),top(u)-.06-v*.022,zf(u)+.009],M.lightBright,false),'Continuous crest lighting');
- if(!layer)for(const c of centres.filter(x=>Math.sign(x)===side)){
- // The wall surface recedes into a real reveal; vertical diffuser follows the recessed face.
- for(const s of [-1,1])add(g,patch(2,1,(u,v)=>[c+s*(.64+.018*u), .63+1.94*v,-2.38-.20*Math.pow((Math.abs(c)-1.55)/9.9,2)-.35],M.diffuser,false),'Recessed bay perimeter');
- add(g,patch(12,1,(u,v)=>[c-.64+1.28*u,2.60+.018*v,-2.38-.20*Math.pow((Math.abs(c)-1.55)/9.9,2)-.35],M.diffuser,false),'Recessed bay upper reveal');
- }
+ // Rear bays are lit by the broad display spotlights, not narrow rectangular emissive outlines.
 }
 export function collectionArchitecture(scene,M){
  const g=new T.Group();scene.add(g);
