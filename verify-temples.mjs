@@ -61,7 +61,7 @@ if(product&&scene==='hero'&&!desktopTouch){
  });
  const before=await inspect();
  report.stableOptics=await page.evaluate(()=>{const scene=window.__inspiredTemples.hero.scene;let liquids=0,transmitting=0;scene.traverse(o=>{if(o.isMesh&&o.userData.liquid){liquids++;if(o.material.transmission>0)transmitting++;}});return {liquids,transmitting};});
- if(!report.stableOptics.liquids||report.stableOptics.transmitting)throw Error('Live glass still uses screen-space transmission');
+ if(!report.stableOptics.liquids||report.stableOptics.transmitting!==report.stableOptics.liquids)throw Error('Original transmissive bottle material not restored');
  for(let i=0;i<3;i++){
    const frame=await page.evaluate(()=>window.__templeLastFrame.hero.frames);
    await page.locator('#hero-pips button').first().click();
