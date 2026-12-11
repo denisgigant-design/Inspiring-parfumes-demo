@@ -1,0 +1,220 @@
+/* V45 — 100 separately numbered visual refinements; no WebGL architecture changes. */
+/* Brand and opening interface */
+/* 001: Ivory page palette */
+:root{--bg:#f4efe6;--ink:#30271e;--muted:#675b4e;--line:#cdbda8;--accent:#98744c}
+/* 002: Wordmark tracking */
+.nav .wordmark{letter-spacing:.27em;font-weight:600;color:#30251d}
+/* 003: Wordmark second line */
+.nav .wordmark span{font-size:8px;letter-spacing:.5em;opacity:.78}
+/* 004: Header link underline */
+.nav nav a{position:relative;padding-block:6px}.nav nav a:after{content:'';position:absolute;left:0;right:0;bottom:1px;height:1px;background:#a1835e;transform:scaleX(0);transform-origin:left;transition:transform .28s}.nav nav a:hover:after,.nav nav a[aria-current=location]:after{transform:scaleX(1)}
+/* 005: Header glass edge */
+@media(min-width:850px){.nav{background:#f7f1e8d9;border-bottom:1px solid #ad94713d;box-shadow:0 6px 24px #4e352609}}
+/* 006: Bag trigger pill */
+.nav .bag-trigger{border:1px solid #a48d6a55;border-radius:26px;padding:5px 8px 5px 12px;background:#fff3}
+/* 007: Bag count highlight */
+.nav .bag-trigger span{background:#e5d7c3;border-color:#ad9570;color:#4b3521;font-variant-numeric:tabular-nums}
+/* 008: Loading wordmark hierarchy */
+#showroom-loader .loader-brand{letter-spacing:.32em;font-weight:500}#showroom-loader .loader-brand small{color:#8b7157;margin-top:12px}
+/* 009: Loading line finish */
+#showroom-loader .loader-line{height:2px;border-radius:2px;width:110px;overflow:hidden}#showroom-loader .loader-line:after{background:linear-gradient(90deg,transparent,#a1825e,transparent)}
+/* 010: Keyboard and touch visibility */
+body :is(a,button):focus-visible{outline:2px solid #aa8051;outline-offset:3px}body :is(a,button){-webkit-tap-highlight-color:transparent}
+
+/* Hero 3D showroom UI */
+/* 011: Hero heading tone */
+.hero-copy h1{color:#302820;letter-spacing:-.052em}
+/* 012: Hero title glow */
+.hero-caption h2 .scent-word{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--scent-tone,#d0a47b) 55%,transparent))}
+/* 013: Hero subtitle precision */
+.hero-copy>p{font-weight:500;letter-spacing:.15em;color:#55483a}
+/* 014: Hero collection button */
+.hero-copy .actions>a.primary{border-radius:24px;border:1px solid #b5a2868c;box-shadow:inset 0 1px 0 #fff6,0 6px 22px #51402a13}
+/* 015: Hero discovery button */
+.hero-copy .actions>a.quiet{border-radius:24px;border:1px solid #b5a2868c;padding-inline:16px;background:#fff3}
+/* 016: Hero action icons */
+.hero-copy .actions>a span{color:inherit;transition:translate .2s}.hero-copy .actions>a:hover span{translate:3px 0}
+/* 017: Live stage badge */
+.hero-stage .stage-label{background:#fbf6ed60;border:1px solid #fff9;border-radius:20px;padding:6px 10px;color:#62503d}
+/* 018: Hero arrow edge */
+.hero-stage .round{border-color:#b69b7780;box-shadow:inset 0 1px 0 #fff9,0 5px 15px #70583c18}
+/* 019: Hero pips selection */
+.hero-pips button[aria-pressed=true]:before{box-shadow:0 0 0 3px #fff8,0 0 13px var(--pip-tone,#c7a77e)}
+/* 020: Hero scroll cue */
+.ip-hero-cue{position:absolute;left:50%;bottom:16px;translate:-50% 0;z-index:7;color:#66523b;display:flex;align-items:center;gap:8px;font-size:8px;letter-spacing:.21em;text-transform:uppercase;pointer-events:auto}.ip-hero-cue i{width:15px;height:22px;border:1px solid currentColor;border-radius:12px;display:grid;place-items:start center;padding-top:4px}.ip-hero-cue i:after{content:'';width:2px;height:5px;background:currentColor;border-radius:3px;animation:ip-cue 1.8s ease-in-out infinite}@keyframes ip-cue{0%,100%{translate:0 0;opacity:.5}50%{translate:0 7px;opacity:1}}@media(max-width:849px){.ip-hero-cue{left:15px;bottom:9px;translate:none;font-size:0}.ip-hero-cue i{height:17px;width:11px;opacity:.66}}
+
+/* Photographic opening chapter */
+/* 021: Opening composition */
+.ip-opening-banner{border-radius:0 10vw 0 0;min-height:clamp(570px,74vw,960px)}
+/* 022: Opening image grading */
+.ip-opening-banner>img{filter:saturate(.91) contrast(1.035)}
+/* 023: Opening tonal veil */
+.opening-shade{background:linear-gradient(90deg,#1c130de8,#21140e70 42%,transparent 77%),linear-gradient(0deg,#1c110bbf,transparent 58%)}
+/* 024: Opening vertical rule */
+.opening-copy{position:relative}.opening-copy:before{content:'';position:absolute;left:clamp(14px,3vw,45px);top:20%;bottom:26%;width:1px;background:linear-gradient(transparent,#dcb58a8c,transparent)}
+/* 025: Opening serif hierarchy */
+.opening-copy h2{letter-spacing:-.064em;line-height:.83}
+/* 026: Opening italic accent */
+.opening-copy h2 em{color:#eac8a2;font-size:.86em}
+/* 027: Opening chapter numbering */
+.opening-top span:last-child{font-variant-numeric:tabular-nums;letter-spacing:.15em;text-align:right}
+/* 028: Opening footer typography */
+.opening-bottom span:first-child{color:#f2d9b8;font-weight:500}
+/* 029: Opening inset line */
+.ip-opening-banner:after{inset:18px;border-color:#eed6b23b}
+/* 030: Opening action pill */
+.opening-link{background:#36271f88;box-shadow:inset 0 1px 0 #fff2,0 6px 18px #130a0633}.opening-link:hover{border-color:#f5d6ae}
+
+/* Editorial introduction and photography carousel */
+/* 031: Intro paper texture */
+.ip-intro{background:radial-gradient(ellipse at 9% 5%,#fff8ed,#e9e0d1 80%)}
+/* 032: Intro content baseline */
+.ip-intro>div:last-child{padding-bottom:6px}.ip-intro>div:last-child p{color:#5d4c3b}
+/* 033: Intro typography */
+.ip-intro h2{line-height:.88;letter-spacing:-.055em}
+/* 034: Intro brand index */
+.ip-intro-index{display:flex;gap:16px;align-items:center;font-size:9px;letter-spacing:.18em;color:#8b7153;margin-top:26px}.ip-intro-index:before{content:'';width:45px;height:1px;background:#ab9272}
+/* 035: Intro links contrast */
+.ip-intro .ip-story-links a{background:#fff5;border-color:#b39d80!important;color:#6b5034!important}
+/* 036: Carousel photo depth */
+.ip-feature .ip-feature-back{filter:contrast(1.025) saturate(.94)}
+/* 037: Carousel title frame */
+.ip-feature-inner{gap:15px}.ip-feature-inner h2{line-height:.9}
+/* 038: Carousel counter capsule */
+.ip-feature .ip-count{padding:9px 10px;border-block:1px solid #e8c99e44;color:#f5ddbd}
+/* 039: Carousel thumbnail active edge */
+.ip-feature .ip-thumb[aria-pressed=true]{border:1px solid #ffdcaa;box-shadow:0 0 0 2px #e9b87938,0 9px 23px #12090055;translate:0 -1px}
+/* 040: Carousel CTA arrow */
+.ip-feature .ip-link{display:inline-flex;align-items:center;gap:15px;padding-bottom:7px}.ip-feature .ip-link:hover{color:#f6cb95}
+
+/* Dark and light editorial stories */
+/* 041: Ribbon metallic rule */
+.ip-ribbon{background:linear-gradient(90deg,#23170f,#3c291b,#23170f);border-color:#bfa27b55}
+/* 042: Ribbon rhythm */
+.ip-ribbon-track{letter-spacing:.25em;font-weight:500;gap:60px}
+/* 043: Dark spread frame */
+.ip-split:not(.ip-light) .ip-split-media{border-radius:0 19% 0 0}
+/* 044: Dark photo tone */
+.ip-split:not(.ip-light) .ip-split-media>img:not(.ip-fallback){filter:contrast(1.04) saturate(.92)}
+/* 045: Dark editorial heading */
+.ip-split:not(.ip-light) h3{line-height:.85;letter-spacing:-.06em}
+/* 046: Dark accent rule */
+.ip-split:not(.ip-light) .ip-split-copy:before{content:'';height:1px;width:46px;background:#cda87a;opacity:.7}
+/* 047: Dark CTA capsule */
+.ip-split:not(.ip-light) .ip-link{padding:11px 15px;border:1px solid #e2bd9182;border-radius:24px;letter-spacing:.08em}
+/* 048: Light spread framing */
+.ip-light .ip-split-media{border-radius:19% 0 0 0;border-left:1px solid #d5bd9666}
+/* 049: Light typography */
+.ip-light .ip-split-copy h3{font-size:clamp(55px,9vw,128px);line-height:.86;letter-spacing:-.065em}
+/* 050: Light editorial CTA */
+.ip-light .ip-link{padding:11px 15px;border:1px solid #94785977;border-radius:24px;color:#6c4e31;letter-spacing:.08em}
+
+/* Second 3D showroom interface */
+/* 051: Showroom heading tint */
+#collection .section-head h2{color:#332a21;letter-spacing:-.055em}
+/* 052: Showroom heading label */
+#collection .section-head .eyebrow{color:#886b4c;letter-spacing:.2em}
+/* 053: Showroom descriptive text */
+#collection .section-head>p{color:#645648;line-height:1.55}
+/* 054: Showroom label capsule */
+#collection-stage .stage-label{background:#fff5;border:1px solid #fff8;border-radius:20px;padding:5px 8px;color:#67523b}
+/* 055: Showroom reset glyph */
+#reset-gallery{box-shadow:inset 0 1px 0 #fff9,0 4px 14px #4a321414!important}
+/* 056: Floating identity detail */
+#collection .floating-detail #detail-number{letter-spacing:.26em;color:var(--selected-ink,#855a31)}
+/* 057: Floating title luminous edge */
+#collection .floating-detail #detail-name{text-shadow:0 1px 2px #fff9,0 0 20px color-mix(in srgb,var(--selected-glow,#e9a44c) 70%,transparent),0 0 38px color-mix(in srgb,var(--selected-glow,#e9a44c) 28%,transparent)}
+/* 058: Size control glass border */
+#collection .floating-detail .sizes button{box-shadow:inset 0 1px 0 #fff9,0 4px 13px #3f29161c!important}#collection .floating-detail .sizes button[aria-pressed=true]{box-shadow:0 0 14px color-mix(in srgb,var(--selected-glow,#e9a44c) 62%,transparent),inset 0 0 10px #fff9!important}
+/* 059: Basket price number */
+#collection .floating-detail .purchase strong{font-variant-numeric:tabular-nums;color:#4c3824;text-shadow:0 1px 6px #fff9}
+/* 060: Separated product tabs */
+#collection .product-tabs button{border-radius:18px!important;letter-spacing:-.015em}#collection .product-tabs button[aria-pressed=true]{border-color:color-mix(in srgb,var(--pip-tone,#d8b27d) 65%,white)!important}
+
+/* Winter collection and discovery gift */
+/* 061: Winter section background */
+.ip-season{background:radial-gradient(ellipse at 15% 0%,#fdf8ef,#e9ddcd 85%)}
+/* 062: Winter subtitle accent */
+.ip-season-head p{color:#695543;line-height:1.65}
+/* 063: Winter control ring */
+.ip-season .ip-arrow{color:#725437;border-color:#a68a6b;background:#fffb}
+/* 064: Winter card outer edge */
+.ip-card{border-radius:0 42px 10px 10px;overflow:hidden;border-color:#c5ab8d5c}
+/* 065: Winter card photo tone */
+.ip-card-media img{filter:saturate(.94) contrast(1.015);transition:transform .6s cubic-bezier(.2,.8,.2,1)}.ip-card:hover .ip-card-media img{transform:scale(1.025)}
+/* 066: Winter card index marker */
+.ip-card-body .ip-kicker{display:flex;align-items:center;gap:8px}.ip-card-body .ip-kicker:before{content:'';width:13px;height:1px;background:#aa865c}
+/* 067: Winter card title */
+.ip-card-body h3{letter-spacing:-.05em;line-height:.94;color:#3e3022}
+/* 068: Winter card CTA */
+.ip-card-body .ip-link{border:1px solid #b39777;border-radius:22px;padding:8px 12px;color:#6b4c30;letter-spacing:.07em}
+/* 069: Gift banner light treatment */
+.ip-gift{border-radius:0 10vw 0 0}.ip-gift>img:not(.ip-fallback){filter:saturate(.9) contrast(1.03)}
+/* 070: Gift button balance */
+.ip-gift-actions .ip-cta{border:1px solid #fff8;background:#2c1e16a6;color:#fff4e5;backdrop-filter:blur(8px)}.ip-gift-buy{background:#f7e8d3;color:#4c3522;border-color:#fff8}
+
+/* Scent atelier and macro photography */
+/* 071: Atelier paper palette */
+.ip-finder-copy{background:radial-gradient(ellipse at 80% 8%,#fff9ee,#e9dfd0)}
+/* 072: Atelier heading accent */
+.ip-finder h2 em{color:#9a7854}
+/* 073: Atelier image treatment */
+.ip-finder-art>img{filter:contrast(1.025) saturate(.92)}
+/* 074: Atelier mood controls */
+.ip-finder-options button{background:#fff4;border-color:#b6a08680;box-shadow:inset 0 1px 0 #fff7}
+/* 075: Atelier selected swatch */
+.ip-finder-options button[aria-pressed=true] i{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 12px var(--mood-tone)}
+/* 076: Atelier arrow indicator */
+.ip-finder-options button b{width:26px;height:26px;display:grid;place-items:center;border:1px solid #ad927044;border-radius:50%}
+/* 077: Atelier result caption */
+.ip-finder-result .ip-kicker{color:#f0cfa8}.ip-finder-result h3{letter-spacing:-.052em;text-shadow:0 2px 20px #21150e66}
+/* 078: Macro photographic frame */
+.ip-detail-stage{border-radius:0 18% 0 0}.ip-detail-stage img{filter:saturate(.94) contrast(1.025)}
+/* 079: Macro magnifier button */
+.ip-detail-control button{border-color:#ebcfa588;background:#24170fbf;box-shadow:0 6px 24px #120b0644}
+/* 080: Macro text accent */
+.ip-detail-copy h2 em{color:#eac7a0}.ip-detail-copy p{letter-spacing:.25em}
+
+/* Final chapter, basket and footer */
+/* 081: Closing image frame */
+.ip-finale{border-radius:0 10vw 0 0}.ip-finale>img{filter:saturate(.88) contrast(1.035)}
+/* 082: Closing typography */
+.ip-finale-copy h2{letter-spacing:-.06em;line-height:.84}
+/* 083: Closing action button */
+.ip-finale-copy .ip-link{display:inline-flex;padding:12px 16px;border:1px solid #e5c8a188;border-radius:26px;background:#3020165e}
+/* 084: Closing chapter index */
+.ip-finale-index{padding-top:10px;border-top:1px solid #e0c3a45c;letter-spacing:.19em}
+/* 085: Ending navigation background */
+.ip-endnav{background:linear-gradient(145deg,#fff8eb,#e5d7c4)}
+/* 086: Ending navigation arrow */
+.ip-endnav a span{color:#87633e;box-shadow:inset 0 1px 0 #fff8}
+/* 087: Footer wordmark */
+.ip-footer .wordmark{letter-spacing:.28em;color:#f2dfc4}
+/* 088: Footer link treatment */
+.ip-footer>a:not(.wordmark){border-bottom:1px solid #bc9e7e;align-self:center;padding-bottom:4px;color:#e8cdaa}
+/* 089: Shopping bag title and total */
+#bag-title{font-family:Italiana,Georgia,serif;letter-spacing:-.045em}#bag .bag-total{border-top:1px solid #b59c7b;color:#503b26}
+/* 090: Shopping bag item rows */
+#bag .bag-row{padding-block:14px}#bag .qty button{border-radius:50%;background:#fff8;border-color:#b5a084}
+
+/* Responsive and editorial route continuity */
+/* 091: Mobile opening proportion */
+@media(max-width:760px){.ip-opening-banner{min-height:clamp(500px,80dvh,720px);border-radius:0 46px 0 0}.opening-copy:before{display:none}.ip-opening-banner:after{inset:9px}}
+/* 092: Mobile chapter typography */
+@media(max-width:760px){.opening-copy h2{font-size:clamp(60px,15.5vw,95px)}.ip-intro h2{font-size:clamp(51px,12vw,72px);line-height:.9}.ip-intro-index{margin-top:17px}}
+/* 093: Mobile editorial spacing */
+@media(max-width:760px){.ip-split-copy{padding:34px 24px 48px;gap:16px}.ip-split:not(.ip-light) .ip-split-media,.ip-light .ip-split-media{border-radius:0 0 16% 0;border:0}}
+/* 094: Mobile carousel layout */
+@media(max-width:760px){.ip-feature-inner{max-width:100%;padding:24px 22px 29px;gap:11px}.ip-feature .ip-thumb{min-width:70px}.ip-feature .ip-count{padding:6px 8px}}
+/* 095: Mobile glass controls */
+@media(max-width:849px){#collection .product-tabs button{border-radius:13px!important}#collection .floating-detail .purchase #add{border-radius:22px!important}#collection .floating-detail .sizes button{border-radius:18px!important}}
+/* 096: Mobile gift and mood spacing */
+@media(max-width:760px){.ip-gift{border-radius:0 46px 0 0}.ip-gift-copy{gap:18px}.ip-finder-copy{padding:37px 24px 33px}.ip-finder-options button{min-height:58px}}
+/* 097: Editorial page shared header */
+.story-header{background:#251910eb;border-bottom-color:#b99a6b4a}.story-nav a[aria-current=page]{color:#f1d2aa}.story-logo{letter-spacing:.22em}
+/* 098: Editorial page hero titles */
+.story-hero h1{letter-spacing:-.055em;line-height:.86;text-shadow:0 3px 30px #1c100b66}.story-hero .story-kicker{color:#eed0aa}
+/* 099: Editorial story buttons and gallery */
+.story-button{border-radius:25px;backdrop-filter:blur(5px)}.story-track article{border-radius:0 28px 8px 8px;overflow:hidden;border:1px solid #b99f7c66}.story-controls button{background:#fff8}
+/* 100: Reduced-motion and touch finishing */
+@media(prefers-reduced-motion:reduce){.ip-hero-cue i:after{animation:none}.nav nav a:after,.ip-card-media img{transition:none}}@media(hover:none){.ip-card:hover .ip-card-media img{transform:none}.ip-split-media:hover>img{transform:none}}
