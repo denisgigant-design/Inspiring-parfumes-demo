@@ -1,6 +1,6 @@
 
 /* Independent glass controls, never a single opaque detail card. */
-#collection{--selected-glow:#e9a44c;isolation:isolate}
+#collection{isolation:isolate}
 #collection .collection-layout{position:relative}
 #collection #bottle-detail.floating-detail[hidden]{display:none!important}
 #collection #bottle-detail.floating-detail:not([hidden]){display:block!important;position:absolute!important;inset:0!important;transform:none!important;translate:none!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;pointer-events:none;z-index:7;animation:none!important}
@@ -53,7 +53,7 @@ html.has-scroll-overlap main#top{overflow:visible!important;background:#211910}
 .scroll-overlap-run>.scroll-overlap-in{position:relative;z-index:2;isolation:isolate;background:#f0e9dd;box-shadow:0 -16px 42px #21170d50}
 .scroll-overlap-run>.scroll-overlap-in>.ip-campaign:first-child{margin:0}
 .scroll-overlap-run>.scroll-overlap-in>.strip{background:#e8dfd3}
-.scroll-overlap-run>.scroll-overlap-in>.ip-campaign{overflow:hidden}
+.scroll-overlap-run>.scroll-overlap-in>.ip-campaign{overflow:clip}.scroll-overlap-run>.scroll-overlap-in>.ip-split{background:#14100e}.scroll-overlap-run>.scroll-overlap-in>.ip-split.ip-light{background:#e8e1d3}.scroll-overlap-run>.scroll-overlap-in>.ip-season{background:#f5f0e7}.scroll-overlap-run>.scroll-overlap-out.overlap-covered{visibility:hidden;pointer-events:none}
 body.architecture-only .scroll-overlap-run{display:contents}
 body.architecture-only .scroll-overlap-run>.scroll-overlap-out{position:relative!important;transform:none!important;filter:none!important}
 @media(prefers-reduced-motion:reduce){.scroll-overlap-run>.scroll-overlap-out{position:relative!important;transform:none!important;filter:none!important;will-change:auto}.scroll-overlap-run>.scroll-overlap-in{box-shadow:none}}
