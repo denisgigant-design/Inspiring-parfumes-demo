@@ -5,7 +5,7 @@ export function createPhotographicPipeline(renderer,floor,settings){
  const sample=floor.getRenderTarget(),RT=sample.constructor,make=(depth)=>new RT(1,1,{type:sample.texture.type,depthBuffer:depth,stencilBuffer:false});
  const main=make(true),bright=make(false),soft=make(false);main.samples=Math.min(renderer.capabilities.maxSamples||0,2);
  // The HDR target, not the default canvas, needs antialiasing. On mobile choose only a supported half-float sample count.
- {main.samples=0;try{const gl=renderer.getContext();const supported=Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[]);main.samples=supported.filter(n=>n>0&&n<=4).sort((a,b)=>a-b)[0]||0;}catch{main.samples=0;}}const screen=new T.Scene(),camera=new T.PerspectiveCamera(),quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial());
+ {main.samples=0;try{const gl=renderer.getContext();const supported=Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[]);main.samples=supported.filter(n=>n>0&&n<=4).sort((a,b)=>b-a)[0]||0;}catch{main.samples=0;}}const screen=new T.Scene(),camera=new T.PerspectiveCamera(),quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial());
  quad.frustumCulled=false;screen.add(quad);
  const vertex='varying vec2 qUV;void main(){qUV=uv;gl_Position=vec4(position.xy,0.,1.);}';
  // Integrate bright subpixels over the downsample footprint before blurring.
@@ -45,7 +45,7 @@ export function createPhotographicPipeline(renderer,floor,settings){
  if(diagnostic>1.5)c=texture2D(planar,qUV).rgb;else if(diagnostic>.5){float clip=max(max(c.r,c.g),c.b);c=mix(c*.35,vec3(2.,0.,.05),smoothstep(.85,1.25,clip));}gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- }`,uniforms:{image:{value:main.texture},bloom:{value:bright.texture},pixel:{value:[1,1]},edgeAA:{value:main.samples>0?.65:1},strength:{value:.30},warmth:{value:.035},highlightWarmth:{value:.12},contrast:{value:1.06},saturation:{value:.96},diagnostic:{value:0},planar:{value:sample.texture}},depthTest:false,depthWrite:false,toneMapped:true});
+ }`,uniforms:{image:{value:main.texture},bloom:{value:bright.texture},pixel:{value:[1,1]},edgeAA:{value:main.samples>0?.82:1},strength:{value:.30},warmth:{value:.035},highlightWarmth:{value:.12},contrast:{value:1.06},saturation:{value:.96},diagnostic:{value:0},planar:{value:sample.texture}},depthTest:false,depthWrite:false,toneMapped:true});
  let w=0,h=0;return {supported:true,render(scene,cam){
   const W=renderer.domElement.width,H=renderer.domElement.height;if(W!==w||H!==h){w=W;h=H;main.setSize(w,h);output.uniforms.pixel.value=[1/Math.max(1,w),1/Math.max(1,h)];bright.setSize(Math.max(1,Math.floor(w/(compact?5:4))),Math.max(1,Math.floor(h/(compact?5:4))));soft.setSize(bright.width,bright.height);extract.uniforms.footprint.value=[1/bright.width,1/bright.height];}
   const before=renderer.getRenderTarget();let counts;floor.userData.mainTarget=main;
