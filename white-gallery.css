@@ -198,3 +198,9 @@ html,body{overflow-x:hidden}.reference-tools{position:fixed;left:12px;top:82px;z
  .collection #bottle-detail.expanded{max-height:42dvh;background:#f8f2e9cf}
  #bottle-detail.expanded .detail-expand{grid-area:auto;justify-self:start}
 }
+
+/* V25: translucent architectural glass controls, unchanged positioning. */
+.collection .product-tabs{background:linear-gradient(145deg,#fffaf35c,#e9dfd12e);border:1px solid #fff9;box-shadow:0 6px 24px #4c392512;-webkit-backdrop-filter:blur(8px) saturate(115%)!important;backdrop-filter:blur(8px) saturate(115%)!important}
+.collection .product-tabs button[aria-pressed=true]{background:linear-gradient(145deg,#ffffff59,#fff8eb20);border:1px solid #fff8;box-shadow:inset 0 1px 0 #fff8}
+.collection-stage .reset{background:linear-gradient(145deg,#fffaf35e,#e9dfd12e);border:1px solid #fff9;box-shadow:0 5px 20px #49372112;-webkit-backdrop-filter:blur(8px) saturate(115%)!important;backdrop-filter:blur(8px) saturate(115%)!important}
+@media(max-width:849px){.hero .hero-copy .actions>a{border-radius:20px;background:linear-gradient(145deg,#fffaf34d,#e9dfd124);border:1px solid #fff9;box-shadow:inset 0 1px 0 #fff8,0 6px 20px #50382113;-webkit-backdrop-filter:blur(8px) saturate(115%)!important;backdrop-filter:blur(8px) saturate(115%)!important}.hero .hero-copy .actions>a span{font-size:20px}.collection .product-tabs{border-radius:20px}.collection .product-tabs button[aria-pressed=true]{border-radius:14px}}
