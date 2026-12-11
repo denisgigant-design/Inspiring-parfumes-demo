@@ -37,6 +37,7 @@ export function collectionRibbons(compact){
  [[1.14,0,.30,.28,.30],[1.43,.19,.04,.43,.55],[1.58,.40,-.18,.47,.70],[1.43,.63,-.43,.40,.30],[1.16,.83,-.59,.26,-.32],[.92,1,-.72,.13,-.65]]
  ];
  paths.forEach((path,j)=>{
+  const ribbon=new T.Group();ribbon.name=j?'Short ribbon assembly':'Tall ribbon assembly';root.add(ribbon);
   const side=j?1:-1,H=j?3.12:4.36,N=compact?62:112,S=12,p=[],idx=[],inner=[],outer=[];
   const point=t=>{const a=sample(path,t);return V(a[0],a[1]*H,a[2]);};
   for(let i=0;i<=N;i++){
@@ -51,8 +52,8 @@ export function collectionRibbons(compact){
    if(i)for(let k=0;k<S;k++){const A=(i-1)*S+k,B=(i-1)*S+(k+1)%S,C=i*S+k,D=i*S+(k+1)%S;idx.push(A,B,C,B,D,C);}
   }
   for(let k=1;k<S-1;k++){idx.push(0,k+1,k,N*S,N*S+k,N*S+k+1);}
-  root.add(mesh(p,idx,ivory,j?'Short satin ribbon':'Tall satin ribbon'),tube(outer,.014,champagne,'Champagne outer seam'),tube(inner,.018,champagne,'Champagne inner seam'),tube(inner.map(q=>q.clone().add(V(0,0,.015))),.010,led,'Continuous warm-white luminous seam'));
-  for(const t of compact?[.13,.52]:[.08,.32,.61,.85]){const q=inner[Math.round(t*N)],l=new T.PointLight('#ffe4bd',compact?.42:.58,2.4,2);l.position.copy(q).add(V(0,0,.16));l.name='Ribbon indirect warm spill';root.add(l);lights.push(l);}
+  ribbon.add(mesh(p,idx,ivory,j?'Short satin ribbon':'Tall satin ribbon'),tube(outer,.014,champagne,'Champagne outer seam'),tube(inner,.018,champagne,'Champagne inner seam'),tube(inner.map(q=>q.clone().add(V(0,0,.015))),.010,led,'Continuous warm-white luminous seam'));
+  for(const t of compact?[.13,.52]:[.08,.32,.61,.85]){const q=inner[Math.round(t*N)],l=new T.PointLight('#ffe4bd',compact?.42:.58,2.4,2);l.position.copy(q).add(V(0,0,.16));l.name='Ribbon indirect warm spill';ribbon.add(l);lights.push(l);}
  });
  return {root,lights};
 }
