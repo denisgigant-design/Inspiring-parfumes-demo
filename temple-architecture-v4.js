@@ -32,7 +32,7 @@ function ceiling(g,M){
 }
 function silk(w,h,M,side){
  const U=mobile()?132:192,V=mobile()?96:144;
- const curtain=patch(U,V,(u,v)=>{const left=side<0,gather=left?(1-.47*Math.sin(v*PI*.91)):(1-.52*Math.sin(v*PI*.86));const centre=side*(left?.64*v-.65*Math.sin(v*PI):.52*Math.sin(v*PI*.84)-.68*v);const phase=TAU*(5.8*u+.36*Math.sin(v*3.1+u*5.2)+.22*Math.sin(u*TAU*2)+.18*v*u);const folds=(.22+.20*v+.10*Math.sin(v*PI))*Math.sin(phase)+.032*Math.sin(phase*2+.6)+.004*Math.sin(u*TAU*19+v*6);const y=h*(1-v)+.12*Math.pow(v,12)*(.5+.5*Math.cos(phase));return[(u-.5)*w*gather+centre,y,folds+.26*Math.sin(v*PI)*Math.sin(u*PI)+.17*v*v];},M.fabric,false);
+ const curtain=patch(U,V,(u,v)=>{const left=side<0,gather=left?(1-.47*Math.sin(v*PI*.91)):(1-.52*Math.sin(v*PI*.86));const centre=side*(left?.64*v-.65*Math.sin(v*PI):.52*Math.sin(v*PI*.84)-.68*v);const phase=TAU*(4.2*u+.13*Math.sin(v*3.1+u*2.8)+.08*v*u);const folds=(.055+.065*v+.025*Math.sin(v*PI))*Math.sin(phase);const y=h*(1-v)+.12*Math.pow(v,12)*(.5+.5*Math.cos(phase));return[(u-.5)*w*gather+centre,y,folds+.26*Math.sin(v*PI)*Math.sin(u*PI)+.17*v*v];},M.fabric,false);
  // Two travelling waves share the top seam. GPU morphs move the silhouette
  // and its normals together, so the weave catches light as a fold turns.
  const geometry=curtain.geometry,rest=geometry.attributes.position;
@@ -43,16 +43,14 @@ function silk(w,h,M,side){
      const u=geometry.attributes.uv.getX(i),v=geometry.attributes.uv.getY(i);
      const phase=(wave?8.2:3.8)*u-(wave?7.1:4.7)*v+side*.69+quadrature*PI/2;
      const free=v*v*(3-2*v),a=free*Math.sin(phase);
-     pose.setXYZ(i,rest.getX(i)+a*(wave?.14:.43),rest.getY(i)+a*v*(wave?.035:.09),rest.getZ(i)+a*(wave?.18:.52));
+     pose.setXYZ(i,rest.getX(i)+free*Math.sin(-(wave?7.1:4.7)*v+side*.69+quadrature*PI/2)*(wave?.10:.30),rest.getY(i)+a*v*(wave?.012:.025),rest.getZ(i)+a*(wave?.035:.10));
    }
    const temp=new T.BufferGeometry();temp.setIndex(geometry.index);temp.setAttribute('position',pose);
    temp.computeVertexNormals();poses.push(pose);normals.push(temp.attributes.normal);temp.dispose();
  }
  geometry.morphAttributes.position=poses;geometry.morphAttributes.normal=normals;
  curtain.updateMorphTargets();curtain.frustumCulled=false;curtain.receiveShadow=false;curtain.castShadow=false;
- // Render only the nearest fold: alpha-blending intersecting triangles in mesh order creates horizontal bands.
- const depthMaterial=new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,opacity:1,colorWrite:false,depthWrite:true,depthTest:true});depthMaterial.forceSinglePass=true;
- const depth=new T.Mesh(geometry,depthMaterial);depth.name='Silk nearest-fold depth pass';depth.frustumCulled=false;depth.castShadow=false;depth.receiveShadow=false;depth.renderOrder=30;depth.morphTargetInfluences=curtain.morphTargetInfluences;curtain.add(depth);curtain.renderOrder=31;
+ curtain.renderOrder=31;
  curtain.userData.applyWind=(seconds,strength)=>{
    const gust=(.78+.22*Math.sin(seconds*.60+side*.35))*strength;
    for(let wave=0;wave<2;wave++){
