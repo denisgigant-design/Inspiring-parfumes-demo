@@ -5,7 +5,7 @@ export function createPhotographicPipeline(renderer,floor,settings){
  const sample=floor.getRenderTarget(),RT=sample.constructor,make=(depth)=>new RT(1,1,{type:sample.texture.type,depthBuffer:depth,stencilBuffer:false});
  const main=make(true),bright=make(false),soft=make(false);main.samples=Math.min(renderer.capabilities.maxSamples||0,2);
  // The HDR target, not the default canvas, needs antialiasing. On mobile choose only a supported half-float sample count.
- if(compact){main.samples=0;try{const gl=renderer.getContext();const supported=Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[]);main.samples=supported.filter(n=>n>0&&n<=4).sort((a,b)=>a-b)[0]||0;}catch{main.samples=0;}}const screen=new T.Scene(),camera=new T.PerspectiveCamera(),quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial());
+ {main.samples=0;try{const gl=renderer.getContext();const supported=Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)||[]);main.samples=supported.filter(n=>n>0&&n<=4).sort((a,b)=>a-b)[0]||0;}catch{main.samples=0;}}const screen=new T.Scene(),camera=new T.PerspectiveCamera(),quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial());
  quad.frustumCulled=false;screen.add(quad);
  const vertex='varying vec2 qUV;void main(){qUV=uv;gl_Position=vec4(position.xy,0.,1.);}';
  const extract=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:'uniform sampler2D image;uniform float threshold;varying vec2 qUV;void main(){vec3 c=texture2D(image,qUV).rgb;float y=max(max(c.r,c.g),c.b);float k=smoothstep(threshold*.85,threshold*1.15+0.001,y);gl_FragColor=vec4(min(c,vec3(9.))*k,1.);}',uniforms:{image:{value:main.texture},threshold:{value:1.25}},depthTest:false,depthWrite:false,toneMapped:false});
@@ -26,7 +26,7 @@ export function createPhotographicPipeline(renderer,floor,settings){
  float aaLuma(vec3 c){float y=dot(c,vec3(.2126,.7152,.0722));return y/(1.+y);}
  vec3 aaScene(vec2 uv){vec3 center=texture2D(image,uv).rgb;if(edgeAA<.01)return center;
  float nw=aaLuma(texture2D(image,uv+pixel*vec2(-1.,1.)).rgb),ne=aaLuma(texture2D(image,uv+pixel).rgb),sw=aaLuma(texture2D(image,uv-pixel).rgb),se=aaLuma(texture2D(image,uv+pixel*vec2(1.,-1.)).rgb),m=aaLuma(center);
- float lo=min(m,min(min(nw,ne),min(sw,se))),hi=max(m,max(max(nw,ne),max(sw,se)));if(hi-lo<max(.022,hi*.11))return center;
+ float lo=min(m,min(min(nw,ne),min(sw,se))),hi=max(m,max(max(nw,ne),max(sw,se)));if(hi-lo<max(.014,hi*.075))return center;
  vec2 dir=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));float reduce=max((nw+ne+sw+se)*.03125,.0078);dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+reduce),vec2(-4.),vec2(4.))*pixel;
  vec3 a=.5*(texture2D(image,uv-dir/6.).rgb+texture2D(image,uv+dir/6.).rgb);vec3 b=a*.5+.25*(texture2D(image,uv-dir*.5).rgb+texture2D(image,uv+dir*.5).rgb);float y=aaLuma(b);return mix(center,(y<lo||y>hi)?a:b,edgeAA);}
  void main(){vec3 c=aaScene(qUV);vec3 b=texture2D(bloom,qUV).rgb;
@@ -34,7 +34,7 @@ export function createPhotographicPipeline(renderer,floor,settings){
  if(diagnostic>1.5)c=texture2D(planar,qUV).rgb;else if(diagnostic>.5){float clip=max(max(c.r,c.g),c.b);c=mix(c*.35,vec3(2.,0.,.05),smoothstep(.85,1.25,clip));}gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- }`,uniforms:{image:{value:main.texture},bloom:{value:bright.texture},pixel:{value:[1,1]},edgeAA:{value:compact?(main.samples>0?.42:1):0},strength:{value:.30},warmth:{value:.035},highlightWarmth:{value:.12},contrast:{value:1.06},saturation:{value:.96},diagnostic:{value:0},planar:{value:sample.texture}},depthTest:false,depthWrite:false,toneMapped:true});
+ }`,uniforms:{image:{value:main.texture},bloom:{value:bright.texture},pixel:{value:[1,1]},edgeAA:{value:main.samples>0?.65:1},strength:{value:.30},warmth:{value:.035},highlightWarmth:{value:.12},contrast:{value:1.06},saturation:{value:.96},diagnostic:{value:0},planar:{value:sample.texture}},depthTest:false,depthWrite:false,toneMapped:true});
  let w=0,h=0;return {supported:true,render(scene,cam){
   const W=renderer.domElement.width,H=renderer.domElement.height;if(W!==w||H!==h){w=W;h=H;main.setSize(w,h);output.uniforms.pixel.value=[1/Math.max(1,w),1/Math.max(1,h)];bright.setSize(Math.max(1,Math.floor(w/(compact?5:4))),Math.max(1,Math.floor(h/(compact?5:4))));soft.setSize(bright.width,bright.height);}
   const before=renderer.getRenderTarget();let counts;floor.userData.mainTarget=main;
@@ -51,3 +51,4 @@ export function createPhotographicPipeline(renderer,floor,settings){
   }finally{renderer.setRenderTarget(before);floor.userData.mainTarget=null;}
  }};
 }
+
