@@ -49,7 +49,7 @@ void sampleFragrance(out float depth, out float rim) {
     float level=mix(fluidMin.y,fluidMax.y,fillHeight)+dot(p.xz-center.xz,fluidMotion.xy);
     float meniscus=mix(.005*exp(-max(0.,wallGap)/.008),halfSize.x*.033*pow(min(1.,radial),5.),cylindrical);
     float phase=fluidMotion.z*.95*idleMotion;
-    float swell=.019*sin(3.8*pos.x+1.6*pos.y-phase)+.008*cos(6.2*pos.x-2.7*pos.y+.65*phase);
+    float swell=.007*sin(3.8*pos.x+1.6*pos.y-phase)+.003*cos(6.2*pos.x-2.7*pos.y+.65*phase);
     level+=halfSize.x*swell+meniscus+halfSize.x*.055*length(fluidMotion.xy)*sin(5.*pos.x+3.*pos.y-fluidMotion.z*5.);
     float dh=level-p.y;
     depth+=edge*smoothstep(-slopeWidth,slopeWidth,dh)*stepLength;
@@ -71,7 +71,7 @@ export function addLiquidRefraction(mesh, definition, product) {
     fillHeight:{value:definition.level},cylindrical:{value:definition.cylinder?1:0}
   };
   mesh.userData.liquidEye=eye;
-  mesh.material.customProgramCacheKey=()=>'gradient-frost-v10';
+  mesh.material.customProgramCacheKey=()=>'gradient-frost-optical-v11';
   mesh.material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms,{frost:finish.frost, blur:finish.blur, whiteness:finish.whiteness, opacityControl:finish.opacity});
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 bottlePoint, glassNormal;')
@@ -86,11 +86,13 @@ export function addLiquidRefraction(mesh, definition, product) {
       float heelHaze=1.-smoothstep(-1.16,-.64,coord.y);
       float gradient=clamp(.24+.54*heelHaze+.28*sideHaze+.12*smoothstep(.78,1.05,coord.y),0.,1.);
       float satin=frost*gradient*finishDensity;
-      roughnessFactor=clamp(.12+blur*finishDensity*(.29+.50*gradient)+satin*.13,.12,.95);`)
+      // Smooth polished faces, with satin scattering confined to the original frosted regions.
+      float glassGrain=sin(bottlePoint.x*137.1)*sin(bottlePoint.y*153.7)*sin(bottlePoint.z*119.3);
+      roughnessFactor=clamp(.065+blur*finishDensity*(.26+.54*gradient)+satin*.13+glassGrain*.008*finishDensity,.055,.88);`)
       .replace('#include <transmission_fragment>',`#include <transmission_fragment>
       float pathDepth, waterline;
       sampleFragrance(pathDepth,waterline);
-      vec3 pass=exp(log(max(fluidTint,vec3(.008)))*pathDepth*.72);
+      vec3 pass=exp(log(max(fluidTint,vec3(.012)))*pathDepth*.94);
       float wet=1.-exp(-pathDepth*2.);
       // Preserve transmitted rock/label detail. The broad studio highlights
       // belong to the air/glass surface; the narrow highlight follows the fill.
@@ -104,9 +106,9 @@ export function addLiquidRefraction(mesh, definition, product) {
           material.diffuseColor,material.specularColor,material.specularF90,pos,
           modelMatrix,viewMatrix,projectionMatrix,material.dispersion,1.36,
           material.thickness+liquidThickness*.65,vec3(1.),10000.);
-        totalDiffuse=mix(min(totalDiffuse,vec3(1.65)),min(throughFluid.rgb,vec3(1.65)),wet*.58);
+        totalDiffuse=mix(min(totalDiffuse,vec3(1.65)),min(throughFluid.rgb,vec3(1.65)),wet*.72);
       }
-      totalDiffuse=totalDiffuse*pass+fluidTint*wet*(.13+.085*min(fluidLight,2.))*mix(1.,.24,reverseView);
+      totalDiffuse=totalDiffuse*pass+fluidTint*wet*(.075+.055*min(fluidLight,2.))*mix(1.,.24,reverseView);
       // Diffuse scattering is strongest in the thick heel, with softer shoulders.
       vec3 scatter=mix(totalDiffuse*.73,vec3(.91,.88,.84),whiteness);
       totalDiffuse=mix(totalDiffuse,scatter,satin);
@@ -117,10 +119,15 @@ export function addLiquidRefraction(mesh, definition, product) {
       float bevelBand = smoothstep(.83,.96,across)*(1.-smoothstep(1.02,1.20,across));
       float heelBand = exp(-pow((coord.y+1.015)/.075,2.));
       float clearFinish = 1.-finishDensity;
-      totalDiffuse *= 1.-clearFinish*(.34*heelBand+.32*bevelBand);
+      totalDiffuse *= 1.-clearFinish*(.42*heelBand+.39*bevelBand);
+      // A subtle bright inner boundary next to the darker thick glass heel.
+      float innerHeel=exp(-pow((coord.y+.91)/.042,2.));
+      float innerEdge=exp(-pow((across-.86)/.035,2.));
+      float grazing=pow(1.-clamp(abs(dot(normalize(n),normalize(v))),0.,1.),4.);
+      totalSpecular+=vec3(.82,.87,.94)*clearFinish*(.055*innerHeel+.045*innerEdge)*(.35+.65*grazing);
       vec2 uv=(bottlePoint.xz-(fluidMax.xz+fluidMin.xz)*.5)/(fluidMax.xz-fluidMin.xz);
       float crest=.5+.5*cos(8.*uv.x+3.*uv.y-fluidMotion.z*.95*idleMotion);
-      totalSpecular=min(totalSpecular,vec3(1.55));totalSpecular+=mix(vec3(.42,.51,.60),vec3(.98,.94,.82),crest)*waterline*(.05+.14*pow(crest,3.));
+      totalSpecular=min(totalSpecular,vec3(2.65));totalSpecular+=mix(vec3(.42,.51,.60),vec3(.98,.94,.82),crest)*waterline*(.035+.19*pow(crest,4.));
       material.transmissionAlpha=max(material.transmissionAlpha,opacityControl*finishDensity*gradient);
       material.transmissionAlpha=max(material.transmissionAlpha,wet*.78+waterline*.12);`);
   };
