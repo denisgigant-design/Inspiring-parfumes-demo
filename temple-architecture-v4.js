@@ -31,8 +31,8 @@ function ceiling(g,M){
  add(g,patch(160,2,(u,v)=>{const x=-13+26*u;return[x,edgeY(x)+.025+v*.025,edge(x)+.012];},M.lightBright,false),'Concealed ceiling LED');
 }
 function silk(w,h,M,side){
- const U=mobile()?88:176,V=mobile()?64:128;
- const curtain=patch(U,V,(u,v)=>{const left=side<0,gather=left?(1-.47*Math.sin(v*PI*.91)):(1-.52*Math.sin(v*PI*.86));const centre=side*(left?.64*v-.65*Math.sin(v*PI):.52*Math.sin(v*PI*.84)-.68*v);const phase=TAU*(5.8*u+.36*Math.sin(v*3.1+u*5.2)+.22*Math.sin(u*TAU*2)+.18*v*u);const folds=(.22+.20*v+.10*Math.sin(v*PI))*Math.sin(phase)+.055*Math.sin(phase*2+.6)+.016*Math.sin(u*TAU*19+v*6);const y=h*(1-v)+.12*Math.pow(v,12)*(.5+.5*Math.cos(phase));return[(u-.5)*w*gather+centre,y,folds+.26*Math.sin(v*PI)*Math.sin(u*PI)+.17*v*v];},M.fabric,false);
+ const U=mobile()?132:192,V=mobile()?96:144;
+ const curtain=patch(U,V,(u,v)=>{const left=side<0,gather=left?(1-.47*Math.sin(v*PI*.91)):(1-.52*Math.sin(v*PI*.86));const centre=side*(left?.64*v-.65*Math.sin(v*PI):.52*Math.sin(v*PI*.84)-.68*v);const phase=TAU*(5.8*u+.36*Math.sin(v*3.1+u*5.2)+.22*Math.sin(u*TAU*2)+.18*v*u);const folds=(.22+.20*v+.10*Math.sin(v*PI))*Math.sin(phase)+.032*Math.sin(phase*2+.6)+.004*Math.sin(u*TAU*19+v*6);const y=h*(1-v)+.12*Math.pow(v,12)*(.5+.5*Math.cos(phase));return[(u-.5)*w*gather+centre,y,folds+.26*Math.sin(v*PI)*Math.sin(u*PI)+.17*v*v];},M.fabric,false);
  // Two travelling waves share the top seam. GPU morphs move the silhouette
  // and its normals together, so the weave catches light as a fold turns.
  const geometry=curtain.geometry,rest=geometry.attributes.position;
@@ -49,7 +49,7 @@ function silk(w,h,M,side){
    temp.computeVertexNormals();poses.push(pose);normals.push(temp.attributes.normal);temp.dispose();
  }
  geometry.morphAttributes.position=poses;geometry.morphAttributes.normal=normals;
- curtain.updateMorphTargets();curtain.frustumCulled=false;
+ curtain.updateMorphTargets();curtain.frustumCulled=false;curtain.receiveShadow=false;
  curtain.userData.applyWind=(seconds,strength)=>{
    const gust=(.78+.22*Math.sin(seconds*.60+side*.35))*strength;
    for(let wave=0;wave<2;wave++){
