@@ -1,0 +1,69 @@
+name: Collection visual review
+on:
+  push:
+    branches: [collection-showroom-refinement]
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix /tmp/showroom-visual playwright pngjs
+      - run: /tmp/showroom-visual/node_modules/.bin/playwright install --with-deps chromium
+      - name: Render and capture the actual collection
+        run: |
+          python3 -m http.server 8765 > /tmp/showroom-server.log 2>&1 &
+          mkdir -p visual-review
+          cat >/tmp/showroom-visual/check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const {PNG}=require('pngjs');
+          const fs=require('fs');
+          (async()=>{
+            const browser=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+            try {
+              for(const [name,opts] of [
+                ['desktop',{viewport:{width:1440,height:900},deviceScaleFactor:1}],
+                ['mobile',{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true}]
+              ]){
+                const page=await browser.newPage(opts);
+                page.on('pageerror',e=>console.log(name+' page error: '+e.message));
+                page.on('console',m=>{if(m.type()==='error')console.log(name+' browser error: '+m.text());});
+                await page.goto('http://127.0.0.1:8765/?verify&scene=collection#collection',{waitUntil:'domcontentloaded'});
+                await page.locator('#collection-stage').scrollIntoViewIfNeeded();
+                await page.waitForFunction(()=>window.__inspiredTemples?.collection?.ready()&&!!window.__templeCapturedFrame?.collection,{},{timeout:180000});
+                await page.evaluate(()=>document.fonts.ready);
+                const style=await page.locator('#collection .detail').evaluate(e=>({blur:getComputedStyle(e).backdropFilter,bg:getComputedStyle(e).backgroundImage}));
+                if(!style.blur.includes('blur(20px)'))throw Error('Backdrop filter not enabled '+JSON.stringify(style));
+                const frame=await page.evaluate(()=>window.__templeLastFrame.collection);
+                console.log(name+' render '+JSON.stringify({style,frame}));
+                const section=page.locator('#collection');
+                await section.screenshot({path:'visual-review/'+name+'.png',timeout:120000});
+                await page.screenshot({path:'visual-review/'+name+'-viewport.jpg',type:'jpeg',quality:68,timeout:120000});
+                if(name==='desktop'){
+                  const card=page.locator('#collection .detail');
+                  const a=PNG.sync.read(await card.screenshot());
+                  await card.evaluate(e=>{e.style.setProperty('backdrop-filter','none','important');e.style.setProperty('-webkit-backdrop-filter','none','important');});
+                  const b=PNG.sync.read(await card.screenshot());
+                  let n=0;for(let i=0;i<a.data.length;i+=4){if(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2])>9)n++;}
+                  const fraction=n/(a.width*a.height);console.log('Backdrop visual pixel change fraction '+fraction);
+                  if(fraction<.005)throw Error('Backdrop did not measurably change the actual rendered panel');
+                  await card.evaluate(e=>{e.style.removeProperty('backdrop-filter');e.style.removeProperty('-webkit-backdrop-filter');});
+                }
+                await page.close();
+              }
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exit(1);});
+          JS
+          node /tmp/showroom-visual/check.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: collection-visual-review
+          path: visual-review/
