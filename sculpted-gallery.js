@@ -1,6 +1,6 @@
 import * as T from './three-showroom.js?v=9.1';
 import {compactGPU} from './temple-quality-v5.js?v=16';
-import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=26';
+import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=27';
 import {marbleMaps} from './temple-textures.js?v=13.1';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
@@ -50,7 +50,7 @@ function surface(kind,c,r,metal=0,family='calacatta'){
   const m=physical(c,r,metal);const stone=kind==='marble'||kind==='floor'||kind==='fin';const maps=stone?marbleMaps(family):null;if(maps){m.map=maps.color;m.roughnessMap=maps.roughness;m.normalMap=maps.normal;m.normalScale.set(.10,.10);}const u={galleryVeins:uniform(1),galleryTexture:uniform(1),galleryAtmosphere:uniform(.006),galleryClothMotion:uniform(1),galleryClothSpeed:uniform(1),galleryEnv:uniform(1),galleryMineral:uniform(1),galleryRoughnessVariation:uniform(.045),gallerySilkBack:uniform(1),gallerySpill:uniform(1),gallerySpillRadius:uniform(2.3),gallerySpillDistance:uniform(.17),galleryLedPower:uniform(1),galleryIndirect:uniform(1),galleryVeinContrast:uniform(1),galleryAlbedo:uniform(0),gallerySpillCenter:uniform(new T.Vector3()),gallerySpillColor:uniform(new T.Color('#ffe4bd')),galleryContact:uniform(1),galleryDaylight:uniform(1),gallerySide:uniform(0),galleryOcclusionPoints:uniform(Array.from({length:5},()=>new T.Vector3(100,100,0)))};m.userData.calibration=u;m.customProgramCacheKey=()=> 'inspired-materials-v13-'+kind+(compactGPU?'-mobile':'-desktop');
   const bump=microTexture(kind==='metal'?'metal':kind==='fabric'?'fabric':'stone');
   if(bump&&!compactGPU){bump.generateMipmaps=true;bump.minFilter=1008;bump.magFilter=1006;m.bumpMap=bump;m.bumpScale=kind==='metal'?.001:kind==='fabric'?.0036:kind==='satin'?.0014:.003;}
-  if(kind==='fabric'){m.map=silkWeave();m.bumpMap=null;m.bumpScale=0;m.transparent=true;m.opacity=.79;m.depthWrite=false;m.forceSinglePass=true;m.sheen=.85;m.sheenColor.set('#fff7ee');m.sheenRoughness=.68;m.ior=1.46;m.anisotropy=.15;}
+  if(kind==='fabric'){m.map=null;m.bumpMap=null;m.bumpScale=0;m.side=0;m.transparent=true;m.opacity=.78;m.depthWrite=false;m.forceSinglePass=true;m.sheen=.85;m.sheenColor.set('#fff7ee');m.sheenRoughness=.68;m.ior=1.46;m.anisotropy=.15;}
   const optical={color:uniform(new T.Color('#f36c01')),strength:uniform(1)};
   m.userData.bottleReflection=optical;
   m.onBeforeCompile=s=>{
@@ -69,7 +69,7 @@ function surface(kind,c,r,metal=0,family='calacatta'){
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nfloat brushR=gn(vec3(gu.x*7.,gu.y*640.,0.)); roughnessFactor=clamp(roughnessFactor+(brushR-.5)*.085*exp(-640.*fwidth(gu.y)),.11,.34);');
     }else if(kind==='satin'||kind==='fin'){s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat mineral=gn(gw*9.); diffuseColor.rgb*=.985+.025*mineral;').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(gn(gw*14.)-.5)*galleryRoughnessVariation*2.,.09,.5);');
     }else if(kind==='fabric'){
-      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec2 weaveUV=gu*vec2(1100.,1150.);float weave=sin(weaveUV.x)*sin(weaveUV.y)*exp(-length(fwidth(weaveUV))); float feather=smoothstep(0.,.09,gu.x)*smoothstep(0.,.09,1.-gu.x)*smoothstep(0.,.06,1.-gu.y); diffuseColor.rgb*=.99+.006*gn(gw*3.); diffuseColor.a*=feather;');
+      s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nvec2 weaveUV=gu*vec2(1100.,1150.);float weave=sin(weaveUV.x)*sin(weaveUV.y)*exp(-length(fwidth(weaveUV))); float feather=smoothstep(0.,.12,gu.x)*smoothstep(0.,.12,1.-gu.x)*smoothstep(0.,.08,1.-gu.y); diffuseColor.rgb*=.985+.012*gn(gw*2.); diffuseColor.a*=feather;');
     }else{
       s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat fineGrain=gn(gw*39.); float broadGrain=gf(gw*.9); diffuseColor.rgb*=.965+.022*fineGrain+.025*broadGrain;');
     }
@@ -109,7 +109,7 @@ function surface(kind,c,r,metal=0,family='calacatta'){
 }
 export function materials(){
  const p=(kind,color,r,coat,cr,metal=0,env=1,family='calacatta')=>{const m=surface(kind,color,r,metal,family);m.clearcoat=coat;m.clearcoatRoughness=cr;m.specularIntensity=1;m.userData.calibration.galleryEnv.value=env;return m;};
- const M={stone:p('marble','#e8ded3',.115,.76,.065),stoneSide:p('marble','#ddd0c2',.21,.43,.105),floor:p('floor','#d8cec4',.115,.69,.08,0,1,'floor'),ivory:p('marble','#f7f1ea',.26,.24,.15,0,1,'pearl'),fin:p('fin','#efe6dd',.22,.44,.10,0,1.15,'pearl'),curvedWall:p('marble','#d9cdc2',.31,.15,.18,0,1,'honed'),fluted:p('marble','#f6f0e9',.30,.18,.18,0,1,'carrara'),wall:p('marble','#ded2c8',.33,.15,.18,0,1,'honed'),pale:p('marble','#eee7df',.35,.15,.18,0,1,'carrara'),ring:p('satin','#e3d9ce',.18,.48,.085,.25,1.25),ringInner:p('satin','#c6b4a1',.22,.35,.12,.29,1.22),ringEdge:p('satin','#eee9e2',.17,.45,.10,0,1.18),metal:p('metal','#c7b294',.18,.10,.12,1,1.40),silver:p('metal','#d7c8b1',.12,.10,.10,1,1.35),fabric:surface('fabric','#f7f3ed',.45),lightBright:new T.MeshPhysicalMaterial({color:'#ad9480',roughness:.55,metalness:0,emissive:'#ffe5c1',emissiveIntensity:7.0,specularIntensity:0,toneMapped:true,side:T.DoubleSide}),diffuser:new T.MeshPhysicalMaterial({color:'#fff3df',roughness:.38,ior:1.46,metalness:0,emissive:'#ffe4bd',emissiveIntensity:2.5,side:T.DoubleSide}),halo:new T.MeshBasicMaterial({color:'#fff1d2',transparent:true,opacity:.035,depthWrite:false,blending:2,toneMapped:true,side:T.DoubleSide})};
+ const M={stone:p('marble','#e8ded3',.115,.76,.065),stoneSide:p('marble','#ddd0c2',.21,.43,.105),floor:p('floor','#d8cec4',.115,.69,.08,0,1,'floor'),ivory:p('marble','#f7f1ea',.26,.24,.15,0,1,'pearl'),fin:p('fin','#efe6dd',.22,.44,.10,0,1.15,'pearl'),curvedWall:p('marble','#d9cdc2',.31,.15,.18,0,1,'honed'),fluted:p('marble','#f6f0e9',.30,.18,.18,0,1,'carrara'),wall:p('marble','#ded2c8',.33,.15,.18,0,1,'honed'),pale:p('marble','#eee7df',.35,.15,.18,0,1,'carrara'),ring:p('satin','#e3d9ce',.18,.48,.085,.25,1.25),ringInner:p('satin','#c6b4a1',.22,.35,.12,.29,1.22),ringEdge:p('satin','#eee9e2',.17,.45,.10,0,1.18),metal:p('metal','#c7b294',.18,.10,.12,1,1.40),silver:p('metal','#d7c8b1',.12,.10,.10,1,1.35),fabric:surface('fabric','#f7f3ed',.45),lightBright:new T.MeshPhysicalMaterial({color:'#ad9480',roughness:.55,metalness:0,emissive:'#ffe5c1',emissiveIntensity:4.4,specularIntensity:0,toneMapped:true,side:T.DoubleSide}),diffuser:new T.MeshPhysicalMaterial({color:'#fff3df',roughness:.38,ior:1.46,metalness:0,emissive:'#ffe4bd',emissiveIntensity:2.5,side:T.DoubleSide}),halo:new T.MeshBasicMaterial({color:'#fff1d2',transparent:true,opacity:.035,depthWrite:false,blending:2,toneMapped:true,side:T.DoubleSide})};
  // Footprint is evaluated on the marble itself so the transmitted view through
  // the bottle and the reflected view see the same grounding beneath its heel.
  const foot={value:new T.Vector3(0,0,0)}, yaw=uniform(0);
@@ -161,10 +161,9 @@ function ribbonStrip(rx,ry,z,width,offset,N,material){const p=[],uv=[],idx=[];fo
 export function orbital(rx,ry,width,depth,M,bevel=.018,emitterWidth=.016){
  const g=new T.Group(),N=compactGPU?320:384,w=width/2,d=depth/2,channel=Math.min(.034,width*.22),core=Math.min(channel*.65,Math.max(compactGPU?.021:.008,emitterWidth)),ledZ=w-Math.min(.037,width*.22),cut=Math.min(.012,d*.55);
  const body=ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel);body.receiveShadow=false;g.add(body);
- const inner=band(rx,ry,.014,.010,.003,M.metal,-d-(compactGPU?.006:.002),N);inner.position.z=-w+.022;inner.castShadow=false;inner.receiveShadow=false;g.add(inner);
- const led=ribbonStrip(rx,ry,ledZ,core,-d+cut-.004,N,M.lightBright);led.castShadow=false;led.receiveShadow=false;led.name='Recessed HDR LED core';g.add(led);
- for(const side of [-1,1]){const shoulder=(channel-core)/2-.001;const diffuser=ribbonStrip(rx,ry,ledZ+side*(core/2+shoulder/2+.0005),shoulder,-d+cut-.005,N,M.diffuser);diffuser.castShadow=false;diffuser.receiveShadow=false;g.add(diffuser);}
- const outer=band(rx,ry,.016,.011,.004,M.silver,d+(compactGPU?.008:.004),N);outer.position.z=w-.018;outer.castShadow=false;outer.receiveShadow=false;g.add(outer);return g;
+ const inner=band(rx,ry,.014,.008,.003,M.metal,-d-.008,N);inner.position.z=-w+.022;inner.castShadow=false;inner.receiveShadow=false;g.add(inner);
+ const emitter=M.diffuser.clone();emitter.emissiveIntensity=3.5;emitter.roughness=.68;emitter.specularIntensity=0;const led=ribbonStrip(rx,ry,ledZ,channel*.90,-d+cut-.009,N,emitter);led.castShadow=false;led.receiveShadow=false;led.name='Single continuous diffused LED';g.add(led);
+ const outer=band(rx,ry,.016,.009,.004,M.silver,d+.010,N);outer.position.z=w-.018;outer.castShadow=false;outer.receiveShadow=false;g.add(outer);return g;
 }
 function lathe(profile,m){const p=[],uv=[],idx=[],N=typeof innerWidth!=='undefined'&&innerWidth<850?96:256,K=profile.length;for(let i=0;i<=N;i++){const a=i/N*TAU;for(let j=0;j<K;j++){const [r,y]=profile[j];p.push(r*Math.cos(a),y,r*Math.sin(a));uv.push(i/N,j/(K-1));}}for(let i=0;i<N;i++)for(let j=0;j<K-1;j++){const a=i*K+j,b=a+K;idx.push(a,a+1,b,b,a+1,b+1);}return mesh(geom(p,uv,idx),m);}
 export function pedestal(radius,height,M,lit=true){
@@ -172,10 +171,10 @@ export function pedestal(radius,height,M,lit=true){
  if(lit){
    const low=Math.min(.027,height*.22),high=Math.min(.055,height*.48),ledge=radius-.018;
    g.add(lathe([[0,0],[radius-b,0],[radius,low*.58],[radius,low],[ledge,low],[ledge,high],[radius,high],[radius,height-b],[radius-b,height],[0,height]],M.stoneSide));
-   const strip=lathe([[ledge+.001,low+.002],[ledge+.001,high-.002]],M.lightBright);strip.castShadow=false;strip.receiveShadow=false;g.add(strip);
+   const strip=lathe([[ledge+.004,low+.004],[ledge+.004,high-.004]],M.lightBright);strip.castShadow=false;strip.receiveShadow=false;g.add(strip);
    const upperLip=lathe([[ledge+.002,high-.002],[radius+.001,high-.002],[radius+.001,high+.002]],M.silver);upperLip.castShadow=false;g.add(upperLip);
  }else g.add(lathe([[0,0],[radius-b,0],[radius,b],[radius,height-b],[radius-b,height],[0,height]],M.stoneSide));
- const top=lathe([[0,height+.001],[radius-b,height+.001]],M.stone);g.add(top);return g;
+ const top=lathe([[0,height+.003],[radius-b,height+.003]],M.stone);g.add(top);return g;
 }
 export function centralFin(height,width,side,M){return loftFin(height,width,side,M);}
 export function blade(radius,height,span,M,flip=false){const g=new T.Group(),p=[],uv=[],idx=[],lp=[],lu=[],li=[],N=68;for(let i=0;i<=N;i++){const f=i/N,t=(f-.5)*span,s=Math.sin(t),c=Math.cos(t),v=flip?1-f:f,top=height*(.73+.27*Math.sin(v*PI*.72));for(const [r,y] of [[radius,0],[radius,top],[radius+.15,top],[radius+.15,0]]){p.push(r*s,y,-r*c);uv.push(f,y/height);}for(let j=0;j<2;j++){const r=radius-.007;lp.push(r*s,top-.042+j*.025,-r*c);lu.push(f,j);}}for(let i=0;i<N;i++){for(let j=0;j<4;j++){const a=i*4+j,b=i*4+(j+1)%4;idx.push(a,a+4,b,b,a+4,b+4);}const a=i*2;li.push(a,a+2,a+1,a+2,a+3,a+1);}idx.push(0,1,2,0,2,3);const q=N*4;idx.push(q,q+2,q+1,q,q+3,q+2);g.add(mesh(geom(p,uv,idx),M.ivory),mesh(geom(lp,lu,li),M.lightBright,false));return g;}
