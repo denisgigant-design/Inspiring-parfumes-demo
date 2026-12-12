@@ -1,7 +1,7 @@
 import {Color,Vector3} from './three-showroom.js?v=9.1';
 
 // Shared by the showroom and the lazily mounted card renderer.
-const finish = Object.fromEntries(Object.entries({frost:62,blur:58,whiteness:34,opacity:44})
+const finish = Object.fromEntries(Object.entries({frost:78,blur:70,whiteness:42,opacity:56})
   .map(([key, value]) => [key, {value:value / 100}]));
 function syncFinish() {
   for (const [key, uniform] of Object.entries(finish)) {
@@ -61,17 +61,17 @@ void sampleFragrance(out float depth, out float rim) {
 
 export function addLiquidRefraction(mesh, definition, product) {
   const b=definition.bounds;
-  const clearGlass = ['galet','rose'].includes(product.key) && !definition.cylinder;
+  const amber = ['galet','rose'].includes(product.key) && !definition.cylinder;
   const eye=new Vector3();
   const uniforms={
-    finishDensity:{value:clearGlass ? .18 : .74},idleMotion:{value:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1},bottleEye:{value:eye},fluidMin:{value:new Vector3(...b.slice(0,3))},
+    finishDensity:{value:definition.cylinder ? .58 : amber ? .59 : .92},idleMotion:{value:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1},bottleEye:{value:eye},fluidMin:{value:new Vector3(...b.slice(0,3))},
     fluidMax:{value:new Vector3(...b.slice(3))},fluidTint:{value:new Color(definition.color)},
     fluidMotion:{value:product.fluidMotion},fluidLight:product.fluidLight,
     taper:{value:definition.taper??[0,0]},heel:{value:definition.heel??[0,0]},cornerCut:{value:definition.chamfer??0},heelBevel:{value:definition.heel ? 0 : (definition.chamfer ? .016 : 0)},
     fillHeight:{value:definition.level},cylindrical:{value:definition.cylinder?1:0}
   };
   mesh.userData.liquidEye=eye;
-  mesh.material.customProgramCacheKey=()=>'gradient-frost-optical-v11';
+  mesh.material.customProgramCacheKey=()=>'gradient-frost-premium-v12';
   mesh.material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms,{frost:finish.frost, blur:finish.blur, whiteness:finish.whiteness, opacityControl:finish.opacity});
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 bottlePoint, glassNormal;')
@@ -88,11 +88,11 @@ export function addLiquidRefraction(mesh, definition, product) {
       float satin=frost*gradient*finishDensity;
       // Smooth polished faces, with satin scattering confined to the original frosted regions.
       float glassGrain=sin(bottlePoint.x*137.1)*sin(bottlePoint.y*153.7)*sin(bottlePoint.z*119.3);
-      roughnessFactor=clamp(.065+blur*finishDensity*(.26+.54*gradient)+satin*.13+glassGrain*.008*finishDensity,.055,.88);`)
+      roughnessFactor=clamp(.055+blur*finishDensity*(.28+.56*gradient)+satin*.15+glassGrain*.010*finishDensity,.05,.90);`)
       .replace('#include <transmission_fragment>',`#include <transmission_fragment>
       float pathDepth, waterline;
       sampleFragrance(pathDepth,waterline);
-      vec3 pass=exp(log(max(fluidTint,vec3(.012)))*pathDepth*.94);
+      vec3 pass=exp(log(max(fluidTint,vec3(.012)))*pathDepth*.98);
       float wet=1.-exp(-pathDepth*2.);
       // Preserve transmitted rock/label detail. The broad studio highlights
       // belong to the air/glass surface; the narrow highlight follows the fill.
@@ -106,28 +106,28 @@ export function addLiquidRefraction(mesh, definition, product) {
           material.diffuseColor,material.specularColor,material.specularF90,pos,
           modelMatrix,viewMatrix,projectionMatrix,material.dispersion,1.36,
           material.thickness+liquidThickness*.65,vec3(1.),10000.);
-        totalDiffuse=mix(min(totalDiffuse,vec3(1.65)),min(throughFluid.rgb,vec3(1.65)),wet*.72);
+        totalDiffuse=mix(min(totalDiffuse,vec3(1.75)),min(throughFluid.rgb,vec3(1.75)),wet*.76);
       }
-      totalDiffuse=totalDiffuse*pass+fluidTint*wet*(.075+.055*min(fluidLight,2.))*mix(1.,.24,reverseView);
+      totalDiffuse=totalDiffuse*pass+fluidTint*wet*(.078+.052*min(fluidLight,2.))*mix(1.,.24,reverseView);
       // Diffuse scattering is strongest in the thick heel, with softer shoulders.
-      vec3 scatter=mix(totalDiffuse*.73,vec3(.91,.88,.84),whiteness);
+      vec3 scatter=mix(totalDiffuse*.82,vec3(.96,.95,.93),whiteness);
       totalDiffuse=mix(totalDiffuse,scatter,satin);
       totalDiffuse=mix(totalDiffuse,mix(fluidTint*.22,vec3(.86,.84,.82),whiteness),
-                       opacityControl*finishDensity*gradient*.65);
+                       opacityControl*finishDensity*gradient*.78);
       // Thick glass returns the dark side of the studio at its inner heel and
       // along the bevel. Leave the broad front face clear for the liquid.
       float bevelBand = smoothstep(.83,.96,across)*(1.-smoothstep(1.02,1.20,across));
       float heelBand = exp(-pow((coord.y+1.015)/.075,2.));
       float clearFinish = 1.-finishDensity;
-      totalDiffuse *= 1.-clearFinish*(.42*heelBand+.39*bevelBand);
+      totalDiffuse *= 1.-clearFinish*(.46*heelBand+.42*bevelBand);
       // A subtle bright inner boundary next to the darker thick glass heel.
       float innerHeel=exp(-pow((coord.y+.91)/.042,2.));
       float innerEdge=exp(-pow((across-.86)/.035,2.));
       float grazing=pow(1.-clamp(abs(dot(normalize(n),normalize(v))),0.,1.),4.);
-      totalSpecular+=vec3(.82,.87,.94)*clearFinish*(.055*innerHeel+.045*innerEdge)*(.35+.65*grazing);
+      totalSpecular+=vec3(.82,.87,.94)*clearFinish*(.06*innerHeel+.05*innerEdge)*(.35+.65*grazing);
       vec2 uv=(bottlePoint.xz-(fluidMax.xz+fluidMin.xz)*.5)/(fluidMax.xz-fluidMin.xz);
       float crest=.5+.5*cos(8.*uv.x+3.*uv.y-fluidMotion.z*.95*idleMotion);
-      totalSpecular=min(totalSpecular,vec3(2.65));totalSpecular+=mix(vec3(.42,.51,.60),vec3(.98,.94,.82),crest)*waterline*(.035+.19*pow(crest,4.));
+      totalSpecular=min(totalSpecular,vec3(2.9));totalSpecular+=mix(vec3(.42,.51,.60),vec3(1.0,.95,.84),crest)*waterline*(.04+.21*pow(crest,4.));
       material.transmissionAlpha=max(material.transmissionAlpha,opacityControl*finishDensity*gradient);
       material.transmissionAlpha=max(material.transmissionAlpha,wet*.78+waterline*.12);`);
   };
