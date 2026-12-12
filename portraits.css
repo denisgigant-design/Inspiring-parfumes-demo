@@ -132,3 +132,6 @@ main .portrait #hero-name{position:static;inset:auto;transform:none;text-transfo
   .portrait[data-scent=discovery-set] #portrait-note{max-width:35ch}
 }
 @media(max-width:355px){.portrait .house-actions #open-scent{padding-inline:13px}.portrait .house-actions{gap:10px}.portrait #hero-pips a{width:22px}}
+
+#gallery-page::after{content:" ↗";font-size:.72em}
+body.architecture-only :is(.portrait-text,.edition-controls,.turn-product,.house-nav,.still){display:none!important}

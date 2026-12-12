@@ -11,7 +11,9 @@ try{
  await page.waitForFunction(()=>window.__templeLastFrame?.hero?.frames>0,{},{timeout:120000});
  const hero=await page.evaluate(()=>window.__templeLastFrame.hero);
  await page.screenshot({path:'webkit-verification/'+profile+'-hero.png'});
- await page.locator('#hero-pips button').nth(1).click();
+ if(await page.locator('#hero-pips a[data-scent]').count()!==5)throw Error('Missing product hero link');
+ await page.locator('#hero-pips a[data-scent="black-afgano"]').click();
+ await page.waitForURL(/scent=black-afgano/);
  await page.waitForFunction(()=>window.__templeLastFrame.hero.renderedKey==='rose',{},{timeout:90000});
  const overlap=await page.evaluate(()=>({enabled:document.documentElement.classList.contains('has-scroll-overlap'),count:document.querySelectorAll('.scroll-overlap-run').length}));
  if(!overlap.enabled||overlap.count<2)throw Error('Missing scroll overlap');
@@ -30,3 +32,4 @@ try{
  if(errors.length)throw Error(errors.join('\n'));
  console.log(JSON.stringify({profile,hero,overlap,report}));
 }finally{await fs.writeFile('webkit-verification/'+profile+'-errors.json',JSON.stringify(errors,null,2));await browser.close()}
+

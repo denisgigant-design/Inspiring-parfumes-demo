@@ -68,31 +68,54 @@ if(product&&scene==='hero'&&!desktopTouch){
  });
  report.curtainMeshes=await page.evaluate(()=>{let count=0;window.__inspiredTemples.hero.scene.traverse(o=>{if(o.isMesh&&/draped silk|curtain/i.test(o.name))count++;});return count;});
  if(report.curtainMeshes!==0)throw Error('Curtain meshes still present');
- report.stableOptics=await page.evaluate(()=>{const scene=window.__inspiredTemples.hero.scene;let liquids=0,transmitting=0;scene.traverse(o=>{if(o.isMesh&&o.userData.liquid){liquids++;if(o.material.transmission>0)transmitting++;}});return {liquids,transmitting};});
- if(!report.stableOptics.liquids||report.stableOptics.transmitting!==report.stableOptics.liquids)throw Error('Original transmissive bottle material not restored');
+ // Verify the live refractive shader, its material parameters and the
+ // resulting WebGL frame instead of relying on a built-in material flag.
+ report.stableOptics=await page.evaluate(()=>{
+   const {scene,renderer}=window.__inspiredTemples.hero;
+   let liquids=0,transmitting=0;
+   scene.traverse(o=>{
+     if(!o.isMesh||!o.userData.liquid)return;
+     liquids++;
+     const m=o.material,u=m.uniforms;
+     if(!m.isShaderMaterial||!m.transparent||!m.depthWrite||!u?.fluidMin||!u.fluidMax)return;
+     const span=u.fluidMax.value.clone().sub(u.fluidMin.value);
+     const valid=span.toArray().every(v=>Number.isFinite(v)&&v>0)
+       &&u.fillHeight.value>0&&u.fillHeight.value<1&&u.frost.value>0
+       &&u.fluidTint.value.toArray().every(Number.isFinite)
+       &&u.bottleEye.value.length()>0&&u.illumination.value>0;
+     if(valid&&m.fragmentShader.includes('refract(')&&m.fragmentShader.includes('sampleFragrance('))transmitting++;
+   });
+   return {liquids,transmitting,gl:renderer.getContext().getError()};
+ });
+ if(!report.stableOptics.liquids||report.stableOptics.transmitting!==report.stableOptics.liquids||report.stableOptics.gl!==0)throw Error('Frosted glass refraction failed '+JSON.stringify(report.stableOptics));
  for(let i=0;i<3;i++){
    const frame=await page.evaluate(()=>window.__templeLastFrame.hero.frames);
-   await page.locator('#hero-pips button').first().click();
+   await page.locator('#hero-pips a[data-scent]').first().click();
    await page.waitForFunction(f=>window.__templeLastFrame.hero.frames>f,frame);
  }
  const oldFrame=await page.evaluate(()=>window.__templeLastFrame.hero.frames);
- await page.locator('#hero-pips button').nth(1).click();
+ if(await page.locator('#hero-pips a[data-scent]').count()!==5)throw Error('Missing product hero link');
+ await page.locator('#hero-pips a[data-scent="black-afgano"]').click();
+ await page.waitForURL(/scent=black-afgano/);
  await page.waitForFunction(f=>{const s=window.__inspiredTemples.hero.scene;let visible=false;s.traverse(o=>{if(!o.isMesh||!o.userData.liquid)return;let p=o;while(p&&p.visible)p=p.parent;if(!p)visible=true;});return visible&&window.__templeLastFrame.hero.renderedKey==='rose'&&window.__templeLastFrame.hero.frames>f;},oldFrame);
  const finalImage=await page.evaluate(()=>window.__templeCapturedFrame.hero);
+ if(!finalImage || finalImage===data)throw Error('Changing products did not update the rendered bottle');
  await fs.writeFile(dir+'/'+name+'-fragrance-change.png',Buffer.from(finalImage.split(',')[1],'base64'));
 }
 if(name==='product-mobile'&&process.env.GITHUB_ACTIONS){
  const base='https://denisgigant-design.github.io/Inspiring-parfumes-demo/';
- const files=['index.html','white-gallery.js','sculpted-gallery.js','temple-architecture-v4.js','glass-volume.js','inspired-products.js','showroom-overlap.css','showroom-overlap.js'];
+ const files=['index.html','white-gallery.js','portraits.css','atelier-models.js','house-light.js','temple-photographic.js','temple-config.js','sculpted-gallery.js','temple-architecture-v4.js','glass-volume.js','inspired-products.js','showroom-overlap.css','showroom-overlap.js'];
  const source=await Promise.all(files.map(path=>fs.readFile(path,'utf8')));
- for(let attempt=0;attempt<7;attempt++){
+ for(let attempt=0;attempt<12;attempt++){
    const live=await Promise.all(files.map(async path=>{
      try{return await (await fetch(base+path+'?revision='+process.env.GITHUB_SHA+'&attempt='+attempt,{signal:AbortSignal.timeout(6000)})).text();}catch{return '';}
    }));
    report.publishedFiles=files.filter((_,i)=>live[i].trimEnd()===source[i].trimEnd());
    if(report.publishedFiles.length===files.length)break;
-   if(attempt<6)await new Promise(r=>setTimeout(r,4500));
+   if(attempt<11)await new Promise(r=>setTimeout(r,4500));
  }
  console.log('Verified published files',report.publishedFiles);
+ if(report.publishedFiles.length!==files.length)throw Error('Published files differ: '+files.filter(p=>!report.publishedFiles.includes(p)).join(', '));
 }
 console.log('Saved screenshot',name,JSON.stringify(report.frame));}catch(e){errors.push(String(e));console.error('Render check failed',e);await page.screenshot({path:dir+'/'+name+'-failure.png',timeout:15000}).catch(()=>{});}finally{await fs.writeFile(dir+'/report.json',JSON.stringify(report,null,2));await browser.close();}if(errors.length||!report.frame?.calls||report.gl!==0)process.exitCode=1;
+
