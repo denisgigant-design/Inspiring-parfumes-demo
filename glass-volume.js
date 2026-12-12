@@ -1,4 +1,4 @@
-import {Color,Vector3} from './three-showroom.js?v=9.1';
+import {Color,Vector3,ShaderMaterial} from './three-showroom.js?v=9.1';
 
 // Shared by the showroom and the lazily mounted card renderer.
 const finish = Object.fromEntries(Object.entries({frost:78,blur:70,whiteness:42,opacity:56})
@@ -21,7 +21,8 @@ uniform float finishDensity, frost, blur, whiteness, opacityControl;
 uniform vec2 taper, heel;
 uniform float fillHeight, cylindrical, fluidLight, cornerCut, heelBevel, idleMotion;
 void sampleFragrance(out float depth, out float rim) {
-  vec3 ray = normalize(bottlePoint - bottleEye);
+  vec3 incident = normalize(bottlePoint - bottleEye);
+  vec3 ray = mix(incident, refract(incident, normalize(glassNormal), .68), .78);
   vec3 safeRay = mix(vec3(1.),sign(ray),step(.00001,abs(ray))) * max(vec3(.00001),abs(ray));
   vec3 a=(fluidMin-bottlePoint)/safeRay, b=(fluidMax-bottlePoint)/safeRay;
   vec3 nearHit=min(a,b), farHit=max(a,b);
@@ -30,9 +31,9 @@ void sampleFragrance(out float depth, out float rim) {
   depth=0.; rim=0.;
   if(farT<=nearT)return;
   vec3 halfSize=(fluidMax-fluidMin)*.5, center=(fluidMax+fluidMin)*.5;
-  float stepLength=(farT-nearT)/32.;
+  float stepLength=(farT-nearT)/18.;
   float slopeWidth=max(.003,stepLength*(.7+abs(ray.y-dot(ray.xz,fluidMotion.xy))));
-  for(int i=0;i<32;i++){
+  for(int i=0;i<18;i++){
     vec3 p=bottlePoint+ray*(nearT+(float(i)+.5)*stepLength);
     vec2 pos=(p.xz-center.xz)/halfSize.xz;
     float h=clamp((p.y-fluidMin.y)/max(heel.x,.0001),0.,1.);
@@ -43,7 +44,7 @@ void sampleFragrance(out float depth, out float rim) {
     float wallGap=min(min(sideGap.x,sideGap.y),diagonalGap);
     // The short bevel above the heavy heel meets straight inner walls.
     float heelInset=max(0.,heelBevel-(p.y-fluidMin.y));
-    float edgeWidth=max(.004,stepLength*.85);float flatEdge=smoothstep(-edgeWidth,edgeWidth,wallGap-heelInset);
+    float edgeWidth=max(.004,stepLength*.49);float flatEdge=smoothstep(-edgeWidth,edgeWidth,wallGap-heelInset);
     float radial=length(pos);
     float edge=mix(flatEdge,1.-smoothstep(.94,1.02,radial),cylindrical);
     float level=mix(fluidMin.y,fluidMax.y,fillHeight)+dot(p.xz-center.xz,fluidMotion.xy);
@@ -59,78 +60,96 @@ void sampleFragrance(out float depth, out float rim) {
 }
 `;
 
-export function addLiquidRefraction(mesh, definition, product) {
-  const b=definition.bounds;
-  const amber = ['galet','rose'].includes(product.key) && !definition.cylinder;
+
+// A single forward pass for etched glass. The path inside the bottle, the
+// meniscus and the two long reflected windows all move with the viewer.
+export function addLiquidRefraction(mesh,definition,product){
+  const b=definition.bounds, vial=!!definition.cylinder;
+  const amber=new Color(definition.color).b<.28;
   const eye=new Vector3();
   const uniforms={
-    finishDensity:{value:definition.cylinder ? .58 : amber ? .59 : .92},idleMotion:{value:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1},bottleEye:{value:eye},fluidMin:{value:new Vector3(...b.slice(0,3))},
+    bottleEye:{value:eye},fluidMin:{value:new Vector3(...b.slice(0,3))},
     fluidMax:{value:new Vector3(...b.slice(3))},fluidTint:{value:new Color(definition.color)},
     fluidMotion:{value:product.fluidMotion},fluidLight:product.fluidLight,
-    taper:{value:definition.taper??[0,0]},heel:{value:definition.heel??[0,0]},cornerCut:{value:definition.chamfer??0},heelBevel:{value:definition.heel ? 0 : (definition.chamfer ? .016 : 0)},
-    fillHeight:{value:definition.level},cylindrical:{value:definition.cylinder?1:0}
+    taper:{value:definition.taper??[0,0]},heel:{value:definition.heel??[.001,.001]},
+    cornerCut:{value:definition.chamfer??0},heelBevel:{value:0},
+    fillHeight:{value:definition.level},cylindrical:{value:vial?1:0},
+    idleMotion:{value:matchMedia('(prefers-reduced-motion: reduce)').matches?0:1},
+    finishDensity:{value:amber?.63:.94},frost:finish.frost,blur:finish.blur,
+    whiteness:finish.whiteness,opacityControl:finish.opacity,illumination:{value:1}
   };
   mesh.userData.liquidEye=eye;
-  mesh.material.customProgramCacheKey=()=>'gradient-frost-premium-v12';
-  mesh.material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,uniforms,{frost:finish.frost, blur:finish.blur, whiteness:finish.whiteness, opacityControl:finish.opacity});
-    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 bottlePoint, glassNormal;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nbottlePoint=position; glassNormal=normal;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+volume)
-      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      vec3 halfBounds=(fluidMax-fluidMin)*.5;
-      vec3 coord=(bottlePoint-(fluidMin+fluidMax)*.5)/halfBounds;
-      vec2 viewFace=abs(normalize(bottleEye-bottlePoint).xz);
-      float across=mix(abs(coord.z),abs(coord.x),smoothstep(-.25,.25,viewFace.y-viewFace.x));
-      float sideHaze=smoothstep(.70,1.19,mix(across,length(coord.xz),cylindrical));
-      float heelHaze=1.-smoothstep(-1.16,-.64,coord.y);
-      float gradient=clamp(.24+.54*heelHaze+.28*sideHaze+.12*smoothstep(.78,1.05,coord.y),0.,1.);
-      float satin=frost*gradient*finishDensity;
-      // Smooth polished faces, with satin scattering confined to the original frosted regions.
-      float glassGrain=sin(bottlePoint.x*137.1)*sin(bottlePoint.y*153.7)*sin(bottlePoint.z*119.3);
-      roughnessFactor=clamp(.055+blur*finishDensity*(.28+.56*gradient)+satin*.15+glassGrain*.010*finishDensity,.05,.90);`)
-      .replace('#include <transmission_fragment>',`#include <transmission_fragment>
-      float pathDepth, waterline;
-      sampleFragrance(pathDepth,waterline);
-      vec3 pass=exp(log(max(fluidTint,vec3(.012)))*pathDepth*.98);
-      float wet=1.-exp(-pathDepth*2.);
-      // Preserve transmitted rock/label detail. The broad studio highlights
-      // belong to the air/glass surface; the narrow highlight follows the fill.
-      float reverseView=(1.-cylindrical)*smoothstep(.15,.85,-normalize(bottleEye-bottlePoint).z);
-      if(pathDepth>.0001){
-        // Re-sample the scene behind the wet part at the liquid's IOR. Thicker
-        // paths and grazing angles bend the background more than the headspace.
-        float liquidThickness=min(pathDepth,2.)*(fluidMax.z-fluidMin.z);
-        vec3 surfaceNormal=normalize(n+waterline*.035*vec3(fluidMotion.x,1.,fluidMotion.y));
-        vec4 throughFluid=getIBLVolumeRefraction(surfaceNormal,v,material.roughness,
-          material.diffuseColor,material.specularColor,material.specularF90,pos,
-          modelMatrix,viewMatrix,projectionMatrix,material.dispersion,1.36,
-          material.thickness+liquidThickness*.65,vec3(1.),10000.);
-        totalDiffuse=mix(min(totalDiffuse,vec3(1.75)),min(throughFluid.rgb,vec3(1.75)),wet*.76);
-      }
-      totalDiffuse=totalDiffuse*pass+fluidTint*wet*(.078+.052*min(fluidLight,2.))*mix(1.,.24,reverseView);
-      // Diffuse scattering is strongest in the thick heel, with softer shoulders.
-      vec3 scatter=mix(totalDiffuse*.82,vec3(.96,.95,.93),whiteness);
-      totalDiffuse=mix(totalDiffuse,scatter,satin);
-      totalDiffuse=mix(totalDiffuse,mix(fluidTint*.22,vec3(.86,.84,.82),whiteness),
-                       opacityControl*finishDensity*gradient*.78);
-      // Thick glass returns the dark side of the studio at its inner heel and
-      // along the bevel. Leave the broad front face clear for the liquid.
-      float bevelBand = smoothstep(.83,.96,across)*(1.-smoothstep(1.02,1.20,across));
-      float heelBand = exp(-pow((coord.y+1.015)/.075,2.));
-      float clearFinish = 1.-finishDensity;
-      totalDiffuse *= 1.-clearFinish*(.46*heelBand+.42*bevelBand);
-      // A subtle bright inner boundary next to the darker thick glass heel.
-      float innerHeel=exp(-pow((coord.y+.91)/.042,2.));
-      float innerEdge=exp(-pow((across-.86)/.035,2.));
-      float grazing=pow(1.-clamp(abs(dot(normalize(n),normalize(v))),0.,1.),4.);
-      totalSpecular+=vec3(.82,.87,.94)*clearFinish*(.06*innerHeel+.05*innerEdge)*(.35+.65*grazing);
-      vec2 uv=(bottlePoint.xz-(fluidMax.xz+fluidMin.xz)*.5)/(fluidMax.xz-fluidMin.xz);
-      float crest=.5+.5*cos(8.*uv.x+3.*uv.y-fluidMotion.z*.95*idleMotion);
-      totalSpecular=min(totalSpecular,vec3(2.9));totalSpecular+=mix(vec3(.42,.51,.60),vec3(1.0,.95,.84),crest)*waterline*(.04+.21*pow(crest,4.));
-      material.transmissionAlpha=max(material.transmissionAlpha,opacityControl*finishDensity*gradient);
-      material.transmissionAlpha=max(material.transmissionAlpha,wet*.78+waterline*.12);`);
-  };
+  mesh.material=new ShaderMaterial({
+    name:'Etched glass and perfume',uniforms,transparent:true,depthWrite:true,
+    vertexShader:`
+    varying vec3 bottlePoint, glassNormal, viewN, viewP;
+    void main(){
+      bottlePoint=position;glassNormal=normal;
+      vec4 mv=modelViewMatrix*vec4(position,1.);
+      viewP=mv.xyz;viewN=normalMatrix*normal;
+      gl_Position=projectionMatrix*mv;
+    }`,
+    fragmentShader:volume+`
+    varying vec3 viewN,viewP;
+    uniform float illumination;
+    float bell(float v){return exp(-v*v);}
+    float speck(vec3 v){
+      v=fract(v*vec3(.1031,.1030,.0973));
+      v+=dot(v,v.yzx+33.33);
+      return fract((v.x+v.y)*v.z);
+    }
+    void main(){
+      vec3 N=normalize(viewN),V=normalize(-viewP);
+      vec3 R=reflect(-V,N);
+      vec3 L=normalize(vec3(-.72,.63,.54));
+      float fres=pow(1.-clamp(dot(N,V),0.,1.),3.);
+      vec3 halfSize=(fluidMax-fluidMin)*.5, mid=(fluidMin+fluidMax)*.5;
+      vec3 q=(bottlePoint-mid)/halfSize;
+      vec3 local=normalize(glassNormal);
+      vec2 axis=mix(vec2(q.x,q.z),vec2(q.z,q.x),smoothstep(.3,.75,abs(local.x)));
+      float border=mix(abs(axis.x),0.,cylindrical);
+      float hh=1.-smoothstep(-1.25,-.85,q.y);
+      float edge=smoothstep(.72,1.18,border);
+      float water,crest;sampleFragrance(water,crest);
+      float wet=smoothstep(.01,.83,water);
+      float pale=smoothstep(.68,.92,finishDensity);
+      float diffusion=clamp(frost*(.26+.28*edge+.50*hh+.21*pale),.0,.95);
+      float grain=(speck(floor(bottlePoint*480.))-.5)*.043*diffusion;
+      float leftGlow=bell((axis.x+.68)/.62),rightFlag=bell((axis.x-.91)/.21);
+      float crown=bell((q.y-1.026)/.057);
+      float heel=bell((q.y+1.155)/.115);
+      float lower=bell((q.y+.984)/.077);
+      float edgeShade=bell((border-1.145)/.046);
+      float incident=.65+.26*dot(N,L)+.09*N.y+.09*leftGlow-.145*rightFlag;
+      vec3 glass=mix(vec3(.94,.83,.76),vec3(.946,.933,.89),pale)*incident;
+      glass*=1.-.26*edgeShade-.20*crown-.18*heel-.14*fres;
+      glass+=.13*lower+.28*bell((border-1.075)/.042);
+      // Beer–Lambert absorption with diffuse backlight behind the frosted cavity.
+      vec3 dye=mix(max(fluidTint,vec3(.00035)),vec3(.8,.802,.616),.21*pale);
+      vec3 trans=exp(log(dye)*min(1.7,water)*mix(1.25,1.72,pale));
+      vec3 juice=trans*(.86+.21*leftGlow+.095*q.y+.15*bell((q.y+.76)/.29)-.14*rightFlag);
+      juice*=mix(vec3(1.4,.91,.64),vec3(.93,.96,.96),pale);
+      juice*=1.+.095*(fluidLight-1.);
+      juice*=1.-.22*bell((border-.875)/.081)-.18*bell((q.y-.867)/.05);
+      float haze=(.010+.095*pale+.12*hh+.036*edge)*diffusion*whiteness*2.35;
+      vec3 result=mix(glass,mix(juice,glass,haze),wet);
+      // The glass pump is subtly visible at the neck and behind the lower label.
+      vec3 sight=normalize(bottleEye-bottlePoint);
+      float stemX=bottlePoint.x-(bottlePoint.z-mid.z)*sight.x/max(.35,abs(sight.z))*sign(sight.z);
+      float stem=bell((stemX+.018)/(.017+.015*blur))*(1.-cylindrical)*smoothstep(-1.,-.8,q.y);
+      result*=1.-stem*(.042+.23*smoothstep(.70,1.05,q.y));
+      result*=1.-(1.-cylindrical)*.29*bell(q.x/.44)*smoothstep(.82,1.12,q.y);
+      float strip=bell((R.x+.73)/(.08+.08*diffusion))+.56*bell((R.x-.86)/.056);
+      float glint=bell((R.y-.84)/.072)+.58*bell((R.y+.77)/.09);
+      result+=vec3(.96,.97,1.)*(strip*.62+glint*.65+fres*.21+grain);
+      result+=vec3(1.,.80,.52)*crest*(.1+.2*leftGlow);
+      result*=illumination;
+      float alpha=clamp(.65+.16*diffusion+.13*opacityControl+.22*wet+.08*fres,.54,.998);
+      gl_FragColor=vec4(max(result,vec3(0.)),alpha);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+  });
 }
 export function bindLiquidCamera(bottle){
   const eye=new Vector3();
@@ -138,6 +157,7 @@ export function bindLiquidCamera(bottle){
     if(!mesh.userData.liquidEye)return;
     mesh.onBeforeRender=(_r,_s,camera)=>{
       camera.getWorldPosition(eye);
+      mesh.material.uniforms.illumination.value=.70+.42*_s.environmentIntensity;
       mesh.userData.liquidEye.copy(mesh.worldToLocal(eye));
     };
   });

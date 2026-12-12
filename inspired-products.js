@@ -70,7 +70,7 @@ export function finishMaterials(bottle, product, THREE, maxAnisotropy) {
   bottle.traverse(mesh => {
     if (!mesh.isMesh) return;
     const material = mesh.material;
-    if (material.map) {
+    if (material.map && material.name) {
       material.map.anisotropy = Math.min(16, maxAnisotropy);
       material.map.generateMipmaps = true;
       material.map.minFilter = 1008;
@@ -85,30 +85,17 @@ export function finishMaterials(bottle, product, THREE, maxAnisotropy) {
     }
     if (mesh.userData.volumeProxy) mesh.visible = false;
     if (mesh.userData.liquid) {
-      // Each vial needs its own absorption color and camera uniform.
-      mesh.material = material.clone();
-      mesh.material.thickness = mesh.userData.liquid.cylinder ? .028 : .078;
-      mesh.material.side = 0;
-      mesh.material.transparent = false;
-      mesh.material.depthWrite = true;
-      // Keep the original material tint and physical shell; only refine its optical finish.
-      mesh.material.envMapIntensity = 1.18;
-      mesh.material.ior = 1.49;
-      mesh.material.specularIntensity = 1;
-      if (mesh.material.isMeshPhysicalMaterial) {
-        mesh.material.clearcoat = 0;
-        mesh.material.transmission = 1;
-      }
       THREE.addLiquidRefraction(mesh, mesh.userData.liquid, product);
     }
-    if (material.name === 'Polished black closure') {
-      material.roughness = .11;
-      material.metalness = 0;
-      material.envMapIntensity = 1.42;
-      if (material.isMeshPhysicalMaterial) {
-        material.clearcoat = .34;
-        material.clearcoatRoughness = .055;
-        material.specularIntensity = 1;
+    if(material.name==='Polished black closure'){
+      material.color.set('#0c0b0c');
+      material.roughness=.205;
+      material.metalness=.14;
+      material.envMapIntensity=.36;
+      if(material.isMeshPhysicalMaterial){
+        material.clearcoat=.15;
+        material.clearcoatRoughness=.15;
+        material.specularIntensity=.42;
       }
     }
   });

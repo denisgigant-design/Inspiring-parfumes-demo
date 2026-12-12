@@ -8,7 +8,7 @@ export function marbleMaps(family='calacatta'){
  if(cache.has(family))return cache.get(family);if(typeof document==='undefined')return null;
  const compact=innerWidth<850||matchMedia('(pointer:coarse)').matches,test=new URLSearchParams(location.search).has('verify');
  const seed={calacatta:101,carrara:237,pearl:391,floor:547,honed:761}[family]||101,strength={calacatta:.94,carrara:.48,pearl:.35,floor:.92,honed:.42}[family]||1;
- const N=test?384:compact?512:1024,make=()=>{const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');if(!ctx)throw Error('Marble texture canvas unavailable');return {c,ctx,im:ctx.createImageData(N,N)};};
+ const N=test?256:compact?384:512,make=()=>{const c=document.createElement('canvas');c.width=c.height=N;const ctx=c.getContext('2d');if(!ctx)throw Error('Marble texture canvas unavailable');return {c,ctx,im:ctx.createImageData(N,N)};};
  const col=make(),rough=make(),normal=make(),H=new Float32Array(N*N);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,f=fb(u,v,seed),w=fb(u+.31,v-.17,seed+81),a=u+(f-.5)*.24,b=v+(w-.5)*.29,q=fb(a,b,seed+99),fine=noise(a,b,61,seed+4),phase=u*2+v+(f-.5)*1.25+(w-.5)*.88+(q-.5)*.28+(noise(a,b,29,seed+19)-.5)*.08,d=Math.abs(Math.sin(Math.PI*phase)),e=Math.abs(Math.sin(Math.PI*(phase*3+.32*noise(a,b,11,seed+73))));
  const core=Math.exp(-Math.pow(d/(.022+.033*q),2))*(.22+.78*smooth((q-.24)*2.5)),halo=Math.exp(-Math.pow(d/.145,2))*.30*smooth((f-.15)*2.1),hair=Math.exp(-Math.pow(e/(.018+.016*f),2))*.36*smooth((w-.32)*3.1),veins=clamp((core+halo+hair)*strength,0,1),cloud=(f-.5)*23+(q-.5)*14,crystal=(hash(x,y,seed+8)-.5)*2.5,base=242+cloud+crystal,depth=veins*(62+q*18),i=(y*N+x)*4;

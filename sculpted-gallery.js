@@ -1,7 +1,7 @@
 import * as T from './three-showroom.js?v=9.1';
 import {compactGPU} from './temple-quality-v5.js?v=16';
 import {heroArchitecture,collectionArchitecture,loftFin} from './temple-architecture-v4.js?v=31';
-import {marbleMaps} from './temple-textures.js?v=13.1';
+import {marbleMaps} from './temple-textures.js?v=51';
 const PI=Math.PI,TAU=PI*2;
 function geom(p,uv,idx){const g=new T.BufferGeometry(),A=T.BufferAttribute;g.setAttribute('position',new A(new Float32Array(p),3));g.setAttribute('uv',new A(new Float32Array(uv),2));g.deleteAttribute('normal');g.setIndex(idx);g.computeVertexNormals();const normals=g.attributes.normal;for(let i=0;i<normals.count;i++){if(Math.hypot(normals.getX(i),normals.getY(i),normals.getZ(i))<.1)normals.setXYZ(i,0,1,0);}g.computeBoundingBox();g.computeBoundingSphere();return g;}
 function mesh(g,m,shadow=true){const o=new T.Mesh(g,m);o.castShadow=shadow;o.receiveShadow=shadow;return o;}
@@ -17,7 +17,7 @@ const texCache=new Map();
 function microTexture(kind){
   if(texCache.has(kind))return texCache.get(kind);
   if(typeof document==='undefined')return null;
-  const c=document.createElement('canvas');const N=typeof innerWidth!=='undefined'&&innerWidth>=850?1024:512;c.width=c.height=N;const ctx=c.getContext('2d'),im=ctx.createImageData(N,N);
+  const c=document.createElement('canvas');const N=typeof innerWidth!=='undefined'&&innerWidth>=850?512:256;c.width=c.height=N;const ctx=c.getContext('2d'),im=ctx.createImageData(N,N);
   let seed=91021;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   const rows=Array.from({length:N},()=>rand()),cols=Array.from({length:N},()=>rand());
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){
@@ -163,7 +163,7 @@ function ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel){
  const solid=mesh(geometry,mat,false);solid.name='Seamless illuminated orbital ribbon';return solid;
 }
 export function orbital(rx,ry,width,depth,M,bevel=.018,emitterWidth=.016){
- const g=new T.Group(),N=compactGPU?320:448,w=width/2,channel=Math.min(.034,width*.18,Math.max(.02,emitterWidth*1.4)),ledZ=w-Math.min(.038,width*.18);
+ const g=new T.Group(),N=compactGPU?220:320,w=width/2,channel=Math.min(.034,width*.18,Math.max(.02,emitterWidth*1.4)),ledZ=w-Math.min(.038,width*.18);
  g.add(ribbonBody(rx,ry,width,depth,bevel,M,N,ledZ,channel));return g;
 }
 function lathe(profile,m){const p=[],uv=[],idx=[],N=typeof innerWidth!=='undefined'&&innerWidth<850?96:256,K=profile.length;for(let i=0;i<=N;i++){const a=i/N*TAU;for(let j=0;j<K;j++){const [r,y]=profile[j];p.push(r*Math.cos(a),y,r*Math.sin(a));uv.push(i/N,j/(K-1));}}for(let i=0;i<N;i++)for(let j=0;j<K-1;j++){const a=i*K+j,b=a+K;idx.push(a,a+1,b,b,a+1,b+1);}return mesh(geom(p,uv,idx),m);}
@@ -211,9 +211,9 @@ function windowMaterial(){const m=new T.MeshBasicMaterial({color:'#ffffff',toneM
 export function room(scene,M,hero=true){return hero?heroArchitecture(scene,M):collectionArchitecture(scene,M);}
 export function floor(scene,M,mobile){
  const plane=new T.PlaneGeometry(90,90),base=mesh(plane,M.floor);base.rotation.x=-PI/2;base.position.y=0;scene.add(base);
- const r=new T.Reflector(new T.PlaneGeometry(90,90),{textureWidth:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?512:mobile?512:1536,textureHeight:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?512:mobile?512:1536,multisample:0,color:0xffffff,clipBias:.002});
+ const r=new T.Reflector(new T.PlaneGeometry(90,90),{textureWidth:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?512:mobile?512:896,textureHeight:typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')?512:mobile?512:896,multisample:0,color:0xffffff,clipBias:.002});
  r.rotation.x=-PI/2;r.position.y=.0001;r.material.colorWrite=false;r.material.depthWrite=false;r.renderOrder=-10;
- const controls={strength:uniform(.9),blur:uniform(.0016),fresnel:uniform(3),tile:uniform(2.4),frequency:uniform(mobile?7:15),ledReflection:uniform(1)};
+ const controls={strength:uniform(.9),blur:uniform(.0016),fresnel:uniform(3),tile:uniform(2.4),frequency:uniform(mobile?5:9),ledReflection:uniform(1)};
  r.userData.controls=controls;
  const before=M.floor.onBeforeCompile;
  M.floor.onBeforeCompile=s=>{before(s);Object.assign(s.uniforms,{galleryReflection:r.material.uniforms.tDiffuse,galleryMatrix:r.material.uniforms.textureMatrix,galleryStrength:controls.strength,galleryBlur:controls.blur,galleryFresnel:controls.fresnel,galleryTile:controls.tile,galleryLedReflection:controls.ledReflection});
